@@ -323,3 +323,19 @@ Visuell geprüft wurden `nachweise/onboarding-mobile.png`,
 `focus-duration-mobile.png`. Ein iPhone-, VoiceOver- oder Drei-Personen-Test
 wurde nicht behauptet; dafür liegt eine ausführbare Vorlage in
 `bedienungstest-mobile.md` vor.
+
+## Git-Einrichtung vom 06.11.2026 (Eintrag 63)
+
+Der unveraenderte App-Stand bestand TypeScript und 215/215 Tests mit
+`npm.cmd run check`; `npm.cmd run build:web` exportierte 421 Module.
+Der lokale Erstimport `39a09a7` umfasst 396 Dateien. Ignorierte Abhaengigkeiten,
+aktuelle Build-Ausgaben, lokale Umgebungsdateien und der temporaere Expo-QR
+sind nicht enthalten. Die Suche nach gaengigen Token-/Private-Key-Mustern
+in den vorgemerkten Textdateien blieb ohne Treffer.
+
+Die initiale Whitespace-Pruefung meldete bestehende Hinweise in sieben Dateien,
+darunter eine Fremdlizenz und ein historischer UI-Auszug; diese wurden beim
+Import beibehalten. Ein gruener Testlauf ist kein Nachweis fuer echte
+iPhone-Sperren, fachliche Freigabe oder nachtraeglich rekonstruierte Historie.
+Die Git-Pruefung ersetzt keinen Bedienungstest und keinen persoenlichen
+Verstaendnisnachweis. Details: [Git-Historie](../02-arbeitsprozess/git-history.md).

@@ -1223,3 +1223,21 @@ aufeinanderfolgende Einstellungswrites gezielt pruefen.
 **Offene Punkte:** Der qualitative Test benötigt drei reale Personen und wurde nicht erfunden. Native iPhone-Prüfung, VoiceOver, sehr grosse Schrift und echtes Hell-/Dunkel-Sichtfeedback bleiben ausstehend. Die kleine lokale Stichprobe und Selbstselektion begrenzen die Wiederholungsquote; sie beweist keine Ursache. Religiöse Fragen und Quellen benötigen weiterhin fachlichen Review.
 
 **Nächster Schritt:** Den protokollierten Drei-Personen-Test und die iPhone-Barrierefreiheitsprüfung durchführen; erst danach konkrete Beobachtungen und abgeleitete Änderungen als neuen Eintrag dokumentieren.
+
+### Eintrag 63 – Git-Repository und nachvollziehbaren Erstimport eingerichtet
+
+**Projekttag und Datum:** Projekttag nicht festgestellt, 06.11.2026.
+
+**Auftrag:** Nach anfaenglicher lokaler Entwicklung das Projekt in `Haris-1-1/KIp` uebernehmen und die Anforderung einer sauberen Commit-History mit sinnvollen Nachrichten beruecksichtigen. Der Nutzer bestaetigte das zuvor erklaerte Vorgehen und stellte die Mini-Challenge-Anleitung bereit.
+
+**Entscheidung:** Einen ausdruecklich gekennzeichneten Erstimport des vorhandenen Gesamtstands erstellen und die anschliessende Git-Dokumentation separat committen. Keine kuenstliche fruehere Entwicklungsfolge und keine rueckdatierten Commits. Das Ziel-Repository bleibt privat.
+
+**Begruendung:** Das lokale Verzeichnis hatte kein Git-Repository; das GitHub-Repository war leer. Ein lesender Unteragent suchte nach Sicherungen. Die ergaenzend gepruefte VS-Code-History enthielt keine passenden Eintraege. Einzelne alte UI-Dateien und kompilierte Designexporte reichen nicht fuer eine vollstaendige fruehere Quellhistorie. Die PDF fordert sinnvolle Commit-Messages, nennt aber keine Mindestzahl an Commits. Die spaete Git-Einrichtung wird als Einschraenkung dokumentiert.
+
+**Umsetzung:** Branch `main` initialisiert und `origin` mit dem gewuenschten Repository verbunden. `.gitignore` um temporaere Arbeitsdateien, lokale History, Logs und den Expo-QR ergaenzt; `.gitattributes` fuer stabile Text-Diffs angelegt. Erstimport `39a09a7` umfasst 396 Dateien mit dem bestehenden App-Code, Tests und Nachweisen. README und `git-history.md` erlaeutern Einrichtung, Grenzen und den weiteren Commit-Ablauf. Der vorhandene AI-Bereich bleibt archiviert und ohne aktive Einbindung. Bereits vorhandene Protokolle wurden nicht umgeschrieben.
+
+**Pruefung:** `npm.cmd run check`: TypeScript und 215/215 Tests bestanden. `npm.cmd run build:web`: 421 Module erfolgreich exportiert. Kein Treffer bei gaengigen Secret-/Private-Key-Mustern in den vorgemerkten Textdateien, keine ausgeschlossenen Entwicklungsdateien im Erstimport. Die Whitespace-Pruefung zeigte bestehende Hinweise in sieben Dateien; Fremdlizenz, historische Sicherung und App-Dateien wurden deswegen nicht nachtraeglich umformatiert. GitHub meldete Schreibberechtigung. Sandboxzugriffe auf Git-Metadaten und VS-Code-History benoetigten die vorgesehene Freigabe; die Pruefungen wurden danach erfolgreich ausgefuehrt.
+
+**Offene Punkte:** Der OneDrive-Cloud-Versionsverlauf wurde nicht geprueft. Die bisherige lokale Entwicklung besitzt weiterhin keine kontinuierliche Git-Historie. Keine neue iPhone- oder visuelle Pruefung. Die Bewertung des spaeten Erstimports liegt bei der betreuenden Person. Der Upload-Abgleich wird nach der Uebertragung separat protokolliert.
+
+**Naechster Schritt:** Die beiden Commits ohne Force-Push auf GitHub uebertragen und die Commit-ID mit dem lokalen `main` abgleichen. Weitere echte Aenderungen jeweils zeitnah, zusammenhaengend und mit konkreter Nachricht committen.

@@ -8,7 +8,14 @@ Unter **Module → Dein Charakter** lässt sich der eigene Lernbegleiter benenne
 
 ## Start in VS Code
 
-Oeffne **diesen Ordner `ummah-os`** als Projekt. Du kannst genau diesen Ordner spaeter als Git-Repository anlegen. Die Originalunterlagen liegen zusaetzlich unveraendert im uebergeordneten Arbeitsordner.
+Oeffne **diesen Ordner `ummah-os`** als Projekt. Das Git-Repository ist [Haris-1-1/KIp](https://github.com/Haris-1-1/KIp), Hauptbranch `main`. Die Originalunterlagen liegen zusaetzlich unveraendert im uebergeordneten Arbeitsordner.
+
+Auf einem weiteren Rechner mit Zugriff auf das private Repository:
+
+```powershell
+git clone https://github.com/Haris-1-1/KIp.git ummah-os
+cd ummah-os
+```
 
 Voraussetzung: Node.js **24.13 oder neuer innerhalb der 24er LTS-Reihe** und npm. Die App verwendet Expo SDK 58 mit React Native 0.88.
 
@@ -131,6 +138,8 @@ Native Automatik ist standardmäßig aus. Die pure Engine prüft Gebetsauswahl, 
 Der Plattformvertrag verlangt eine persistierte Deadline vor Aktivierung und eine idempotente manuelle oder automatische Freigabe. Der aktuelle Adapter bleibt absichtlich `unavailable`: Family Controls, `FamilyActivityPicker`, Managed Settings, Device-Activity-Extension und Entitlements sind noch nicht verbunden oder auf einem signierten iPhone verifiziert. Ein echter Custom Development Build auf iPhone ist dafür zwingend; Expo Go kann eigenen Swift-Code nicht laden.
 
 ## Weiterbauen
+
+Die Versionsverwaltung wurde am 06.11.2026 nach Beginn der lokalen Entwicklung eingerichtet. Der erste Commit ist ein gekennzeichneter Import des bestehenden Gesamtstands. Er belegt keine frueheren Einzelcommits. Vorhandene Entwicklungsnachweise bleiben im Gesamtprotokoll erhalten. Die [Git-Historie und Anleitung fuer weitere Commits](KIP%20relevant/02-arbeitsprozess/git-history.md) beschreibt die Ausgangslage, Pruefungen und den weiteren Ablauf.
 
 Der gesamte Umfang steht in [Produktvision](docs/concepts/01-product.md). Die Reihenfolge steht in [Roadmap](docs/roadmap.md). Die Reihenfolge ist keine Streichung von Funktionen.
 
