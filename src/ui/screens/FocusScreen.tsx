@@ -1,0 +1,269 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { UmmahApp } from '../../application/useUmmahApp';
+import { DEMO_APPS, PRAYERS, PRAYER_NAMES } from '../../core/types';
+import { remainingSeconds } from '../../engines/focus/focusEngine';
+import { summarizeFocusActivity } from '../../engines/focus/focusStatistics';
+import { Button } from '../components/Button';
+import { Card } from '../components/Card';
+import { SettingsSection } from '../components/SettingsSection';
+import { clockTime, duration } from '../format';
+import { createThemedStyles, tokens, useTheme } from '../theme';
+
+const FOCUS_DURATIONS = [5, 15, 25, 45] as const;
+
+function toggle<T>(items: T[], item: T): T[] {
+  return items.includes(item) ? items.filter((value) => value !== item) : [...items, item];
+}
+
+function resultMessage(result: UmmahApp['lastFocusResult']): string | null {
+  if (!result) return null;
+  const focused = duration(result.focusedSeconds);
+  if (result.outcome === 'completed') return `Fokuszeit abgeschlossen: ${focused}.`;
+  if (result.outcome === 'paused') return `Fokuszeit pausiert nach ${focused}.`;
+  return `Fokuszeit vorzeitig beendet nach ${focused}.`;
+}
+
+export function FocusScreen({ app }: { app: UmmahApp }) {
+  const { styles } = useTheme();
+  const localStyles = useLocalStyles();
+  const [selectionExpanded, setSelectionExpanded] = useState(false);
+  const [nativeExpanded, setNativeExpanded] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState(false);
+  const [deleteSucceeded, setDeleteSucceeded] = useState(false);
+  const [durationExpanded, setDurationExpanded] = useState(false);
+  const today = summarizeFocusActivity(app.focusStatistics, app.now, 1);
+  const recent = summarizeFocusActivity(app.focusStatistics, app.now, 7);
+  const recentDays = Array.from({ length: 7 }, (_, index) => {
+    const at = app.now - (6 - index) * 86_400_000;
+    const day = new Date(at).toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
+    const activity = app.focusStatistics.days.find((item) => item.day === day);
+    return {
+      day,
+      weekday: new Date(at).toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', weekday: 'short' }),
+      seconds: activity?.focusedSeconds ?? 0,
+    };
+  });
+  const recentDayMaximum = Math.max(1, ...recentDays.map((item) => item.seconds));
+  const nativeState = app.salahLockState.status === 'scheduled'
+    ? `Für ${PRAYER_NAMES[app.salahLockState.plan.prayerId]} geplant.`
+    : app.salahLockState.status === 'active'
+      ? `Für ${PRAYER_NAMES[app.salahLockState.plan.prayerId]} aktiv.`
+      : app.salahLockState.status === 'paused'
+        ? `Bis ${clockTime(app.salahLockState.pauseUntil)} pausiert.`
+        : app.salahLockState.status === 'released'
+          ? `Freigegeben (${app.salahLockState.reason}).`
+          : app.salahLockState.status === 'error'
+            ? app.salahLockState.message
+            : 'Keine native Sperre geplant.';
+  const nativeSummary = app.blockingCapability.restrictions === 'verified'
+    ? nativeState
+    : `Keine verifizierte App-Sperre verfügbar. ${nativeState}`;
+  const startDisabledReason = app.paused
+    ? `Start nicht möglich: Pause bis ${clockTime(app.pauseUntil!)}.`
+    : app.settings.mode === 'reminder'
+      ? 'Start nicht möglich: Der Modus „Reminder“ startet keine Fokus-Demo.'
+      : app.settings.selectedApps.length === 0
+        ? 'Start nicht möglich: Wähle mindestens eine Demo-App.'
+        : !app.ready || app.focusStatisticsBusy
+          ? 'Lokale Fokusdaten werden aktualisiert. Einen Moment bitte.'
+          : !app.focusStatisticsAvailable
+            ? 'Lade zuerst deine Fokus-Statistik erneut, damit bestehende Daten erhalten bleiben.'
+            : app.focusStatisticsPendingCount > 0
+              ? 'Speichere zuerst den letzten Abschluss über „Speichern erneut versuchen“.'
+              : null;
+  const progress = app.session
+    ? Math.max(0, Math.min(100, ((Math.min(app.now, app.session.pausedAt ?? app.now)
+      - app.session.startedAt - app.session.pausedDurationMs)
+      / (app.session.endsAt - app.session.startedAt - app.session.pausedDurationMs)) * 100))
+    : 0;
+  const progressAngle = (progress / 100) * 360 - 90;
+  const progressRadians = (progressAngle * Math.PI) / 180;
+  const progressDotOffset = 75;
+  const progressDotX = Math.cos(progressRadians) * progressDotOffset;
+  const progressDotY = Math.sin(progressRadians) * progressDotOffset;
+  const outcomeMessage = resultMessage(app.lastFocusResult);
+  const sessionStatus = app.session?.pausedAt !== null && app.session ? 'Sitzung pausiert'
+    : app.session ? 'Läuft' : app.paused ? 'Automatik pausiert'
+    : outcomeMessage ? 'Beendet' : startDisabledReason ? 'Noch nicht bereit' : 'Bereit';
+
+  return <>
+    <Text style={styles.title}>Fokuszeit</Text>
+    <Card hero>
+      <View style={localStyles.sectionHeading}>
+        <Text style={styles.muted}>Fokus-Demo</Text>
+        <Text style={localStyles.statusLabel}>{sessionStatus}</Text>
+      </View>
+      <Pressable accessibilityRole={app.session ? 'progressbar' : 'button'} accessibilityLabel={app.session
+        ? `${duration(remainingSeconds(app.session, app.now))} verbleibend`
+        : `Fokusdauer ${app.settings.focusMinutes} Minuten. Dauer auswählen`}
+        accessibilityState={app.session ? { disabled: true } : { expanded: durationExpanded }}
+        accessibilityValue={app.session ? { min: 0, max: 100, now: Math.round(progress) } : undefined}
+        disabled={Boolean(app.session)} onPress={() => setDurationExpanded((expanded) => !expanded)}
+        style={({ pressed }) => [localStyles.timerRing, pressed && localStyles.timerRingPressed]}>
+        <View style={localStyles.timerRingInner}>
+          <Text style={localStyles.timerValue}>{app.session
+            ? duration(remainingSeconds(app.session, app.now)) : `${app.settings.focusMinutes} min`}</Text>
+          <Text style={localStyles.timerCaption}>{app.session?.pausedAt !== null && app.session
+            ? 'pausiert' : app.session ? 'verbleibend' : 'ausgewählt'}</Text>
+        </View>
+        {app.session && <View style={[localStyles.progressDot, {
+          transform: [{ translateX: progressDotX }, { translateY: progressDotY }],
+        }]} />}
+      </Pressable>
+      {app.session ? <>
+        <View style={styles.row}>
+          <Text style={styles.progressLabel}>Start {clockTime(app.session.startedAt)}</Text>
+          <Text style={styles.progressLabel}>{app.session.pausedAt === null
+            ? `Ende ${clockTime(app.session.endsAt)}` : `Pausiert seit ${clockTime(app.session.pausedAt)}`}</Text>
+        </View>
+        <Text style={styles.muted}>Die Dauer lässt sich nach dem Beenden ändern.</Text>
+      </> : <Text style={styles.muted}>Diese Demo misst deine Fokuszeit. Sie sperrt keine iPhone-Apps.</Text>}
+      {!app.session && <Text style={styles.muted}>Tippe auf die Dauer im Kreis, um sie zu ändern.</Text>}
+      {durationExpanded && !app.session && <View style={styles.wrap}>{FOCUS_DURATIONS.map((minutes) => <Button key={minutes} compact secondary
+        label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
+        onPress={() => {
+          app.updateSettings({ ...app.settings, focusMinutes: minutes });
+          setDurationExpanded(false);
+        }} />)}</View>}
+      {app.paused ? <Text style={styles.notice}>Pause bis {clockTime(app.pauseUntil!)}. Die Fokus-Demo ist angehalten.</Text> : null}
+      {startDisabledReason && !app.session ? <Text style={styles.notice}>{startDisabledReason}</Text> : null}
+      <View style={localStyles.actions}>
+        {app.session ? <>
+          <Button label={app.session.pausedAt === null ? 'Fokus pausieren' : 'Fokus fortsetzen'}
+            onPress={() => { void (app.session?.pausedAt === null ? app.pauseDemo() : app.resumeDemo()); }} />
+          <Button secondary label="Fokus vorzeitig beenden" onPress={app.endDemo} />
+        </> : <>
+          <Button label="Fokus-Demo starten" onPress={app.startDemo} disabled={Boolean(startDisabledReason)} />
+          <Button secondary label={app.paused ? 'Fokusautomatik wieder erlauben' : 'Fokusautomatik 1 Std. pausieren'}
+            onPress={app.paused ? app.resume : app.pauseForHour} />
+        </>}
+      </View>
+      {outcomeMessage ? <Text accessibilityLiveRegion="polite" style={localStyles.outcome}>{outcomeMessage}</Text> : null}
+      <Text style={localStyles.smallPrint}>Eine laufende Fokuszeit wird lokal gespeichert und nach erneutem Öffnen aus ihren Zeitpunkten wiederhergestellt.</Text>
+    </Card>
+
+    <Card>
+      <Text style={localStyles.sectionTitle}>Deine Fokuszeit</Text>
+      {app.focusStatisticsAvailable && <View style={localStyles.metricRow}>
+        <View style={localStyles.metric}>
+          <Text style={localStyles.stat}>{duration(today.focusedSeconds)}</Text>
+          <Text style={localStyles.metricLabel}>Heute · {today.completedSessions} abgeschlossen</Text>
+        </View>
+        <View style={localStyles.metric}>
+          <Text style={localStyles.stat}>{duration(recent.focusedSeconds)}</Text>
+          <Text style={localStyles.metricLabel}>7 Tage · {recent.completedSessions} abgeschlossen</Text>
+        </View>
+      </View>}
+      {app.focusStatisticsAvailable && (recent.endedEarlySessions > 0 || recent.pausedSessions > 0)
+        ? <Text style={styles.muted}>{recent.endedEarlySessions} vorzeitig beendet · {recent.pausedSessions} pausiert</Text> : null}
+      {app.focusStatisticsAvailable && <View accessibilityLabel="Fokuszeit der letzten sieben Tage" style={localStyles.weekChart}>
+        {recentDays.map((item) => <View key={item.day} accessible
+          accessibilityLabel={`${item.weekday}, ${duration(item.seconds)} Fokuszeit`}
+          style={localStyles.weekDay}>
+          <View style={localStyles.weekBarTrack}>
+            <View style={[localStyles.weekBar, { height: Math.max(3, (item.seconds / recentDayMaximum) * 58) }]} />
+          </View>
+          <Text style={localStyles.weekday}>{item.weekday.replace('.', '')}</Text>
+          <Text style={localStyles.weekValue}>{item.seconds > 0 ? Math.round(item.seconds / 60) : '–'}</Text>
+        </View>)}
+      </View>}
+      {app.focusStatisticsAvailable && <Text style={localStyles.smallPrint}>Minuten pro Tag · abgelaufene Timerzeit belegt keine ununterbrochene Konzentration.</Text>}
+      {app.focusStatisticsBusy && <Text accessibilityLiveRegion="polite" style={styles.muted}>Lokale Fokusdaten werden aktualisiert …</Text>}
+      {app.focusStatisticsError && <Text accessibilityRole="alert" style={styles.notice}>{app.focusStatisticsError}</Text>}
+      {deleteSucceeded && <Text accessibilityLiveRegion="polite" style={styles.muted}>Die lokale Fokus-Statistik wurde gelöscht.</Text>}
+      {(!app.focusStatisticsAvailable || app.focusStatisticsPendingCount > 0) && <Button secondary
+        label={app.focusStatisticsAvailable ? 'Speichern erneut versuchen' : 'Fokus-Statistik erneut laden'}
+        disabled={app.focusStatisticsBusy} onPress={() => { void app.retryFocusStatistics(); }} />}
+      <Text style={localStyles.smallPrint}>Während einer aktiven oder pausierten Fokuszeit werden Sitzungs-ID, Start, Deadline und Pausenstand lokal gespeichert. Nach der einmaligen Verbuchung werden diese Zeitpunkte entfernt. Die Historie enthält höchstens 30 Tagessummen ohne App-Namen oder Gebetsbezug.</Text>
+      {deleteConfirmation ? <View style={localStyles.confirmation}>
+        <Text style={styles.notice}>Alle lokalen Fokus-Tagessummen wirklich löschen?</Text>
+        <View style={styles.wrap}>
+          <Button compact secondary label="Abbrechen" disabled={app.focusStatisticsBusy} onPress={() => setDeleteConfirmation(false)} />
+          <Button compact label="Statistik endgültig löschen"
+            disabled={app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
+            onPress={async () => {
+              if (await app.clearFocusStatistics()) {
+                setDeleteConfirmation(false);
+                setDeleteSucceeded(true);
+              }
+            }} />
+        </View>
+      </View> : <Button compact secondary label="Lokale Fokus-Statistik löschen"
+        disabled={!app.focusStatisticsAvailable || app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
+        onPress={() => { setDeleteSucceeded(false); setDeleteConfirmation(true); }} />}
+      {app.session && <Text style={localStyles.smallPrint}>Die Statistik kannst du nach dem Ende der laufenden Session löschen.</Text>}
+    </Card>
+
+    <SettingsSection title="Demo-Auswahl und Gebete"
+      summary={`${app.settings.selectedApps.length} Demo-Apps · ${app.settings.enabledPrayers.length} Gebete`}
+      expanded={selectionExpanded} onToggle={() => setSelectionExpanded((expanded) => !expanded)}>
+      <View style={localStyles.sectionHeading}>
+        <Text style={styles.text}>Demo-Apps</Text>
+        <Text style={styles.muted}>Eine echte Geräteliste ist nur über die geschützte iOS-Auswahl möglich.</Text>
+      </View>
+      <View style={styles.wrap}>{DEMO_APPS.map((item) => <Button key={item.id} compact secondary
+        label={item.name} selected={app.settings.selectedApps.includes(item.id)}
+        onPress={() => app.updateSettings({ ...app.settings, selectedApps: toggle(app.settings.selectedApps, item.id) })} />)}</View>
+      <View style={styles.divider} />
+      <View style={localStyles.sectionHeading}>
+        <Text style={styles.text}>Gebete</Text>
+        <Text style={styles.muted}>Berechnete Zeiten allein starten keine Sperre.</Text>
+      </View>
+      <View style={styles.wrap}>{PRAYERS.map((prayer) => <Button key={prayer} compact secondary
+        label={PRAYER_NAMES[prayer]} selected={app.settings.enabledPrayers.includes(prayer)}
+        onPress={() => app.updateSettings({ ...app.settings, enabledPrayers: toggle(app.settings.enabledPrayers, prayer) })} />)}</View>
+    </SettingsSection>
+
+    <SettingsSection title="App-Sperre auf dem iPhone"
+      summary={nativeSummary}
+      expanded={nativeExpanded} onToggle={() => setNativeExpanded((expanded) => !expanded)}>
+      <Text style={styles.muted}>{app.blockingCapability.explanation}</Text>
+      <Text style={styles.muted}>Status: {nativeState}</Text>
+      <Text style={styles.notice}>Expo Go und Web sperren keine iPhone-Apps. Verfügbar ist die Sperre erst mit geprüftem Custom-Build, Screen-Time-Recht und nativer App-Auswahl.</Text>
+      {(app.salahLockState.status === 'scheduled' || app.salahLockState.status === 'active')
+        ? <Button secondary label="Native Sperre jetzt freigeben" onPress={app.releaseNativeLock} /> : null}
+    </SettingsSection>
+  </>;
+}
+
+const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
+  sectionHeading: { gap: 4 },
+  statusLabel: { color: colors.accentStrong, fontSize: 13, lineHeight: 19, fontWeight: '700' },
+  timerRing: { width: 176, height: 176, alignSelf: 'center', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 88, borderWidth: 7, borderColor: colors.border, backgroundColor: colors.backgroundElevated },
+  timerRingPressed: { opacity: 0.72 },
+  timerRingInner: { width: 142, height: 142, alignItems: 'center', justifyContent: 'center', gap: 1,
+    borderRadius: 71, backgroundColor: colors.hero },
+  timerValue: { color: colors.accentStrong, fontSize: 34, lineHeight: 42, fontWeight: '600',
+    fontVariant: ['tabular-nums'], letterSpacing: -1 },
+  timerCaption: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  progressDot: { position: 'absolute', left: 80, top: 80, width: 16, height: 16, borderRadius: 8,
+    backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.hero },
+  sectionTitle: { color: colors.text, fontSize: 19, lineHeight: 25, fontWeight: '700' },
+  actions: { gap: 8 },
+  outcome: {
+    color: colors.accentStrong,
+    backgroundColor: colors.surfaceSoft,
+    borderRadius: tokens.radii.md,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  metricRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metric: { flexGrow: 1, flexBasis: 140, minWidth: 0, gap: 2, backgroundColor: colors.surfaceSoft,
+    borderRadius: tokens.radii.md, paddingHorizontal: 13, paddingVertical: 11 },
+  stat: { color: colors.accentStrong, fontSize: 24, lineHeight: 30, fontVariant: ['tabular-nums'], fontWeight: '600' },
+  metricLabel: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  weekChart: { minHeight: 104, flexDirection: 'row', alignItems: 'flex-end', gap: 5,
+    borderRadius: tokens.radii.md, backgroundColor: colors.backgroundElevated, paddingHorizontal: 8, paddingVertical: 10 },
+  weekDay: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  weekBarTrack: { height: 60, width: 12, justifyContent: 'flex-end', borderRadius: 6, overflow: 'hidden',
+    backgroundColor: colors.surfaceSoft },
+  weekBar: { width: '100%', borderRadius: 6, backgroundColor: colors.accent },
+  weekday: { color: colors.muted, fontSize: 9, lineHeight: 13, fontWeight: '700' },
+  weekValue: { color: colors.text, fontSize: 9, lineHeight: 13, fontVariant: ['tabular-nums'] },
+  smallPrint: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  confirmation: { gap: 10, paddingTop: 2 },
+}));

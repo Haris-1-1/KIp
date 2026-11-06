@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html, body { height: 100%; background: #F7F5EF; }
+      @media (prefers-color-scheme: dark) { html, body { background: #09130F; } }
+      html[data-ummah-theme="light"], html[data-ummah-theme="light"] body { background: #F7F5EF; }
+      html[data-ummah-theme="dark"], html[data-ummah-theme="dark"] body { background: #09130F; }
+      body { margin: 0; overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+    </style>
+    <script>
+      (function () {
+        var preference = 'system';
+        try {
+          var stored = localStorage.getItem('@ummah-os/theme-preference:v1');
+          if (stored === 'light' || stored === 'dark') preference = stored;
+        } catch (_) {}
+        var dark = preference === 'dark' || (preference === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var background = dark ? '#09130F' : '#F7F5EF';
+        document.documentElement.dataset.ummahTheme = dark ? 'dark' : 'light';
+        document.documentElement.style.backgroundColor = background;
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>JavaScript muss aktiviert sein, um UmmahOS zu verwenden.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UmmahOS · Designvergleich</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0c1412; color: #f1f3e9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 20px; }
+    main { max-width: 1100px; margin: auto; }
+    .eyebrow { color: #b4cead; font-size: 12px; letter-spacing: 2px; }
+    h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 500; letter-spacing: -1.5px; margin: 12px 0; }
+    p { color: #afbab3; line-height: 1.6; max-width: 760px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+    button, a { border: 1px solid #3b5146; border-radius: 12px; padding: 12px 16px; color: #f1f3e9; background: #18271f; font: inherit; cursor: pointer; text-decoration: none; }
+    button[aria-pressed="true"] { background: #c1d9b3; color: #101a13; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #c1d9b3; outline-offset: 4px; }
+    .comparison { display: flex; gap: 28px; align-items: flex-start; overflow-x: auto; padding-bottom: 20px; }
+    article { width: 390px; flex: 0 0 390px; }
+    h2 { font-size: 15px; font-weight: 500; display: flex; justify-content: space-between; }
+    h2 span { color: #afbab3; font-weight: 400; font-size: 12px; }
+    iframe { display: block; width: 100%; height: 844px; border: 0; box-shadow: 0 0 0 1px #3b5146; border-radius: 24px; background: #0c1714; }
+    .wide article { width: 720px; flex-basis: 720px; }
+    .wide iframe { height: 900px; border-radius: 14px; }
+    small { display: block; color: #afbab3; line-height: 1.6; margin: 16px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">UMMAHOS · 20.10.2026</div>
+  <h1>Mehr Ruhe. Mehr Übersicht.</h1>
+  <p>Der gesicherte Stand vor der Überarbeitung und die neue Oberfläche nebeneinander. Beide Ansichten sind echte App-Exporte. Uhrzeit, Countdown und Gebetszeiten bleiben dynamisch.</p>
+  <div class="controls" aria-label="Vergleichsbreite">
+    <button type="button" aria-pressed="true" id="mobile">Mobil · 390 px</button>
+    <button type="button" aria-pressed="false" id="wide">Breit · 720 px</button>
+    <a href="vorher/index.html" target="_blank" rel="noopener">Vorher öffnen</a>
+    <a href="nachher/index.html" target="_blank" rel="noopener">Nachher öffnen</a>
+  </div>
+  <small>Auf schmalen Bildschirmen seitlich wischen. Die beiden Apps lassen sich unabhängig scrollen und bedienen; Einstellungen und lokale Daten teilen denselben Browser-Speicher. Dieser Vergleich ersetzt keinen iPhone-Test.</small>
+  <div class="comparison" id="comparison">
+    <article><h2>Vorher <span>Gesicherter Ausgangsstand</span></h2><iframe src="vorher/index.html" title="UmmahOS vor der Designüberarbeitung"></iframe></article>
+    <article><h2>Nachher <span>Überarbeitete Oberfläche</span></h2><iframe src="nachher/index.html" title="UmmahOS nach der Designüberarbeitung"></iframe></article>
+  </div>
+  <p>Überarbeitet: visuelle Gewichtung des nächsten Gebets, Farbflächen, Typografie, Abstände, Tagesliste, Navigation und Button-Rückmeldung.</p>
+</main>
+<script>
+  const comparison = document.getElementById('comparison');
+  for (const id of ['mobile', 'wide']) document.getElementById(id).addEventListener('click', () => {
+    comparison.classList.toggle('wide', id === 'wide');
+    for (const other of ['mobile', 'wide']) document.getElementById(other).setAttribute('aria-pressed', String(id === other));
+  });
+</script>
+</body>
+</html>

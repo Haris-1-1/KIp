@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "UmmahOS",
+    "slug": "ummah-os",
+    "version": "0.1.0",
+    "plugins": [
+      "expo-notifications",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F5EF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#09130F"
+          }
+        }
+      ]
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F5EF",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "permissions": []
+    },
+    "web": {
+      "name": "UmmahOS"
+    }
+  }
+}

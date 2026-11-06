@@ -1,0 +1,23 @@
+{
+  "cases": [
+    {
+      "name": "favorites",
+      "readRetry": true,
+      "failedRemovalPreserved": true,
+      "writeRetry": true,
+      "reloadPersistence": true,
+      "corruptRetryPreserved": true,
+      "recovery": true
+    },
+    {
+      "name": "bookmarks",
+      "readRetry": true,
+      "failedRemovalPreserved": true,
+      "writeRetry": true,
+      "reloadPersistence": true,
+      "corruptRetryPreserved": true,
+      "recovery": true
+    }
+  ],
+  "runtimeErrors": []
+}

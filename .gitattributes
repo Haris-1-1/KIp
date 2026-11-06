@@ -1,0 +1,8 @@
+# Einheitliche Text-Diffs auf Windows und anderen Entwicklungsrechnern.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.otf binary
+*.ttf binary

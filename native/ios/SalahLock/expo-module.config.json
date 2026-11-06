@@ -1,0 +1,7 @@
+{
+  "platforms": ["apple"],
+  "apple": {
+    "modules": ["UmmahOSSalahLockModule"],
+    "podspecPath": "UmmahOSSalahLock.podspec"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "factor": 1.5,
+  "viewport": {
+    "width": 320,
+    "height": 720
+  },
+  "captures": [
+    {
+      "file": "dashboard-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "focus-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "modules-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "learning-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "character-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "achievements-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "settings-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "settings-city-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    },
+    {
+      "file": "settings-notifications-320-150-percent.png",
+      "pageWidth": 320,
+      "viewportWidth": 320,
+      "controlsOutsideViewport": [],
+      "overlaps": [],
+      "clippedText": [],
+      "textOutsideControl": []
+    }
+  ],
+  "runtimeErrors": []
+}

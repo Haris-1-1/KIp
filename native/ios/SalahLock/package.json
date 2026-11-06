@@ -1,0 +1,7 @@
+{
+  "name": "ummah-os-salah-lock",
+  "version": "0.1.0",
+  "description": "Local iOS-only Expo module for prepared SalahLock authorization and selection.",
+  "private": true,
+  "license": "UNLICENSED"
+}
