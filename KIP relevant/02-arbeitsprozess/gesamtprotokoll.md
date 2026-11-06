@@ -1241,3 +1241,21 @@ aufeinanderfolgende Einstellungswrites gezielt pruefen.
 **Offene Punkte:** Der OneDrive-Cloud-Versionsverlauf wurde nicht geprueft. Die bisherige lokale Entwicklung besitzt weiterhin keine kontinuierliche Git-Historie. Keine neue iPhone- oder visuelle Pruefung. Die Bewertung des spaeten Erstimports liegt bei der betreuenden Person. Der Upload-Abgleich wird nach der Uebertragung separat protokolliert.
 
 **Naechster Schritt:** Die beiden Commits ohne Force-Push auf GitHub uebertragen und die Commit-ID mit dem lokalen `main` abgleichen. Weitere echte Aenderungen jeweils zeitnah, zusammenhaengend und mit konkreter Nachricht committen.
+
+### Eintrag 64 – GitHub-Upload und Remote-Abgleich bestaetigt
+
+**Projekttag und Datum:** Projekttag nicht festgestellt, 06.11.2026.
+
+**Auftrag:** Die in Eintrag 63 vorbereitete Uebertragung abschliessen und den erreichten Stand belegen.
+
+**Entscheidung:** Den vorhandenen Branch `main` normal pushen und den tatsaechlichen Remote-Stand abfragen. Den Nachweis als eigenen Dokumentationscommit sichern.
+
+**Begruendung:** Ein lokaler Commit allein belegt noch keine Sicherung auf GitHub. Der Vergleich der Commit-IDs bestaetigt die Uebertragung der gesamten zugehoerigen Historie.
+
+**Umsetzung:** Erstimport `39a09a7` und Dokumentationscommit `90773bd` erfolgreich zu `https://github.com/Haris-1-1/KIp` uebertragen. `main` verfolgt jetzt `origin/main`. Kein Force-Push; keine Aenderung der privaten Sichtbarkeit oder von Zugriffsrechten.
+
+**Pruefung:** `git push -u origin main` erfolgreich. Der danach separat abgerufene Remote-Branch meldete `90773bd672779ef7ed14be2e66b58d98f2aed7c3` und entsprach dem lokalen Stand. Die vorgemerkte Git-Dokumentation bestand `git diff --cached --check`. App-Code blieb seit dem erfolgreichen TypeScript-, Test- und Web-Build unveraendert.
+
+**Offene Punkte:** Die in Eintrag 63 genannten Grenzen der frueheren Historie und der fachlichen beziehungsweise nativen Verifikation bleiben bestehen. Die betreuende Person benoetigt fuer die Abgabe Zugriff auf das private Repository; es wurde keine Einladung versendet.
+
+**Naechster Schritt:** Diesen Nachweis ebenfalls committen und pushen, danach die identische lokale und entfernte Commit-ID sowie einen sauberen Arbeitsbaum kontrollieren. Kuenftige Entwicklung fortlaufend mit sinnvollen Commits dokumentieren.

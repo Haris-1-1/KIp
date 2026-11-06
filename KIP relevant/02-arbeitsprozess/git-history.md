@@ -40,6 +40,13 @@ separate Belege bestehen; sie sind keine Git-Historie.
 2. `docs: Git-Einrichtung und weiteren Commit-Ablauf dokumentieren`:
    README mit Repository-/Clone-Anleitung, dieses Dokument und neue
    Protokoll-/Pruefeintraege fuer die tatsaechlich erfolgte Einrichtung.
+3. `docs: erfolgreichen GitHub-Upload nachweisen`:
+   Ergebnis der Uebertragung und des Remote-Abgleichs nachtragen.
+
+Die ersten beiden Commits wurden erfolgreich auf `origin/main` hochgeladen.
+Der anschliessende Abruf mit `git ls-remote origin refs/heads/main` bestaetigte
+`90773bd672779ef7ed14be2e66b58d98f2aed7c3`, identisch zum lokalen Stand
+nach dem zweiten Commit. Der dritte Commit sichert diesen Nachweis.
 
 Der pausierte Bereich `archiv/ai` wird als bestehendes Archiv mitgesichert,
 aber weder in die Anwendung eingebunden noch gebaut oder reaktiviert.

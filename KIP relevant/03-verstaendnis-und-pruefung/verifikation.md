@@ -339,3 +339,9 @@ Import beibehalten. Ein gruener Testlauf ist kein Nachweis fuer echte
 iPhone-Sperren, fachliche Freigabe oder nachtraeglich rekonstruierte Historie.
 Die Git-Pruefung ersetzt keinen Bedienungstest und keinen persoenlichen
 Verstaendnisnachweis. Details: [Git-Historie](../02-arbeitsprozess/git-history.md).
+
+Upload-Nachweis (Eintrag 64): `git push -u origin main` war erfolgreich.
+`git ls-remote origin refs/heads/main` bestaetigte anschliessend
+`90773bd672779ef7ed14be2e66b58d98f2aed7c3`, identisch zum lokalen zweiten
+Commit. Der Erstimport ist dessen direkter Vorgaenger. Der anschliessende
+Dokumentationscommit sichert diesen nach der Uebertragung erhobenen Nachweis.
