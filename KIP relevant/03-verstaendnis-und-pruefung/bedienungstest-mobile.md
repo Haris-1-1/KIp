@@ -12,6 +12,7 @@ Gib nacheinander diese Aufgaben, ohne die Bedienung zu erklären:
 2. „Starte eine kurze Lernrunde und schliesse sie ab. Erkläre danach, was dein Ergebnis bedeutet und wo du die Quelle findest.“
 3. „Stelle einen Fokus-Timer auf 15 Minuten und starte ihn. Pausiere ihn anschliessend.“
 
+ 
 Optional nach den Kernaufgaben: zwei Schnellzugriffe wählen, Lumi-Rückmeldungen abschalten und Gebetsberechnung öffnen.
 
 ## Protokollvorlage pro Person
