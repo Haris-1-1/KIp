@@ -17,7 +17,7 @@ import { FocusScreen } from './screens/FocusScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ModulesScreen } from './screens/ModulesScreen';
 import { useTheme } from './theme';
-import { MotionProvider, MotionView } from './components/Motion';
+import { ActiveHighlight, MotionProvider, MotionView } from './components/Motion';
 import { LevelUpNotice } from './components/LevelUpNotice';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
@@ -26,7 +26,7 @@ const TABS = [
   { id: 'dashboard', label: 'Heute', visibleLabel: 'Heute' },
   { id: 'focus', label: 'Fokus', visibleLabel: 'Fokus' },
   { id: 'modules', label: 'Entdecken', visibleLabel: 'Entdecken' },
-  { id: 'settings', label: 'Einstellungen', visibleLabel: 'Einstellungen' },
+  { id: 'settings', label: 'Einstellungen', visibleLabel: 'Einstel\u00adlungen' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -186,8 +186,9 @@ function AppContent() {
             }}
             onFocus={() => setFocusedControl(item.id)}
             onBlur={() => setFocusedControl(null)}
-            style={({ pressed }) => [styles.tab, active && styles.tabActive, pressed && styles.tabPressed,
+            style={({ pressed }) => [styles.tab, pressed && styles.tabPressed,
               focusedControl === item.id && styles.focusRing]}>
+            <ActiveHighlight active={active} style={styles.tabActive} />
             <TabIcon id={item.id} active={active} />
             <Text style={[styles.tabText, active && styles.tabActiveText]}>{item.visibleLabel}</Text>
           </Pressable>;

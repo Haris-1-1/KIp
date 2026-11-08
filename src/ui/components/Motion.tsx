@@ -27,6 +27,23 @@ export function MotionProvider({ children }: PropsWithChildren) {
 
 export function useReducedMotion() { return useContext(ReducedMotion); }
 
+/** Crossfade the selected navigation surface without delaying navigation. */
+export function ActiveHighlight({ active, style }: { active: boolean; style: ViewProps['style'] }) {
+  const reduced = useReducedMotion();
+  const opacity = useRef(new Animated.Value(active ? 1 : 0)).current;
+  useEffect(() => {
+    opacity.stopAnimation();
+    if (reduced) { opacity.setValue(active ? 1 : 0); return; }
+    const transition = Animated.timing(opacity, {
+      toValue: active ? 1 : 0, duration: 200, useNativeDriver: nativeMotionDriver, isInteraction: false,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [active, opacity, reduced]);
+  return <Animated.View pointerEvents="none" accessible={false}
+    style={[style, { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 12, opacity }]} />;
+}
+
 /** Shared, restrained press feedback for buttons and fully tappable surfaces. */
 export function usePressFeedback(disabled = false) {
   const reduced = useReducedMotion();
@@ -43,7 +60,7 @@ export function usePressFeedback(disabled = false) {
     }
     Animated.timing(scale, {
       toValue: pressed ? 0.985 : 1,
-      duration: pressed ? 90 : 160,
+      duration: pressed ? 150 : 180,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: nativeMotionDriver,
       isInteraction: false,

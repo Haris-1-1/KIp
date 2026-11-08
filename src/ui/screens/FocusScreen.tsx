@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { UmmahApp } from '../../application/useUmmahApp';
 import { DEMO_APPS, PRAYERS, PRAYER_NAMES } from '../../core/types';
 import { remainingSeconds } from '../../engines/focus/focusEngine';
 import { summarizeFocusActivity } from '../../engines/focus/focusStatistics';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { DetailsDisclosure } from '../components/DetailsDisclosure';
+import { MotionView } from '../components/Motion';
 import { SettingsSection } from '../components/SettingsSection';
 import { clockTime, duration } from '../format';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
-const FOCUS_DURATIONS = [5, 15, 25, 45] as const;
+const FOCUS_DURATIONS = [15, 25, 45] as const;
 
 function toggle<T>(items: T[], item: T): T[] {
   return items.includes(item) ? items.filter((value) => value !== item) : [...items, item];
@@ -31,7 +33,6 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
   const [nativeExpanded, setNativeExpanded] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState(false);
   const [deleteSucceeded, setDeleteSucceeded] = useState(false);
-  const [durationExpanded, setDurationExpanded] = useState(false);
   const today = summarizeFocusActivity(app.focusStatistics, app.now, 1);
   const recent = summarizeFocusActivity(app.focusStatistics, app.now, 7);
   const recentDays = Array.from({ length: 7 }, (_, index) => {
@@ -45,6 +46,10 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
     };
   });
   const recentDayMaximum = Math.max(1, ...recentDays.map((item) => item.seconds));
+  const hasRecentActivity = recent.focusedSeconds > 0
+    || recent.completedSessions > 0
+    || recent.endedEarlySessions > 0
+    || recent.pausedSessions > 0;
   const nativeState = app.salahLockState.status === 'scheduled'
     ? `Für ${PRAYER_NAMES[app.salahLockState.plan.prayerId]} geplant.`
     : app.salahLockState.status === 'active'
@@ -79,7 +84,7 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
     : 0;
   const progressAngle = (progress / 100) * 360 - 90;
   const progressRadians = (progressAngle * Math.PI) / 180;
-  const progressDotOffset = 75;
+  const progressDotOffset = 106;
   const progressDotX = Math.cos(progressRadians) * progressDotOffset;
   const progressDotY = Math.sin(progressRadians) * progressDotOffset;
   const outcomeMessage = resultMessage(app.lastFocusResult);
@@ -90,19 +95,20 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
   return <>
     <Text style={styles.title}>Fokuszeit</Text>
     <Card hero>
-      <View style={localStyles.sectionHeading}>
-        <Text style={styles.muted}>Fokus-Demo</Text>
+      <View style={localStyles.heroHeading}>
+        <View style={localStyles.sectionHeading}>
+          <Text style={localStyles.eyebrow}>Fokus-Demo</Text>
+          <Text style={localStyles.demoBoundary}>Misst Fokuszeit · sperrt keine Apps</Text>
+        </View>
         <Text style={localStyles.statusLabel}>{sessionStatus}</Text>
       </View>
-      <Pressable accessibilityRole={app.session ? 'progressbar' : 'button'} accessibilityLabel={app.session
+      <MotionView resetKey={sessionStatus} animateNested accessibilityRole="progressbar" accessibilityLabel={app.session
         ? `${duration(remainingSeconds(app.session, app.now))} verbleibend`
-        : `Fokusdauer ${app.settings.focusMinutes} Minuten. Dauer auswählen`}
-        accessibilityState={app.session ? { disabled: true } : { expanded: durationExpanded }}
-        accessibilityValue={app.session ? { min: 0, max: 100, now: Math.round(progress) } : undefined}
-        disabled={Boolean(app.session)} onPress={() => setDurationExpanded((expanded) => !expanded)}
-        style={({ pressed }) => [localStyles.timerRing, pressed && localStyles.timerRingPressed]}>
+        : `Fokusdauer ${app.settings.focusMinutes} Minuten`}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
+        style={localStyles.timerRing}>
         <View style={localStyles.timerRingInner}>
-          <Text style={localStyles.timerValue}>{app.session
+          <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={localStyles.timerValue}>{app.session
             ? duration(remainingSeconds(app.session, app.now)) : `${app.settings.focusMinutes} min`}</Text>
           <Text style={localStyles.timerCaption}>{app.session?.pausedAt !== null && app.session
             ? 'pausiert' : app.session ? 'verbleibend' : 'ausgewählt'}</Text>
@@ -110,7 +116,7 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
         {app.session && <View style={[localStyles.progressDot, {
           transform: [{ translateX: progressDotX }, { translateY: progressDotY }],
         }]} />}
-      </Pressable>
+      </MotionView>
       {app.session ? <>
         <View style={styles.row}>
           <Text style={styles.progressLabel}>Start {clockTime(app.session.startedAt)}</Text>
@@ -118,14 +124,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
             ? `Ende ${clockTime(app.session.endsAt)}` : `Pausiert seit ${clockTime(app.session.pausedAt)}`}</Text>
         </View>
         <Text style={styles.muted}>Die Dauer lässt sich nach dem Beenden ändern.</Text>
-      </> : <Text style={styles.muted}>Diese Demo misst deine Fokuszeit. Sie sperrt keine iPhone-Apps.</Text>}
-      {!app.session && <Text style={styles.muted}>Tippe auf die Dauer im Kreis, um sie zu ändern.</Text>}
-      {durationExpanded && !app.session && <View style={styles.wrap}>{FOCUS_DURATIONS.map((minutes) => <Button key={minutes} compact secondary
+      </> : <View accessibilityLabel="Fokusdauer auswählen" style={localStyles.presets}>{FOCUS_DURATIONS.map((minutes) => <Button key={minutes} compact secondary
         label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
-        onPress={() => {
-          app.updateSettings({ ...app.settings, focusMinutes: minutes });
-          setDurationExpanded(false);
-        }} />)}</View>}
+        onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />)}</View>}
       {app.paused ? <Text style={styles.notice}>Pause bis {clockTime(app.pauseUntil!)}. Die Fokus-Demo ist angehalten.</Text> : null}
       {startDisabledReason && !app.session ? <Text style={styles.notice}>{startDisabledReason}</Text> : null}
       <View style={localStyles.actions}>
@@ -140,12 +141,11 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
         </>}
       </View>
       {outcomeMessage ? <Text accessibilityLiveRegion="polite" style={localStyles.outcome}>{outcomeMessage}</Text> : null}
-      <Text style={localStyles.smallPrint}>Eine laufende Fokuszeit wird lokal gespeichert und nach erneutem Öffnen aus ihren Zeitpunkten wiederhergestellt.</Text>
     </Card>
 
     <Card>
       <Text style={localStyles.sectionTitle}>Deine Fokuszeit</Text>
-      {app.focusStatisticsAvailable && <View style={localStyles.metricRow}>
+      {app.focusStatisticsAvailable && hasRecentActivity && <View style={localStyles.metricRow}>
         <View style={localStyles.metric}>
           <Text style={localStyles.stat}>{duration(today.focusedSeconds)}</Text>
           <Text style={localStyles.metricLabel}>Heute · {today.completedSessions} abgeschlossen</Text>
@@ -155,9 +155,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
           <Text style={localStyles.metricLabel}>7 Tage · {recent.completedSessions} abgeschlossen</Text>
         </View>
       </View>}
-      {app.focusStatisticsAvailable && (recent.endedEarlySessions > 0 || recent.pausedSessions > 0)
+      {app.focusStatisticsAvailable && hasRecentActivity && (recent.endedEarlySessions > 0 || recent.pausedSessions > 0)
         ? <Text style={styles.muted}>{recent.endedEarlySessions} vorzeitig beendet · {recent.pausedSessions} pausiert</Text> : null}
-      {app.focusStatisticsAvailable && <View accessibilityLabel="Fokuszeit der letzten sieben Tage" style={localStyles.weekChart}>
+      {app.focusStatisticsAvailable && hasRecentActivity && <View accessibilityLabel="Fokuszeit der letzten sieben Tage" style={localStyles.weekChart}>
         {recentDays.map((item) => <View key={item.day} accessible
           accessibilityLabel={`${item.weekday}, ${duration(item.seconds)} Fokuszeit`}
           style={localStyles.weekDay}>
@@ -168,31 +168,38 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
           <Text style={localStyles.weekValue}>{item.seconds > 0 ? Math.round(item.seconds / 60) : '–'}</Text>
         </View>)}
       </View>}
-      {app.focusStatisticsAvailable && <Text style={localStyles.smallPrint}>Minuten pro Tag · abgelaufene Timerzeit belegt keine ununterbrochene Konzentration.</Text>}
+      {app.focusStatisticsAvailable && hasRecentActivity && <Text style={localStyles.smallPrint}>Minuten pro Tag · abgelaufene Timerzeit belegt keine ununterbrochene Konzentration.</Text>}
+      {app.focusStatisticsAvailable && !hasRecentActivity && <View style={localStyles.emptyState}>
+        <Text style={localStyles.emptyTitle}>Noch keine Fokusaktivität</Text>
+        <Text style={styles.muted}>Deine abgeschlossenen und vorzeitig beendeten Sitzungen erscheinen nach der ersten Fokuszeit hier.</Text>
+      </View>}
       {app.focusStatisticsBusy && <Text accessibilityLiveRegion="polite" style={styles.muted}>Lokale Fokusdaten werden aktualisiert …</Text>}
       {app.focusStatisticsError && <Text accessibilityRole="alert" style={styles.notice}>{app.focusStatisticsError}</Text>}
       {deleteSucceeded && <Text accessibilityLiveRegion="polite" style={styles.muted}>Die lokale Fokus-Statistik wurde gelöscht.</Text>}
       {(!app.focusStatisticsAvailable || app.focusStatisticsPendingCount > 0) && <Button secondary
         label={app.focusStatisticsAvailable ? 'Speichern erneut versuchen' : 'Fokus-Statistik erneut laden'}
         disabled={app.focusStatisticsBusy} onPress={() => { void app.retryFocusStatistics(); }} />}
-      <Text style={localStyles.smallPrint}>Während einer aktiven oder pausierten Fokuszeit werden Sitzungs-ID, Start, Deadline und Pausenstand lokal gespeichert. Nach der einmaligen Verbuchung werden diese Zeitpunkte entfernt. Die Historie enthält höchstens 30 Tagessummen ohne App-Namen oder Gebetsbezug.</Text>
-      {deleteConfirmation ? <View style={localStyles.confirmation}>
-        <Text style={styles.notice}>Alle lokalen Fokus-Tagessummen wirklich löschen?</Text>
-        <View style={styles.wrap}>
-          <Button compact secondary label="Abbrechen" disabled={app.focusStatisticsBusy} onPress={() => setDeleteConfirmation(false)} />
-          <Button compact label="Statistik endgültig löschen"
-            disabled={app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
-            onPress={async () => {
-              if (await app.clearFocusStatistics()) {
-                setDeleteConfirmation(false);
-                setDeleteSucceeded(true);
-              }
-            }} />
-        </View>
-      </View> : <Button compact secondary label="Lokale Fokus-Statistik löschen"
-        disabled={!app.focusStatisticsAvailable || app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
-        onPress={() => { setDeleteSucceeded(false); setDeleteConfirmation(true); }} />}
-      {app.session && <Text style={localStyles.smallPrint}>Die Statistik kannst du nach dem Ende der laufenden Session löschen.</Text>}
+      <DetailsDisclosure title="Speicherung und lokale Daten">
+        <Text style={localStyles.smallPrint}>Eine laufende Fokuszeit wird lokal gespeichert und nach erneutem Öffnen aus ihren Zeitpunkten wiederhergestellt.</Text>
+        <Text style={localStyles.smallPrint}>Während einer aktiven oder pausierten Fokuszeit werden Sitzungs-ID, Start, Deadline und Pausenstand lokal gespeichert. Nach der einmaligen Verbuchung werden diese Zeitpunkte entfernt. Die Historie enthält höchstens 30 Tagessummen ohne App-Namen oder Gebetsbezug.</Text>
+        {deleteConfirmation ? <View style={localStyles.confirmation}>
+          <Text style={styles.notice}>Alle lokalen Fokus-Tagessummen wirklich löschen?</Text>
+          <View style={styles.wrap}>
+            <Button compact secondary label="Abbrechen" disabled={app.focusStatisticsBusy} onPress={() => setDeleteConfirmation(false)} />
+            <Button compact label="Statistik endgültig löschen"
+              disabled={app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
+              onPress={async () => {
+                if (await app.clearFocusStatistics()) {
+                  setDeleteConfirmation(false);
+                  setDeleteSucceeded(true);
+                }
+              }} />
+          </View>
+        </View> : <Button compact secondary label="Lokale Fokus-Statistik löschen"
+          disabled={!app.focusStatisticsAvailable || app.focusStatisticsBusy || Boolean(app.session) || app.focusStatisticsPendingCount > 0}
+          onPress={() => { setDeleteSucceeded(false); setDeleteConfirmation(true); }} />}
+        {app.session && <Text style={localStyles.smallPrint}>Die Statistik kannst du nach dem Ende der laufenden Session löschen.</Text>}
+      </DetailsDisclosure>
     </Card>
 
     <SettingsSection title="Demo-Auswahl und Gebete"
@@ -229,17 +236,21 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   sectionHeading: { gap: 4 },
+  heroHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start',
+    justifyContent: 'space-between', gap: 10 },
+  eyebrow: { color: colors.text, fontSize: 16, lineHeight: 23, fontWeight: '700' },
+  demoBoundary: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   statusLabel: { color: colors.accentStrong, fontSize: 13, lineHeight: 19, fontWeight: '700' },
-  timerRing: { width: 176, height: 176, alignSelf: 'center', alignItems: 'center', justifyContent: 'center',
-    borderRadius: 88, borderWidth: 7, borderColor: colors.border, backgroundColor: colors.backgroundElevated },
-  timerRingPressed: { opacity: 0.72 },
-  timerRingInner: { width: 142, height: 142, alignItems: 'center', justifyContent: 'center', gap: 1,
-    borderRadius: 71, backgroundColor: colors.hero },
-  timerValue: { color: colors.accentStrong, fontSize: 34, lineHeight: 42, fontWeight: '600',
-    fontVariant: ['tabular-nums'], letterSpacing: -1 },
-  timerCaption: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  progressDot: { position: 'absolute', left: 80, top: 80, width: 16, height: 16, borderRadius: 8,
-    backgroundColor: colors.accent, borderWidth: 3, borderColor: colors.hero },
+  timerRing: { width: 224, height: 224, alignSelf: 'center', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 112, borderWidth: 3, borderColor: colors.border, backgroundColor: colors.backgroundElevated },
+  timerRingInner: { width: 204, height: 204, alignItems: 'center', justifyContent: 'center', gap: 2,
+    borderRadius: 102, backgroundColor: colors.hero },
+  timerValue: { color: colors.accentStrong, fontSize: 48, lineHeight: 56, fontWeight: '500',
+    fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
+  timerCaption: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  progressDot: { position: 'absolute', left: 106, top: 106, width: 12, height: 12, borderRadius: 6,
+    backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.hero },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   sectionTitle: { color: colors.text, fontSize: 19, lineHeight: 25, fontWeight: '700' },
   actions: { gap: 8 },
   outcome: {
@@ -256,6 +267,9 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
     borderRadius: tokens.radii.md, paddingHorizontal: 13, paddingVertical: 11 },
   stat: { color: colors.accentStrong, fontSize: 24, lineHeight: 30, fontVariant: ['tabular-nums'], fontWeight: '600' },
   metricLabel: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  emptyState: { gap: 4, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft },
+  emptyTitle: { color: colors.text, fontSize: 16, lineHeight: 23, fontWeight: '600' },
   weekChart: { minHeight: 104, flexDirection: 'row', alignItems: 'flex-end', gap: 5,
     borderRadius: tokens.radii.md, backgroundColor: colors.backgroundElevated, paddingHorizontal: 8, paddingVertical: 10 },
   weekDay: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },

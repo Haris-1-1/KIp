@@ -1,42 +1,45 @@
 import { useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import type { LearningApp } from '../../application/useLearning';
+import type { CompanionApp } from '../../application/useCompanion';
 import { MODULES } from '../../features/registry';
 import type { ModuleId } from '../../features/registry';
 import { Button } from '../components/Button';
-import { usePressFeedback } from '../components/Motion';
+import { CompanionAvatar } from '../components/CompanionAvatar';
 import { DetailsDisclosure } from '../components/DetailsDisclosure';
+import { usePressFeedback } from '../components/Motion';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
-const categories = ['ALLE', 'WISSEN', 'SCHWEIZ', 'ALLTAG', 'VERBINDUNG'] as const;
+type Module = (typeof MODULES)[number];
 
-function ModuleTile({ item, compact, showSymbol, palette, onOpen }: {
-  item: (typeof MODULES)[number];
-  compact: boolean;
-  showSymbol: boolean;
-  palette: { accent: string; wash: string; border: string };
+function ModuleRow({ item, last = false, onOpen }: {
+  item: Module;
+  last?: boolean;
   onOpen: (id: ModuleId) => void;
 }) {
-  const { styles } = useTheme();
+  const { colors, styles } = useTheme();
   const overview = useOverviewStyles();
   const [focused, setFocused] = useState(false);
-  const { scale, onPressIn, onPressOut, resetPress } = usePressFeedback();
+  const press = usePressFeedback();
   const planned = item.status === 'Modul vorbereitet';
-  return <Animated.View style={[overview.tile, compact && overview.mobileTile, { transform: [{ scale }] }]}>
+  return <Animated.View style={{ transform: [{ scale: press.scale }] }}>
     <Pressable accessibilityRole="button"
       accessibilityLabel={`${item.title}. ${item.summary}${planned ? ' Noch nicht verfügbar. Vorschau öffnen.' : ''}`}
-      onPress={() => onOpen(item.id)} onPressIn={onPressIn} onPressOut={onPressOut}
-      onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); resetPress(); }}
-      style={({ pressed }) => [overview.tileSurface, pressed && overview.pressed, focused && styles.focusRing]}>
-      {showSymbol && <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        style={[overview.symbol, { backgroundColor: palette.wash }]}>
-        <ModuleSymbol id={item.id} category={item.category} accent={palette.accent} />
-      </View>}
+      onPress={() => onOpen(item.id)} onPressIn={press.onPressIn} onPressOut={press.onPressOut}
+      onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); press.resetPress(); }}
+      style={({ pressed }) => [overview.moduleRow, !last && overview.moduleDivider,
+        pressed && overview.pressed, focused && styles.focusRing]}>
+      <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={overview.symbol}>
+        <ModuleSymbol id={item.id} category={item.category} accent={colors.accent} />
+      </View>
       <View style={overview.copy}>
         <Text style={overview.name}>{item.title}</Text>
         <Text style={overview.summary}>{item.summary}</Text>
         {planned && <Text style={overview.statusPlanned}>Noch nicht verfügbar · Vorschau</Text>}
       </View>
-      <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={overview.chevron} />
+      <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={overview.chevron} />
     </Pressable>
   </Animated.View>;
 }
@@ -55,10 +58,6 @@ function ModuleSymbol({ id, category, accent }: { id: ModuleId; category: string
   if (id === 'knowledge') return <View style={overview.glyphFrame}>
     <View style={[overview.bookmark, { borderColor: accent }]} />
   </View>;
-  if (id === 'gamification') return <View style={overview.glyphFrame}>
-    <View style={[overview.characterHead, { borderColor: accent }]} />
-    <View style={[overview.characterBody, { borderColor: accent }]} />
-  </View>;
   if (category === 'ALLTAG') return <View style={overview.glyphFrame}>
     <View style={[overview.glyphRing, { borderColor: accent }]}>
       <View style={[overview.glyphCore, { backgroundColor: accent }]} />
@@ -76,87 +75,107 @@ function ModuleSymbol({ id, category, accent }: { id: ModuleId; category: string
   </View>;
 }
 
-export function ModuleOverview({ onOpen }: { onOpen: (id: ModuleId) => void }) {
-  const { colors, styles } = useTheme();
+export function ModuleOverview({ learning, companion, onOpen }: {
+  learning: LearningApp;
+  companion: CompanionApp;
+  onOpen: (id: ModuleId) => void;
+}) {
+  const { styles } = useTheme();
   const overview = useOverviewStyles();
-  const categoryPalette: Record<string, { accent: string; wash: string; border: string }> = {
-    WISSEN: { accent: colors.accent, wash: colors.successSurface, border: colors.heroBorder },
-    SCHWEIZ: { accent: colors.gold, wash: colors.warningSurface, border: colors.warning },
-    ALLTAG: { accent: colors.illustrationFront, wash: colors.surfaceSoft, border: colors.border },
-    VERBINDUNG: { accent: colors.decoration, wash: colors.surfaceSoft, border: colors.border },
-  };
-  const defaultPalette = { accent: colors.accent, wash: colors.surface, border: colors.borderSoft };
-  const [category, setCategory] = useState<(typeof categories)[number]>('ALLE');
   const { width, fontScale } = useWindowDimensions();
-  const compact = width <= 720;
-  const visible = MODULES.filter((item) => category === 'ALLE' || item.category === category);
-  const available = visible.filter((item) => item.status !== 'Modul vorbereitet');
-  const planned = visible.filter((item) => item.status === 'Modul vorbereitet');
-
-  function tiles(items: typeof visible) {
-    return <View style={overview.grid}>{items.map((item) => <ModuleTile key={item.id}
-      item={item} compact={compact} showSymbol={fontScale < 1.5}
-      palette={categoryPalette[item.category] ?? defaultPalette} onOpen={onOpen} />)}</View>;
-  }
-
-  const categoryButtons = categories.map((value) => <Button key={value} compact secondary selected={category === value}
-    label={value === 'ALLE' ? 'Alle' : value === 'VERBINDUNG' ? 'Gemeinschaft' : value.charAt(0) + value.slice(1).toLocaleLowerCase('de-CH')}
-    onPress={() => setCategory(value)} />);
+  const avatarSize = fontScale >= 1.5 ? 72 : width <= 350 ? 82 : 98;
+  const everyday = ['mosques', 'ramadan', 'knowledge'].map((id) =>
+    MODULES.find((item) => item.id === id)!).filter(Boolean);
+  const planned = MODULES.filter((item) => item.status === 'Modul vorbereitet');
+  const progress = learning.loadState === 'loading'
+    ? 'Dein Lernfortschritt wird geladen …'
+    : learning.loadState === 'error'
+      ? 'Dein Lernfortschritt ist momentan nicht verfügbar.'
+      : learning.progress.totalAnswers > 0
+        ? `${learning.progress.correctAnswers} von ${learning.progress.totalAnswers} richtig · ${learning.progress.xp} XP`
+        : 'Noch keine Antworten gespeichert. Beginne mit der Frage des Tages.';
 
   return <>
     <View style={overview.intro}>
       <Text accessibilityRole="header" style={styles.title}>Entdecken</Text>
+      <Text style={styles.muted}>Lerne in kurzen Einheiten oder öffne einen Bereich für deinen Alltag.</Text>
     </View>
-    {compact
-      ? <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled
-        accessibilityLabel="Modulkategorie auswählen" contentContainerStyle={overview.categoryRail}>
-        {categoryButtons}
-      </ScrollView>
-      : <View style={styles.wrap}>{categoryButtons}</View>}
-    {available.length > 0 && <>
-      {tiles(available)}
-    </>}
-    {planned.length > 0 && <DetailsDisclosure title="Noch in Planung">
-      {tiles(planned)}
-    </DetailsDisclosure>}
+
+    <View style={overview.learningSurface}>
+      <View style={overview.learningTop}>
+        <View style={overview.learningCopy}>
+          <Text style={styles.eyebrow}>DEIN LERNWEG</Text>
+          <Text accessibilityRole="header" style={overview.learningTitle}>Wissen, das bleibt</Text>
+          <Text style={overview.progress}>{progress}</Text>
+        </View>
+        {companion.ready && <CompanionAvatar appearance={companion.appearance} size={avatarSize} />}
+      </View>
+      <View style={overview.learningActions}>
+        <Button label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
+          onPress={() => onOpen('learning')} />
+        <Button secondary label={companion.ready ? `${companion.appearance.name} ansehen` : 'Charakter ansehen'}
+          onPress={() => onOpen('gamification')} />
+      </View>
+      <Text style={overview.learningNote}>Dein Charakter begleitet deinen Lernfortschritt. XP misst Wissen, nicht Frömmigkeit.</Text>
+    </View>
+
+    <View style={overview.section}>
+      <Text accessibilityRole="header" style={overview.sectionTitle}>Für deinen Alltag</Text>
+      <View style={overview.moduleList}>{everyday.map((item, index) => <ModuleRow key={item.id}
+        item={item} last={index === everyday.length - 1} onOpen={onOpen} />)}</View>
+    </View>
+
+    {planned.length > 0 && <View style={overview.plannedSection}>
+      <DetailsDisclosure title="Weitere Bereiche in Planung">
+        <View style={overview.moduleList}>{planned.map((item, index) => <ModuleRow key={item.id}
+          item={item} last={index === planned.length - 1} onOpen={onOpen} />)}</View>
+      </DetailsDisclosure>
+    </View>}
   </>;
 }
 
 const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
-  intro: { gap: 9, paddingTop: 8, paddingBottom: 5 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { flexBasis: 280, flexGrow: 1, maxWidth: '100%', minWidth: 0 },
-  mobileTile: { flexBasis: '100%', flexGrow: 0, width: '100%' },
-  categoryRail: { gap: 8, paddingRight: 24 },
-  tileSurface: { flex: 1, minHeight: 104, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft, borderRadius: tokens.radii.lg, padding: 16, gap: 14 },
+  intro: { gap: 7, paddingTop: 8, paddingBottom: 2 },
+  learningSurface: {
+    backgroundColor: colors.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.heroBorder,
+    borderRadius: tokens.radii.lg, padding: 18, gap: 16,
+  },
+  learningTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  learningCopy: { flex: 1, minWidth: 150, gap: 7 },
+  learningTitle: { color: colors.text, fontSize: 29, lineHeight: 35, letterSpacing: -0.7, ...tokens.typography.display },
+  progress: { color: colors.text, fontSize: 16, lineHeight: 23 },
+  learningActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 9 },
+  learningNote: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  section: { gap: 10, paddingTop: 4 },
+  sectionTitle: { color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '600' },
+  moduleList: {
+    backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft,
+    borderRadius: tokens.radii.lg, overflow: 'hidden',
+  },
+  moduleRow: { minHeight: 88, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 14, gap: 13 },
+  moduleDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft },
   pressed: { backgroundColor: colors.surfaceSoft },
-  symbol: { width: 44, height: 44, flexShrink: 0, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  symbol: { width: 42, height: 42, flexShrink: 0, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceSoft },
   glyphFrame: { width: 27, height: 27, alignItems: 'center', justifyContent: 'center' },
-  mosqueDome: { position: 'absolute', top: 4, width: 18, height: 12, borderWidth: 2, borderBottomWidth: 0,
-    borderTopLeftRadius: 10, borderTopRightRadius: 10 },
+  mosqueDome: { position: 'absolute', top: 4, width: 18, height: 12, borderWidth: 2, borderBottomWidth: 0, borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   mosqueBase: { position: 'absolute', bottom: 4, width: 21, height: 9, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
   mosqueMinaret: { position: 'absolute', right: 1, top: 4, width: 3, height: 19, borderRadius: 2 },
   crescentOuter: { width: 22, height: 22, borderRadius: 11 },
-  crescentCutout: { position: 'absolute', width: 18, height: 18, top: 1, right: 0, borderRadius: 9,
-    backgroundColor: colors.surfaceSoft },
-  bookmark: { width: 16, height: 22, borderWidth: 2, borderBottomLeftRadius: 5, borderBottomRightRadius: 5,
-    transform: [{ rotate: '0deg' }] },
-  characterHead: { position: 'absolute', top: 2, width: 11, height: 11, borderRadius: 6, borderWidth: 2 },
-  characterBody: { position: 'absolute', bottom: 1, width: 21, height: 12, borderWidth: 2, borderBottomWidth: 0,
-    borderTopLeftRadius: 11, borderTopRightRadius: 11 },
+  crescentCutout: { position: 'absolute', width: 18, height: 18, top: 1, right: 0, borderRadius: 9, backgroundColor: colors.surfaceSoft },
+  bookmark: { width: 16, height: 22, borderWidth: 2, borderBottomLeftRadius: 5, borderBottomRightRadius: 5 },
   glyphRing: { width: 21, height: 21, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   glyphCore: { width: 6, height: 6, borderRadius: 3 },
   glyphPerson: { position: 'absolute', top: 4, width: 8, height: 8, borderRadius: 4 },
-  glyphPersonLeft: { left: 5 },
-  glyphPersonRight: { right: 5 },
+  glyphPersonLeft: { left: 5 }, glyphPersonRight: { right: 5 },
   glyphBridge: { position: 'absolute', bottom: 3, width: 24, height: 11, borderWidth: 2, borderBottomWidth: 0, borderTopLeftRadius: 13, borderTopRightRadius: 13 },
   glyphBookPage: { position: 'absolute', top: 4, width: 12, height: 19, borderWidth: 1.8, borderRadius: 3 },
   glyphBookLeft: { left: 2, borderTopRightRadius: 0, borderBottomRightRadius: 0 },
   glyphBookRight: { right: 2, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   glyphBookSpine: { position: 'absolute', top: 5, bottom: 5, width: 1.5 },
   copy: { flex: 1, minWidth: 0, gap: 3 },
-  name: { color: colors.text, fontSize: 18, lineHeight: 25, fontWeight: '600', letterSpacing: -0.3 },
-  summary: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  chevron: { width: 7, height: 7, flexShrink: 0, borderTopWidth: 1.5, borderRightWidth: 1.5, borderColor: colors.muted, transform: [{ rotate: '45deg' }], marginRight: 3 },
-  statusPlanned: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  name: { color: colors.text, fontSize: 17, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+  summary: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  chevron: { width: 8, height: 8, flexShrink: 0, borderTopWidth: 1.5, borderRightWidth: 1.5, borderColor: colors.muted, transform: [{ rotate: '45deg' }], marginRight: 3 },
+  statusPlanned: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  plannedSection: { paddingTop: 2 },
 }));

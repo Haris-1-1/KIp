@@ -1259,3 +1259,21 @@ aufeinanderfolgende Einstellungswrites gezielt pruefen.
 **Offene Punkte:** Die in Eintrag 63 genannten Grenzen der frueheren Historie und der fachlichen beziehungsweise nativen Verifikation bleiben bestehen. Die betreuende Person benoetigt fuer die Abgabe Zugriff auf das private Repository; es wurde keine Einladung versendet.
 
 **Naechster Schritt:** Diesen Nachweis ebenfalls committen und pushen, danach die identische lokale und entfernte Commit-ID sowie einen sauberen Arbeitsbaum kontrollieren. Kuenftige Entwicklung fortlaufend mit sinnvollen Commits dokumentieren.
+
+### Eintrag 65 – Ruhigere Oberfläche für Einstellungen, Fokus und Entdecken
+
+**Projekttag und Datum:** Projekttag nicht festgestellt, 06.11.2026.
+
+**Auftrag:** Das bestehende Design clean, hochwertig und lesbar überarbeiten, dezente Animationen ergänzen und Funktionen sowie Nutzerdaten erhalten. Einstellungen und Fokus zuerst, danach Entdecken und gemeinsame Gestaltung.
+
+**Entscheidung:** Bestehende Design-Tokens und Komponenten weiterentwickeln. Verwandte Inhalte mit Zeilen und Trennlinien gruppieren, Fokus-Timer priorisieren, Lernen mit echten gespeicherten Werten hervorheben. Neutrale Flächen mit gezielten Mint-/Grünakzenten und 16-Punkte-Fliesstext. Keine neue Abhängigkeit oder Änderung der Speicherformate.
+
+**Begründung:** Klare Schwerpunkte und weniger gleichartige Karten erleichtern die Orientierung. Kurze aktuelle Werte, erreichbare Details und grosse Trefferflächen reduzieren Bedienaufwand. Die vorhandene Daten- und Berechtigungslogik bewahrt die Unterscheidung zwischen Demo und verifizierten Integrationen.
+
+**Umsetzung:** Drei beauftragte Agenten bearbeiteten getrennte Ansichten; der Hauptagent integrierte gemeinsame Farben, Typografie, gemessene Auf-/Zuklappanimation, Navigationsüberblendung und Lernfeedback. Einstellungen gruppieren Stadt, Methode und Erinnerungen; Fokus zeigt einen grossen Timer mit Ring und 15/25/45-Presets, echte Statistik beziehungsweise Leerzustand und Datenaktionen im Detail. Entdecken führt mit Lernen und integriertem Charakter, danach Moscheen, Ramadan und Nachlesen. Details unter `design-clean-entscheidungen.md`. Archivierter AI-Bereich, Engines und Datenformate blieben unverändert.
+
+**Prüfung:** `npm.cmd run check`: TypeScript und 215/215 Tests bestanden. Web-Build erfolgreich. Neuer Browserprüfer `scripts/verify-clean-ui.mjs`: 49 Aufnahmen/Messungen für 320/390/1280 Punkte, Hell/Dunkel und 150 Prozent Web-Textgrösse; keine unbehandelten Browserfehler oder geprüften Überläufe. Stadtwahl, Details, Fokus-Start/Pause/Fortsetzen/Beenden und echte Lernantwort mit anschliessendem Fortschritt geprüft. Zu kleine Schalter-Trefferflächen und Navigationsüberlauf wurden gefunden, korrigiert und erneut geprüft. Ausgewählte Screenshots visuell gesichtet. `git diff --check` erfolgreich. Nachweise unter `nachweise/clean-redesign` und `../03-verstaendnis-und-pruefung/design-clean-pruefung.md`.
+
+**Offene Punkte:** iPhone mit nativer grosser Schrift, VoiceOver, reduzierter Bewegung und Timerabschluss im Hintergrund prüfen. Browser-Textvergrösserung ersetzt keine Dynamic-Type-Prüfung. Automatischen Timerabschluss in diesem Browserdurchlauf nicht abgewartet; vorhandene Fachtests bestanden. Native Sperre, Benachrichtigungszustellung und religiöser Review bleiben gesondert zu verifizieren. Frühere visuelle Prüfer enthalten historische UI-Annahmen. Kein Commit oder Upload angefragt oder vorgenommen.
+
+**Nächster Schritt:** Den dokumentierten Gerätecheck auf einem iPhone durchführen und reale Beobachtungen sowie eigene Antworten auf die Verständnisfragen ergänzen.

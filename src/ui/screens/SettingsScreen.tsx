@@ -10,6 +10,7 @@ import { PRAYER_CALCULATION_METHODS } from '../../engines/prayer/swissPrayerTime
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { SettingsSection } from '../components/SettingsSection';
+import { Toggle } from '../components/Toggle';
 import { createThemedStyles, useTheme } from '../theme';
 import { usePersonalPreferences } from '../../application/usePersonalPreferences';
 
@@ -68,98 +69,115 @@ export function SettingsScreen({ app }: { app: UmmahApp }) {
     && app.settings.focusMinutes >= 15
     && app.settings.mode !== 'reminder';
   const selectedMode = MODES.find((mode) => mode.id === app.settings.mode);
+  const prayerMethodShortLabel = app.settings.prayerCalculationMethodId === 'mwl' ? 'MWL'
+    : app.settings.prayerCalculationMethodId === 'egyptian' ? 'Egyptian'
+      : app.settings.prayerCalculationMethodId === 'karachi' ? 'Karachi' : 'ISNA';
+  const activePrayerReminders = PRAYERS.filter((prayer) => {
+    const notification = app.settings.prayerNotifications[prayer];
+    return notification.atPrayerTime || notification.reminderMinutesBefore !== null;
+  }).length;
   return <>
     <Text style={styles.title}>Einstellungen</Text>
+    <Text style={settingsStyles.groupTitle}>Gebetszeiten und Erinnerungen</Text>
+    <Card>
+      <View style={settingsStyles.compactGroup}>
+        <SettingsSection embedded showDivider title="Stadt" summary={app.settings.city}
+          expanded={cityExpanded} onToggle={() => setCityExpanded((expanded) => !expanded)}>
+          <TextInput accessibilityLabel="Stadt" value={city} onChangeText={setCity} maxLength={80}
+            placeholder="Stadt eingeben" placeholderTextColor={colors.muted} style={styles.input} />
+          <Button secondary label="Stadt speichern" disabled={!validCity}
+            onPress={() => app.updateSettings({ ...app.settings, city })} />
+          <Text style={styles.muted}>Offline berechnet · Zeitzone Europe/Zurich</Text>
+          <HorizontalChoices accessibilityLabel="Schweizer Stadt auswählen">
+            {SWISS_MARKET.cities.map((item) => <Button key={item} compact secondary label={item}
+              selected={app.settings.city === item} onPress={() => {
+                setCity(item);
+                app.updateSettings({ ...app.settings, city: item });
+              }} />)}
+          </HorizontalChoices>
+        </SettingsSection>
+        <SettingsSection embedded showDivider title="Berechnungsmethode" summary={prayerMethodShortLabel}
+          expanded={calculationExpanded} onToggle={() => setCalculationExpanded((expanded) => !expanded)}>
+          <Text style={styles.muted}>{app.prayerMethod.label}</Text>
+          <HorizontalChoices accessibilityLabel="Berechnungsmethode auswählen">
+            {PRAYER_CALCULATION_METHODS.map((method) => <Button key={method.id} compact secondary
+            label={method.id === 'mwl' ? 'MWL' : method.id === 'egyptian' ? 'Egyptian' : method.id === 'karachi' ? 'Karachi' : 'ISNA'}
+            selected={app.settings.prayerCalculationMethodId === method.id}
+            onPress={() => app.updateSettings({ ...app.settings, prayerCalculationMethodId: method.id })} />)}
+          </HorizontalChoices>
+          <Text style={styles.muted}>Fajr {app.prayerMethod.fajrAngle}° · Isha {app.prayerMethod.ishaAngle}° · Asr Standard · Angle-Based für kurze Sommernächte</Text>
+          <Text style={styles.notice}>Quelle: PrayTimes-Methodentabelle. Nicht religiös oder fachlich freigegeben; lokale Moscheezeiten können abweichen.</Text>
+        </SettingsSection>
+        <SettingsSection embedded title="Gebetserinnerungen"
+          summary={`${activePrayerReminders}/${PRAYERS.length} aktiv`}
+          expanded={notificationsExpanded} onToggle={() => setNotificationsExpanded((expanded) => !expanded)}>
+          <Text style={styles.muted}>{notificationStatus}</Text>
+          <Text style={styles.muted}>Wähle Vorwarnung und Meldung zum Gebetsbeginn.</Text>
+          {app.notificationDeliveryAvailable && app.notificationPermission === 'undetermined'
+            ? <Button label="Benachrichtigungen erlauben" onPress={app.requestNotificationPermission} />
+            : null}
+          {PRAYERS.map((prayer) => {
+            const notification = app.settings.prayerNotifications[prayer];
+            return <View key={prayer} style={settingsStyles.prayerRow}>
+              <View style={settingsStyles.switchRow}>
+                <Text style={[styles.text, settingsStyles.flexText]}>{PRAYER_NAMES[prayer]}</Text>
+                <Toggle label={`${PRAYER_NAMES[prayer]} zum Gebetsbeginn`}
+                  value={notification.atPrayerTime}
+                  onValueChange={(enabled) => updatePrayerNotification(prayer, {
+                    ...notification, atPrayerTime: enabled,
+                  })} />
+              </View>
+              <HorizontalChoices accessibilityLabel={`Vorwarnung für ${PRAYER_NAMES[prayer]} auswählen`}>
+                <Button compact secondary label="Keine Vorwarnung" selected={notification.reminderMinutesBefore === null}
+                  onPress={() => updatePrayerNotification(prayer, { ...notification, reminderMinutesBefore: null })} />
+                {PRAYER_REMINDER_MINUTES.map((minutes) => <Button key={minutes} compact secondary label={`${minutes} min vorher`}
+                  selected={notification.reminderMinutesBefore === minutes}
+                  onPress={() => updatePrayerNotification(prayer, { ...notification, reminderMinutesBefore: minutes })} />)}
+              </HorizontalChoices>
+            </View>;
+          })}
+          <View style={settingsStyles.technicalNote}>
+            <Text style={settingsStyles.technicalLabel}>TECHNISCHER HINWEIS</Text>
+            <Text style={settingsStyles.technicalText}>Änderungen werden lokal gespeichert und bei verfügbarer Berechtigung neu geplant.</Text>
+          </View>
+        </SettingsSection>
+      </View>
+    </Card>
     <Text style={settingsStyles.groupTitle}>Darstellung</Text>
     <Card>
-      <Text style={styles.text}>Erscheinungsbild</Text>
-      <Text style={styles.muted}>Systemdesign übernehmen oder fest auswählen.</Text>
-      <HorizontalChoices accessibilityLabel="Erscheinungsbild auswählen">
-        <Button compact secondary label="System" selected={preference === 'system'}
-          onPress={() => void setPreference('system')} />
-        <Button compact secondary label="Hell" selected={preference === 'light'}
-          onPress={() => void setPreference('light')} />
-        <Button compact secondary label="Dunkel" selected={preference === 'dark'}
-          onPress={() => void setPreference('dark')} />
-      </HorizontalChoices>
-      {themeError && <Text accessibilityRole="alert" style={styles.notice}>{themeError}</Text>}
-    </Card>
-    <Card>
-      <Text style={styles.text}>Lumi-Rückmeldungen</Text>
-      <Text style={styles.muted}>Kurze, sachliche Reaktionen nach abgeschlossenen Lernrunden anzeigen.</Text>
-      <Button secondary
-        label={personal.preferences.lumiFeedbackEnabled ? 'Rückmeldungen an' : 'Rückmeldungen aus'}
-        selected={personal.preferences.lumiFeedbackEnabled}
-        disabled={!personal.ready || personal.saving}
-        onPress={() => { void personal.setLumiFeedbackEnabled(!personal.preferences.lumiFeedbackEnabled); }} />
-      {personal.error && <Text accessibilityRole="alert" style={styles.notice}>{personal.error}</Text>}
-    </Card>
-    <Text style={settingsStyles.groupTitle}>Gebetszeiten und Erinnerungen</Text>
-    <SettingsSection title="Deine Stadt" summary={`${app.settings.city} · offline berechnet`}
-      expanded={cityExpanded} onToggle={() => setCityExpanded((expanded) => !expanded)}>
-      <TextInput accessibilityLabel="Stadt" value={city} onChangeText={setCity} maxLength={80}
-        placeholder="Stadt eingeben" placeholderTextColor={colors.muted} style={styles.input} />
-      <Button secondary label="Stadt speichern" disabled={!validCity}
-        onPress={() => app.updateSettings({ ...app.settings, city })} />
-      <Text style={styles.muted}>Offline berechnet · Zeitzone Europe/Zurich</Text>
-      <HorizontalChoices accessibilityLabel="Schweizer Stadt auswählen">
-        {SWISS_MARKET.cities.map((item) => <Button key={item} compact secondary label={item}
-          selected={app.settings.city === item} onPress={() => {
-            setCity(item);
-            app.updateSettings({ ...app.settings, city: item });
-          }} />)}
-      </HorizontalChoices>
-    </SettingsSection>
-    <SettingsSection title="Berechnungsmethode" summary={app.prayerMethod.label}
-      expanded={calculationExpanded} onToggle={() => setCalculationExpanded((expanded) => !expanded)}>
-      <HorizontalChoices accessibilityLabel="Berechnungsmethode auswählen">
-        {PRAYER_CALCULATION_METHODS.map((method) => <Button key={method.id} compact secondary
-        label={method.id === 'mwl' ? 'MWL' : method.id === 'egyptian' ? 'Egyptian' : method.id === 'karachi' ? 'Karachi' : 'ISNA'}
-        selected={app.settings.prayerCalculationMethodId === method.id}
-        onPress={() => app.updateSettings({ ...app.settings, prayerCalculationMethodId: method.id })} />)}
-      </HorizontalChoices>
-      <Text style={styles.muted}>Fajr {app.prayerMethod.fajrAngle}° · Isha {app.prayerMethod.ishaAngle}° · Asr Standard · Angle-Based für kurze Sommernächte</Text>
-      <Text style={styles.notice}>Quelle: PrayTimes-Methodentabelle. Nicht religiös oder fachlich freigegeben; lokale Moscheezeiten können abweichen.</Text>
-    </SettingsSection>
-    <SettingsSection title="Gebetserinnerungen"
-      summary={notificationStatus}
-      expanded={notificationsExpanded} onToggle={() => setNotificationsExpanded((expanded) => !expanded)}>
-      <Text style={styles.muted}>Wähle Vorwarnung und Meldung zum Gebetsbeginn.</Text>
-      {app.notificationDeliveryAvailable && app.notificationPermission === 'undetermined'
-        ? <Button label="Benachrichtigungen erlauben" onPress={app.requestNotificationPermission} />
-        : null}
-      {PRAYERS.map((prayer) => {
-        const preference = app.settings.prayerNotifications[prayer];
-        return <View key={prayer} style={{ gap: 8 }}>
-          <View style={styles.row}>
-            <Text style={styles.text}>{PRAYER_NAMES[prayer]}</Text>
-            <Button secondary label={preference.atPrayerTime ? 'Beginn an' : 'Beginn aus'}
-              selected={preference.atPrayerTime}
-              onPress={() => updatePrayerNotification(prayer, {
-                ...preference, atPrayerTime: !preference.atPrayerTime,
-              })} />
-          </View>
-          <HorizontalChoices accessibilityLabel={`Vorwarnung für ${PRAYER_NAMES[prayer]} auswählen`}>
-            <Button compact secondary label="Keine Vorwarnung" selected={preference.reminderMinutesBefore === null}
-              onPress={() => updatePrayerNotification(prayer, { ...preference, reminderMinutesBefore: null })} />
-            {PRAYER_REMINDER_MINUTES.map((minutes) => <Button key={minutes} compact secondary label={`${minutes} min vorher`}
-              selected={preference.reminderMinutesBefore === minutes}
-              onPress={() => updatePrayerNotification(prayer, { ...preference, reminderMinutesBefore: minutes })} />)}
+      <View style={settingsStyles.displayGroup}>
+        <View style={settingsStyles.displaySection}>
+          <Text style={styles.text}>Erscheinungsbild</Text>
+          <Text style={styles.muted}>Systemdesign übernehmen oder fest auswählen.</Text>
+          <HorizontalChoices accessibilityLabel="Erscheinungsbild auswählen">
+            <Button compact secondary label="System" selected={preference === 'system'}
+              onPress={() => void setPreference('system')} />
+            <Button compact secondary label="Hell" selected={preference === 'light'}
+              onPress={() => void setPreference('light')} />
+            <Button compact secondary label="Dunkel" selected={preference === 'dark'}
+              onPress={() => void setPreference('dark')} />
           </HorizontalChoices>
-        </View>;
-      })}
-      <View style={settingsStyles.technicalNote}>
-        <Text style={settingsStyles.technicalLabel}>TECHNISCHER HINWEIS</Text>
-        <Text style={settingsStyles.technicalText}>Änderungen werden lokal gespeichert und bei verfügbarer Berechtigung neu geplant.</Text>
+          {themeError && <Text accessibilityRole="alert" style={styles.notice}>{themeError}</Text>}
+        </View>
+        <View style={settingsStyles.switchRow}>
+          <View style={settingsStyles.switchCopy}>
+            <Text style={styles.text}>Lumi-Rückmeldungen</Text>
+            <Text style={styles.muted}>Kurze, sachliche Reaktionen nach abgeschlossenen Lernrunden anzeigen.</Text>
+          </View>
+          <Toggle label="Lumi-Rückmeldungen" value={personal.preferences.lumiFeedbackEnabled}
+            disabled={!personal.ready || personal.saving}
+            onValueChange={(enabled) => { void personal.setLumiFeedbackEnabled(enabled); }} />
+        </View>
+        {personal.error && <Text accessibilityRole="alert" style={styles.notice}>{personal.error}</Text>}
       </View>
-    </SettingsSection>
+    </Card>
     <Text style={settingsStyles.groupTitle}>Fokus</Text>
     <SettingsSection title="Fokusdauer und Modus"
       summary={`${app.settings.focusMinutes} Min · ${selectedMode?.label ?? app.settings.mode}`}
       expanded={focusExpanded} onToggle={() => setFocusExpanded((expanded) => !expanded)}>
       <Text style={styles.text}>Fokusdauer</Text>
       <HorizontalChoices accessibilityLabel="Fokusdauer auswählen">
-        {[1, 5, 15, 30].map((minutes) => <Button key={minutes} compact secondary
+        {[1, 5, 15, 25, 30, 45].map((minutes) => <Button key={minutes} compact secondary
         label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
         onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />)}
       </HorizontalChoices>
@@ -239,7 +257,17 @@ function StatusFact({ label, value }: { label: string; value: string }) {
 const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   groupTitle: { color: colors.muted, fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 0.7,
     textTransform: 'uppercase', marginTop: 4 },
+  compactGroup: { gap: 0 },
+  displayGroup: { gap: 14 },
+  displaySection: { gap: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderSoft },
   choiceRow: { gap: 8, paddingRight: 24 },
+  switchRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'space-between', gap: 14 },
+  switchCopy: { flex: 1, minWidth: 0, gap: 3 },
+  flexText: { flex: 1, minWidth: 0 },
+  prayerRow: { gap: 8, paddingVertical: 5, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderSoft },
   statusGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   statusFact: { flexGrow: 1, flexBasis: 130, minWidth: 0, gap: 3, backgroundColor: colors.backgroundElevated,
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft, borderRadius: 13, padding: 11 },

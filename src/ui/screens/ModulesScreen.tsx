@@ -109,7 +109,7 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
   }
 
   if (!module) return <>
-    <ModuleOverview onOpen={(id) => {
+    <ModuleOverview learning={learning} companion={companion} onOpen={(id) => {
       setSelected(id); setSelectedStep(null); setRoundSession(0); setLinkError(null);
     }} />
   </>;

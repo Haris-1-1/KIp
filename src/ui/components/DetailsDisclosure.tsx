@@ -2,7 +2,7 @@ import { useState, type PropsWithChildren } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import { DisclosureChevron } from './DisclosureChevron';
-import { MotionView } from './Motion';
+import { Collapsible } from './Collapsible';
 
 /** Secondary context stays available without dominating the main task. */
 export function DetailsDisclosure({ title, children }: PropsWithChildren<{ title: string }>) {
@@ -19,6 +19,6 @@ export function DetailsDisclosure({ title, children }: PropsWithChildren<{ title
       <Text style={[styles.muted, { flex: 1, fontWeight: '600' }]}>{title}</Text>
       <DisclosureChevron expanded={expanded} />
     </Pressable>
-    {expanded && <MotionView animateNested style={{ gap: 10, paddingBottom: 4 }}>{children}</MotionView>}
+    <Collapsible expanded={expanded}>{children}</Collapsible>
   </View>;
 }

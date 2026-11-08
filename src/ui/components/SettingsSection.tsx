@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from './Card';
-import { MotionView } from './Motion';
+import { Collapsible } from './Collapsible';
 import { DisclosureChevron } from './DisclosureChevron';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
@@ -11,13 +11,19 @@ interface Props extends PropsWithChildren {
   summary: string;
   expanded: boolean;
   onToggle: () => void;
+  embedded?: boolean;
+  showDivider?: boolean;
 }
 
-export function SettingsSection({ title, summary, expanded, onToggle, children }: Props) {
+export function SettingsSection({
+  title, summary, expanded, onToggle, children, embedded = false, showDivider = false,
+}: Props) {
   const { styles } = useTheme();
   const localStyles = useLocalStyles();
   const [focused, setFocused] = useState(false);
-  return <Card>
+  const section = <View style={[localStyles.section, !expanded && localStyles.collapsed,
+    embedded && localStyles.embedded,
+    showDivider && localStyles.divider]}>
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title} ${expanded ? 'schliessen' : 'öffnen'}. ${summary}`}
@@ -30,26 +36,38 @@ export function SettingsSection({ title, summary, expanded, onToggle, children }
       style={({ pressed }) => [localStyles.header, pressed && localStyles.pressed, focused && styles.focusRing]}
     >
       <View style={localStyles.copy}>
-        <Text style={styles.text}>{title}</Text>
-        <Text style={styles.muted}>{summary}</Text>
+        <Text style={[styles.text, localStyles.title]}>{title.replace('Berechnungsmethode', 'Berechnungs\u00admethode').replace('Gebetserinnerungen', 'Gebets\u00aderinnerungen')}</Text>
+        <Text style={[styles.muted, localStyles.summary]}>{summary}</Text>
       </View>
       <DisclosureChevron expanded={expanded} />
     </Pressable>
-    {expanded ? <MotionView animateNested style={localStyles.content}>{children}</MotionView> : null}
-  </Card>;
+    <Collapsible expanded={expanded}>
+      <View style={localStyles.content}>{children}</View>
+    </Collapsible>
+  </View>;
+  return embedded ? section : <Card>{section}</Card>;
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
+  section: { gap: 8 },
+  collapsed: { gap: 0 },
+  embedded: { paddingVertical: 4 },
+  divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft,
+    paddingBottom: 12, marginBottom: 4 },
   header: {
     minHeight: 50,
-    margin: -7,
-    padding: 7,
+    marginHorizontal: -7,
+    paddingHorizontal: 7,
+    paddingVertical: 5,
     borderRadius: tokens.radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
   pressed: { backgroundColor: colors.surfaceSoft, opacity: 0.82 },
-  copy: { flex: 1, gap: 3 },
-  content: { gap: 12, paddingTop: 5 },
+  copy: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap',
+    justifyContent: 'space-between', alignItems: 'baseline', columnGap: 14, rowGap: 3 },
+  title: { flexGrow: 1, flexShrink: 1, minWidth: 124, fontWeight: '600' },
+  summary: { flexShrink: 1, minWidth: 0, maxWidth: '100%', textAlign: 'right' },
+  content: { gap: 12, paddingTop: 7, paddingBottom: 4 },
 }));

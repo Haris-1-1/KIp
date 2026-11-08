@@ -1,0 +1,401 @@
+{
+  "captures": [
+    {
+      "file": "light-settings-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-settings-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-settings-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-city-open-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-city-open-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-reminders-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-reminders-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-focus-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-focus-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-focus-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-focus-paused-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-discover-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-discover-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-discover-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Einstellungen-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Einstellungen-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Einstellungen-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Fokus-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Fokus-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Fokus-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Entdecken-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Entdecken-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "light-Entdecken-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(247, 246, 242)"
+    },
+    {
+      "file": "dark-settings-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-settings-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-settings-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-city-open-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-city-open-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-reminders-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-reminders-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-focus-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-focus-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-focus-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-focus-paused-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-discover-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-discover-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-discover-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Einstellungen-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Einstellungen-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Einstellungen-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Fokus-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Fokus-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Fokus-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Entdecken-large-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Entdecken-large-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-Entdecken-large-1280.png",
+      "viewport": 1280,
+      "width": 1280,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-learning-feedback-320.png",
+      "viewport": 320,
+      "width": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-learning-feedback-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    },
+    {
+      "file": "dark-learning-progress-390.png",
+      "viewport": 390,
+      "width": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "background": "rgb(16, 19, 18)"
+    }
+  ],
+  "keyboard": [],
+  "persistence": {},
+  "resilience": {},
+  "system": {},
+  "runtimeErrors": []
+}
