@@ -31,6 +31,23 @@ Dieser Ordner buendelt die Nachweise und Unterlagen fuer das Modul **KI-gestuetz
 - `05-quellen/expo-template-license.txt`: Lizenz der verwendeten offiziellen Expo-Vorlage.
 - Religioese Beispielinhalte enthalten ihre konkreten Quell-URLs direkt im Code unter `src/features/learning/questions.ts` und `src/features/knowledge/library.ts`.
 
+### 06 · Abgabe
+
+- [Entwicklungsbericht-Grundgeruest](06-abgabe/entwicklungsbericht-grundgeruest.md):
+  Gliederung fuer 8–12 Seiten mit belegbaren Projektfakten, Beispielen und klar
+  markierten persoenlichen Reflexionsstellen.
+- [Abgabe-Checkliste](06-abgabe/abgabe-checkliste.md): noch offene Nachweise,
+  persoenliche Antworten, Repositorykontrollen und Zeitplan bis zur Abgabe.
+- [KIP-Abgrenzung und Messplan](06-abgabe/kip-abgrenzung-und-messplan.md):
+  fester Abgabeumfang, messbare Nachweise, Sitzungsprotokoll und klare Grenze
+  zu spaeteren Produktfunktionen.
+- [Expose-Soll-Ist-Matrix und Mehrleistung](06-abgabe/expose-soll-ist-mehrleistung.md):
+  fuenf verbindliche MVP-Bereiche, umgesetzte Stretch Goals und weitere
+  belegbare Zusatzleistungen.
+- [Security- und Legal-Abgabecheck](06-abgabe/security-legal-abgabecheck.md):
+  aktuelle Datenfluesse, Schutzmassnahmen, offene Risiken sowie Themen vor
+  einer spaeteren Veroeffentlichung.
+
 ## Technische Erklaerungen bleiben an ihrem Platz
 
 Diese Dateien sind fuer Verstaendlichkeit und Entwicklung wichtig und wurden deshalb nicht verschoben:
@@ -45,6 +62,13 @@ Diese Dateien sind fuer Verstaendlichkeit und Entwicklung wichtig und wurden des
 
 ## Aktueller Abgabestatus
 
-Das Projekt ist ein geprueftes Geruest mit ersten lokalen Funktionen, keine fertige Gesamt-App. TypeScript, 27 Tests und der Browser-Build bestehen. Echte Gebetszeiten, native iPhone-Sperren und mehrere Produktmodule sind noch nicht vollstaendig umgesetzt. Der AI-/Chatbot-Bereich ist wegen unberechenbarer API-Kosten unter `archiv/ai` pausiert.
+Das Projekt ist ein umfangreich gepruefter Prototyp, keine fertige Gesamt-App.
+Der dokumentierte Stand besteht aus TypeScript, 215 automatisierten Tests und
+einem Web-Build. Dashboard, offline berechnete Gebetszeiten, Fokus, Lernen,
+Einstellungen, Moschee-Pilotverzeichnis, Ramadan-Planung, Knowledge und
+Charakter sind als lokale Funktionen beziehungsweise Prototypen vorhanden.
+Native iPhone-Sperre, echte Geraetepruefung, fachlicher Review und mehrere
+spaetere Produktmodule sind weiterhin offen. Der AI-/Chatbot-Bereich ist wegen
+unberechenbarer API-Kosten unter `archiv/ai` pausiert.
 
 Das Gesamtprotokoll muss nach jeder wesentlichen Aufgabe aktualisiert werden. Entwicklungs-, Prompt-, Entscheidungs- und Verstaendnisprotokoll liefern zusaetzliche Detailnachweise. Haris muss die zentralen Komponenten in eigenen Worten erklaeren koennen.

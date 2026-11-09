@@ -141,7 +141,7 @@ Der Plattformvertrag verlangt eine persistierte Deadline vor Aktivierung und ein
 
 Die Versionsverwaltung wurde am 06.11.2026 nach Beginn der lokalen Entwicklung eingerichtet. Der erste Commit ist ein gekennzeichneter Import des bestehenden Gesamtstands. Er belegt keine frueheren Einzelcommits. Vorhandene Entwicklungsnachweise bleiben im Gesamtprotokoll erhalten. Die [Git-Historie und Anleitung fuer weitere Commits](KIP%20relevant/02-arbeitsprozess/git-history.md) beschreibt die Ausgangslage, Pruefungen und den weiteren Ablauf.
 
-Der gesamte Umfang steht in [Produktvision](docs/concepts/01-product.md). Die Reihenfolge steht in [Roadmap](docs/roadmap.md). Die Reihenfolge ist keine Streichung von Funktionen.
+Der gesamte Umfang steht in [Produktvision](docs/concepts/01-product.md). Die Reihenfolge steht in [Roadmap](docs/roadmap.md). Der aktuelle Stand mit gruener, oranger und roter Einordnung steht unter [Produktstatus](docs/product-status.md). Die Reihenfolge ist keine Streichung von Funktionen.
 
 Die gebuendelten Modulnachweise stehen unter [KIP relevant](KIP%20relevant/README.md). Quellenbasis ist `KIP relevant/01-projektunterlagen/UmmahOS_App-Konzept_KIP.pdf` sowie die anschliessenden Vorgaben: iPhone zuerst, Schweiz zuerst und spaeter die Archivierung der AI-Funktionen. Das ECHO-Spielbriefing aus dem uebergeordneten Ordner gehoert zu einem anderen Projekt und wurde nicht als App-Anforderung uebernommen.
 
