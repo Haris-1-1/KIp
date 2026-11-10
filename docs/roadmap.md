@@ -2,6 +2,9 @@
 
 Diese Reihenfolge umfasst die aktiven Bereiche. Der Chatbot-/AI-Bereich ist separat archiviert.
 
+Die detaillierte Einordnung in ✅ vorhanden, 🟠 nachschleifen und 🔴 noch fehlend
+steht im [Produktstatus](product-status.md).
+
 1. **Geruest:** modulare Struktur, App-Shell, erste lokale Fokus-/Lernfunktionen und Tests. Aktueller Stand.
 2. **Prayer & iPhone:** echte Gebetszeiten, Methoden, Scheduler, lokale Notifications und Screen-Time-Anbindung mit getesteter Endfreigabe. Weitere Pausevarianten.
 3. **Learning:** Lernpfade, Daily Challenge, Meilensteine und ein eigener Charakter mit zwölf Leveln, 18 kosmetischen Katalogeinträgen, Vorschau und lokaler Garderobe sind als Prototyp vorhanden. Offen: fachlich freigegebener Pool aller Kategorien, Knowledge Challenge und Geräteprüfung der neuen Spielabläufe.
