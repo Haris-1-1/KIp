@@ -85,6 +85,9 @@ function AppContent() {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [focusedControl, setFocusedControl] = useState<'location' | TabId | null>(null);
   const [moduleEntry, setModuleEntry] = useState<{ id: ModuleId | null; sequence: number }>({ id: null, sequence: 0 });
+  const [settingsEntry, setSettingsEntry] = useState<{ section: 'calculation' | null; sequence: number }>({
+    section: null, sequence: 0,
+  });
   const scroll = useRef<ScrollViewInstance>(null);
   const scrollToTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   function openModule(id: ModuleId | null) {
@@ -92,8 +95,14 @@ function AppContent() {
     setTab('modules');
     scrollToTop();
   }
+  function openSettings(section: 'calculation' | null = null) {
+    setSettingsEntry((previous) => ({ section, sequence: previous.sequence + 1 }));
+    setTab('settings');
+    scrollToTop();
+  }
   function selectTab(id: TabId) {
     if (id === 'modules') openModule(null);
+    else if (id === 'settings') openSettings();
     else { setTab(id); scrollToTop(); }
   }
   const ready = app.ready && personal.ready;
@@ -146,7 +155,8 @@ function AppContent() {
             }} />)}</View>
         </Card>}
         {app.notice && <Text accessibilityRole="alert" style={styles.notice}>{app.notice}</Text>}
-        <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} onOpenCharacter={() => openModule('gamification')} />
+        <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} defer={tab === 'modules'}
+          onOpenCharacter={() => openModule('gamification')} />
         <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 16 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
           : tab === 'dashboard' ? <DashboardScreen app={app} learning={learning} personal={personal}
@@ -157,13 +167,15 @@ function AppContent() {
               if (id === 'focus') { setTab('focus'); scrollToTop(); }
               else openModule(id);
             }}
-            onOpenSettings={() => { setTab('settings'); scrollToTop(); }} />
+            onOpenSettings={() => openSettings()}
+            onOpenPrayerMethod={() => openSettings('calculation')} />
           : tab === 'focus' ? <FocusScreen app={app} />
           : tab === 'modules' ? <ModulesScreen key={moduleEntry.sequence} initialModule={moduleEntry.id}
             learning={learning} companion={companion} mosqueFavorites={mosqueFavorites}
             ramadanGoals={ramadanGoals} knowledgeBookmarks={knowledgeBookmarks}
             app={app} onNavigate={scrollToTop}
-            lumiFeedbackEnabled={personal.preferences.lumiFeedbackEnabled} /> : <SettingsScreen app={app} />}
+            lumiFeedbackEnabled={personal.preferences.lumiFeedbackEnabled} />
+            : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section} />}
         </MotionView>
         <Text style={styles.footerNote}>UmmahOS · Prototyp 0.1</Text>
       </ScrollView>
@@ -226,7 +238,7 @@ function OnboardingScreen({ app, personal, onComplete }: {
       <Card>
         <Text accessibilityRole="header" style={styles.text}>2. Dein erster Bereich</Text>
         <View style={styles.wrap}>
-          <Button secondary label="Lernen · fünf Fragen" selected={preferredArea === 'learning'}
+          <Button secondary label="Lernen · Runde wählen" selected={preferredArea === 'learning'}
             onPress={() => setPreferredArea('learning')} />
           <Button secondary label="Fokus · Dauer wählen" selected={preferredArea === 'focus'}
             onPress={() => setPreferredArea('focus')} />

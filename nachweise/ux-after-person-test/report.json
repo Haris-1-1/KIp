@@ -1,0 +1,15 @@
+{
+  "onboardingHonest": true,
+  "cityQuickAndManualStates": true,
+  "resultSourcesReachable": true,
+  "levelNoticeDeferred": true,
+  "immediateReviewWording": true,
+  "prayerMethodDirectLink": true,
+  "focusTermsConsistent": true,
+  "widths": [
+    320,
+    390
+  ],
+  "reducedMotion": true,
+  "runtimeErrors": 0
+}

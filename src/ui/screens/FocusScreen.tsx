@@ -21,9 +21,9 @@ function toggle<T>(items: T[], item: T): T[] {
 function resultMessage(result: UmmahApp['lastFocusResult']): string | null {
   if (!result) return null;
   const focused = duration(result.focusedSeconds);
-  if (result.outcome === 'completed') return `Fokuszeit abgeschlossen: ${focused}.`;
-  if (result.outcome === 'paused') return `Fokuszeit pausiert nach ${focused}.`;
-  return `Fokuszeit vorzeitig beendet nach ${focused}.`;
+  if (result.outcome === 'completed') return `Fokus-Timer abgeschlossen: ${focused} Fokuszeit.`;
+  if (result.outcome === 'paused') return `Fokus-Timer durch die Startpause beendet: ${focused} Fokuszeit.`;
+  return `Fokus-Timer vorzeitig beendet: ${focused} Fokuszeit.`;
 }
 
 export function FocusScreen({ app }: { app: UmmahApp }) {
@@ -67,9 +67,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
   const startDisabledReason = app.paused
     ? `Start nicht möglich: Pause bis ${clockTime(app.pauseUntil!)}.`
     : app.settings.mode === 'reminder'
-      ? 'Start nicht möglich: Der Modus „Reminder“ startet keine Fokus-Demo.'
+      ? 'Start nicht möglich: Der Modus „Reminder“ startet keinen Fokus-Timer.'
       : app.settings.selectedApps.length === 0
-        ? 'Start nicht möglich: Wähle mindestens eine Demo-App.'
+        ? 'Start nicht möglich: Wähle mindestens eine Beispiel-App.'
         : !app.ready || app.focusStatisticsBusy
           ? 'Lokale Fokusdaten werden aktualisiert. Einen Moment bitte.'
           : !app.focusStatisticsAvailable
@@ -89,16 +89,16 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
   const progressDotY = Math.sin(progressRadians) * progressDotOffset;
   const outcomeMessage = resultMessage(app.lastFocusResult);
   const sessionStatus = app.session?.pausedAt !== null && app.session ? 'Sitzung pausiert'
-    : app.session ? 'Läuft' : app.paused ? 'Automatik pausiert'
+    : app.session ? 'Läuft' : app.paused ? 'Neue Starts pausiert'
     : outcomeMessage ? 'Beendet' : startDisabledReason ? 'Noch nicht bereit' : 'Bereit';
 
   return <>
-    <Text style={styles.title}>Fokuszeit</Text>
+    <Text style={styles.title}>Fokus-Timer</Text>
     <Card hero>
       <View style={localStyles.heroHeading}>
         <View style={localStyles.sectionHeading}>
-          <Text style={localStyles.eyebrow}>Fokus-Demo</Text>
-          <Text style={localStyles.demoBoundary}>Misst Fokuszeit · sperrt keine Apps</Text>
+          <Text style={localStyles.eyebrow}>Lokaler Fokus-Timer</Text>
+          <Text style={localStyles.demoBoundary}>Misst Fokuszeit · sperrt keine anderen Apps</Text>
         </View>
         <Text style={localStyles.statusLabel}>{sessionStatus}</Text>
       </View>
@@ -127,16 +127,16 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
       </> : <View accessibilityLabel="Fokusdauer auswählen" style={localStyles.presets}>{FOCUS_DURATIONS.map((minutes) => <Button key={minutes} compact secondary
         label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
         onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />)}</View>}
-      {app.paused ? <Text style={styles.notice}>Pause bis {clockTime(app.pauseUntil!)}. Die Fokus-Demo ist angehalten.</Text> : null}
+      {app.paused ? <Text style={styles.notice}>Neue Fokus-Timer- und native Planungsstarts sind bis {clockTime(app.pauseUntil!)} pausiert.</Text> : null}
       {startDisabledReason && !app.session ? <Text style={styles.notice}>{startDisabledReason}</Text> : null}
       <View style={localStyles.actions}>
         {app.session ? <>
-          <Button label={app.session.pausedAt === null ? 'Fokus pausieren' : 'Fokus fortsetzen'}
+          <Button label={app.session.pausedAt === null ? 'Timer pausieren' : 'Timer fortsetzen'}
             onPress={() => { void (app.session?.pausedAt === null ? app.pauseDemo() : app.resumeDemo()); }} />
-          <Button secondary label="Fokus vorzeitig beenden" onPress={app.endDemo} />
+          <Button secondary label="Timer vorzeitig beenden" onPress={app.endDemo} />
         </> : <>
-          <Button label="Fokus-Demo starten" onPress={app.startDemo} disabled={Boolean(startDisabledReason)} />
-          <Button secondary label={app.paused ? 'Fokusautomatik wieder erlauben' : 'Fokusautomatik 1 Std. pausieren'}
+          <Button label="Fokus-Timer starten" onPress={app.startDemo} disabled={Boolean(startDisabledReason)} />
+          <Button secondary label={app.paused ? 'Neue Fokusstarts wieder erlauben' : 'Neue Fokusstarts 1 Std. pausieren'}
             onPress={app.paused ? app.resume : app.pauseForHour} />
         </>}
       </View>
@@ -202,12 +202,12 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
       </DetailsDisclosure>
     </Card>
 
-    <SettingsSection title="Demo-Auswahl und Gebete"
-      summary={`${app.settings.selectedApps.length} Demo-Apps · ${app.settings.enabledPrayers.length} Gebete`}
+    <SettingsSection title="Beispiel-App-Auswahl und Gebete"
+      summary={`${app.settings.selectedApps.length} Beispiel-Apps · ${app.settings.enabledPrayers.length} Gebete`}
       expanded={selectionExpanded} onToggle={() => setSelectionExpanded((expanded) => !expanded)}>
       <View style={localStyles.sectionHeading}>
-        <Text style={styles.text}>Demo-Apps</Text>
-        <Text style={styles.muted}>Eine echte Geräteliste ist nur über die geschützte iOS-Auswahl möglich.</Text>
+        <Text style={styles.text}>Beispiel-Apps für den Fokus-Timer</Text>
+        <Text style={styles.muted}>Diese lokale Auswahl sperrt keine Apps. Eine echte Geräteliste ist nur über die geschützte iOS-Auswahl möglich.</Text>
       </View>
       <View style={styles.wrap}>{DEMO_APPS.map((item) => <Button key={item.id} compact secondary
         label={item.name} selected={app.settings.selectedApps.includes(item.id)}

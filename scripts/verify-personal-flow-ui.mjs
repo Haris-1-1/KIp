@@ -5,7 +5,7 @@ import { QUESTIONS } from '../src/features/learning/questions.ts';
 
 const cdpUrl = 'http://127.0.0.1:9226';
 const appUrl = 'http://127.0.0.1:8085';
-const output = new URL('../KIP relevant/03-verstaendnis-und-pruefung/nachweise/', import.meta.url);
+const output = new URL('../nachweise/personal-flow/', import.meta.url);
 
 async function retry(task, attempts = 80) {
   let lastError;

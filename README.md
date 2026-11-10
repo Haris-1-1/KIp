@@ -85,13 +85,7 @@ ummah-os/
     concepts/               Produktkonzepte aller Bereiche
     architecture/           Struktur und Abhaengigkeitsregeln
     security/               Risiken, Schutzmassnahmen, Package-Audit
-    references/             Wegweiser zu den gebuendelten KIP-Quellen
-  KIP relevant/             Unterlagen und Nachweise fuer Dozent und Pruefung
-    01-projektunterlagen/   Urspruengliches KIP-Projektkonzept
-    02-arbeitsprozess/      Entwicklungs-, Prompt- und Entscheidungsprotokoll
-    03-verstaendnis-und-pruefung/ Ownership, Verifikation und Screenshots
-    04-sicherheit/          Bedrohungsmodell und Abhaengigkeitspruefung
-    05-quellen/             Lizenzen und weitere Abgabequellen
+    references/             Technische Quellen- und Lizenzhinweise
   assets/                   Bilder, Icons, Fonts und Audio
   .vscode/                  Projekteinstellungen fuer VS Code
 ```
@@ -101,8 +95,8 @@ Neue Fachlogik kommt in die passende Engine. Die UI zeigt deren Ergebnis an. Sta
 ## Bereits nutzbar
 
 - Dashboard mit lokal berechneten Gebetszeiten und Countdown für neun Schweizer Städte.
-- Fokus-Demo mit konfigurierbarer Dauer, manuellem Ende und einer einstündigen Pause.
-- Auswahl von Demo-Apps und Gebeten; Stadt, Modus und Dauer werden lokal gespeichert.
+- Fokus-Timer mit konfigurierbarer Dauer, Pause, Fortsetzung, manuellem Ende und einer einstündigen Startpause.
+- Auswahl von Beispiel-Apps und Gebeten; Stadt, Modus und Dauer werden lokal gespeichert. Die Beispielauswahl sperrt keine Apps.
 - Schweizer Staedte als Schnellwahl; CHF und `Europe/Zurich` als Markt-Konfiguration.
 - Moduluebersicht fuer zehn aktive Erweiterungsbereiche; der AI-/Chatbot-Bereich liegt separat im Archiv.
 - Quellenbasierter Pool mit 28 Quran-belegten Fragen in sieben Kategorien, lokal gespeichertem Fortschritt, XP und Learning Streak.
@@ -117,7 +111,7 @@ Das ist das **erste Geruest**, noch keine fertige Gesamt-App. Echte Gebetszeiten
 
 Ask Ummah AI, Chatbot und intelligente AI-Planung sind wegen unberechenbarer API-Kosten pausiert. Die Unterlagen und der vorbereitete Vertrag bleiben unter [archiv/ai](archiv/ai/README.md) erhalten, werden aber nicht in die App eingebunden.
 
-Demo-Sessions und Pause liegen im Arbeitsspeicher und enden beim Schliessen/Neuladen. Einstellungen und Lernfortschritt bleiben lokal gespeichert. Hintergrundfortsetzung der Demo prueft beim Wiederkehren die Deadline; sie ersetzt keine native Hintergrundfreigabe.
+Fokus-Timer-Sitzungen werden lokal gespeichert und nach erneutem Oeffnen aus ihren Zeitpunkten wiederhergestellt. Die einstündige Startpause liegt im Arbeitsspeicher und endet beim Schliessen/Neuladen. Einstellungen und Lernfortschritt bleiben lokal gespeichert. Die Wiederherstellung des Fokus-Timers prueft beim Wiederkehren die Deadline; sie ersetzt keine native Hintergrundfreigabe oder App-Sperre.
 
 Die aktuelle UI ist Deutsch. Franzoesisch und Italienisch sind als Sprachpakete vorgesehen, noch nicht uebersetzt. Der Learning-Pool vermeidet strittige Fiqh- und Gruppenfragen und ist vollständig als `pending-scholar-review` gekennzeichnet; ein qualifiziertes islamisches Fachreview steht vor einer Veröffentlichung weiterhin aus. Schweizer Moschee-, Halal- und Janazah-Daten muessen aus bestaetigten Quellen angebunden werden.
 
@@ -125,7 +119,7 @@ Die aktuelle UI ist Deutsch. Franzoesisch und Italienisch sind als Sprachpakete 
 
 Keine Zugangsdaten, Cloud-Synchronisierung oder Analytics im eigenen App-Code. Externe Quellen werden nur durch bewusstes Oeffnen eines Links aufgerufen. AsyncStorage ist fuer Einstellungen/Lernfortschritt gedacht, nicht fuer Secrets. Der Entwicklungsserver ist getrennt von der fertigen App zu betrachten.
 
-Der aktuelle npm-Audit ist **nicht sauber**: 15 Meldungen mit hoher Einstufung, ueberwiegend entlang der Expo-/Metro-Werkzeugkette. Das Upgrade auf Expo SDK 58 entfernte die bisherigen moderaten Meldungen; fuer die verbleibenden Findings bietet npm weiterhin nur inkompatible Downgrades an. Vor Distribution erneut pruefen. Details: [Abhaengigkeitspruefung](KIP%20relevant/04-sicherheit/abhaengigkeiten.md).
+Der aktuelle npm-Audit ist **nicht sauber**: 15 Meldungen mit hoher Einstufung, ueberwiegend entlang der Expo-/Metro-Werkzeugkette. Das Upgrade auf Expo SDK 58 entfernte die bisherigen moderaten Meldungen; fuer die verbleibenden Findings bietet npm weiterhin nur inkompatible Downgrades an. Vor Distribution erneut pruefen. Details: [Abhaengigkeitspruefung](docs/security/dependency-audit.md).
 
 ## Stand der Gebets-Benachrichtigungen
 
@@ -139,10 +133,10 @@ Der Plattformvertrag verlangt eine persistierte Deadline vor Aktivierung und ein
 
 ## Weiterbauen
 
-Die Versionsverwaltung wurde am 06.11.2026 nach Beginn der lokalen Entwicklung eingerichtet. Der erste Commit ist ein gekennzeichneter Import des bestehenden Gesamtstands. Er belegt keine frueheren Einzelcommits. Vorhandene Entwicklungsnachweise bleiben im Gesamtprotokoll erhalten. Die [Git-Historie und Anleitung fuer weitere Commits](KIP%20relevant/02-arbeitsprozess/git-history.md) beschreibt die Ausgangslage, Pruefungen und den weiteren Ablauf.
+Die Versionsverwaltung wurde am 06.11.2026 nach Beginn der lokalen Entwicklung eingerichtet. Der erste Commit ist ein gekennzeichneter Import des bestehenden Gesamtstands und belegt keine frueheren Einzelcommits. Weitere Aenderungen sollen zeitnah, zusammenhaengend und mit konkreten Nachrichten dokumentiert werden.
 
 Der gesamte Umfang steht in [Produktvision](docs/concepts/01-product.md). Die Reihenfolge steht in [Roadmap](docs/roadmap.md). Der aktuelle Stand mit gruener, oranger und roter Einordnung steht unter [Produktstatus](docs/product-status.md). Die Reihenfolge ist keine Streichung von Funktionen.
 
-Die gebuendelten Modulnachweise stehen unter [KIP relevant](KIP%20relevant/README.md). Quellenbasis ist `KIP relevant/01-projektunterlagen/UmmahOS_App-Konzept_KIP.pdf` sowie die anschliessenden Vorgaben: iPhone zuerst, Schweiz zuerst und spaeter die Archivierung der AI-Funktionen. Das ECHO-Spielbriefing aus dem uebergeordneten Ordner gehoert zu einem anderen Projekt und wurde nicht als App-Anforderung uebernommen.
-
-Der gesamte Projektverlauf wird fortlaufend im [Gesamtprotokoll](KIP%20relevant/02-arbeitsprozess/gesamtprotokoll.md) mit fortlaufender Eintragsnummer, Projekttag, sofern bekanntem Datum, Entscheidungen, Begruendungen und Pruefungen dokumentiert. Uhrzeiten werden dort nicht erfasst.
+Kurs-, Abgabe- und Reflexionsunterlagen werden getrennt vom Produktrepository
+verwaltet. Dieses Repository bleibt dadurch auf App-Code, Produktkonzepte,
+technische Dokumentation und reproduzierbare Pruefungen ausgerichtet.

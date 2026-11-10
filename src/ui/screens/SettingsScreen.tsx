@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { UmmahApp } from '../../application/useUmmahApp';
@@ -15,10 +15,17 @@ import { createThemedStyles, useTheme } from '../theme';
 import { usePersonalPreferences } from '../../application/usePersonalPreferences';
 
 const MODES: { id: FocusMode; label: string; description: string }[] = [
-  { id: 'reminder', label: 'Reminder', description: 'Nur erinnern, keine Fokus-Demo starten.' },
-  { id: 'gentle', label: 'Gentle', description: 'Aktuell eine Fokus-Demo; später mit sanfter Unterbrechung.' },
-  { id: 'focus', label: 'Focus', description: 'Aktuell eine Fokus-Demo; später mit nativer App-Sperre.' },
+  { id: 'reminder', label: 'Reminder', description: 'Nur erinnern, keinen Fokus-Timer starten.' },
+  { id: 'gentle', label: 'Gentle', description: 'Aktuell ein lokaler Fokus-Timer; später mit sanfter Unterbrechung.' },
+  { id: 'focus', label: 'Focus', description: 'Aktuell ein lokaler Fokus-Timer; eine native App-Sperre ist noch nicht verifiziert.' },
 ];
+
+const METHOD_EXPLANATIONS = {
+  mwl: 'Muslim World League (MWL): technisches Winkelmodell mit 18° für Fajr und 17° für Isha.',
+  egyptian: 'Egyptian General Authority: technisches Winkelmodell mit 19,5° für Fajr und 17,5° für Isha.',
+  karachi: 'University of Islamic Sciences Karachi: technisches Winkelmodell mit je 18° für Fajr und Isha.',
+  isna: 'Islamic Society of North America (ISNA): technisches Winkelmodell mit je 15° für Fajr und Isha.',
+} as const;
 
 const CAPABILITY_LABELS = {
   authorization: { approved: 'Erteilt', denied: 'Abgelehnt', 'not-determined': 'Noch offen' },
@@ -26,18 +33,40 @@ const CAPABILITY_LABELS = {
   restrictions: { verified: 'Verifiziert', unverified: 'Nicht verifiziert', unavailable: 'Nicht verfügbar' },
 } as const;
 
-export function SettingsScreen({ app }: { app: UmmahApp }) {
+export function SettingsScreen({ app, initialSection = null }: {
+  app: UmmahApp;
+  initialSection?: 'calculation' | null;
+}) {
   const { colors, styles, preference, setPreference, error: themeError } = useTheme();
   const settingsStyles = useSettingsStyles();
   const personal = usePersonalPreferences();
   const [city, setCity] = useState(app.settings.city);
+  const [citySaveStatus, setCitySaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [citySaveSource, setCitySaveSource] = useState<'quick' | 'manual'>('manual');
+  const cityRequest = useRef(0);
+  const citySavingRef = useRef(false);
   const [cityExpanded, setCityExpanded] = useState(false);
-  const [calculationExpanded, setCalculationExpanded] = useState(false);
+  const [calculationExpanded, setCalculationExpanded] = useState(initialSection === 'calculation');
   const [notificationsExpanded, setNotificationsExpanded] = useState(false);
   const [focusExpanded, setFocusExpanded] = useState(false);
   const [automationExpanded, setAutomationExpanded] = useState(false);
   useEffect(() => setCity(app.settings.city), [app.settings.city]);
   const validCity = Boolean(parseSettings({ ...app.settings, city }));
+  const cityChanged = city !== app.settings.city;
+  const citySaving = citySaveStatus === 'saving';
+  const canSaveCity = validCity && (cityChanged || citySaveStatus === 'error');
+  async function saveCity(nextCity: string, source: 'quick' | 'manual') {
+    if (citySavingRef.current) return;
+    citySavingRef.current = true;
+    const request = ++cityRequest.current;
+    setCity(nextCity);
+    setCitySaveSource(source);
+    setCitySaveStatus('saving');
+    const saved = await app.updateSettings({ ...app.settings, city: nextCity });
+    citySavingRef.current = false;
+    if (request !== cityRequest.current) return;
+    setCitySaveStatus(saved ? 'saved' : 'error');
+  }
   function updatePrayerNotification(prayer: PrayerId, next: PrayerNotificationPreference) {
     app.updateSettings({
       ...app.settings,
@@ -83,18 +112,36 @@ export function SettingsScreen({ app }: { app: UmmahApp }) {
       <View style={settingsStyles.compactGroup}>
         <SettingsSection embedded showDivider title="Stadt" summary={app.settings.city}
           expanded={cityExpanded} onToggle={() => setCityExpanded((expanded) => !expanded)}>
-          <TextInput accessibilityLabel="Stadt" value={city} onChangeText={setCity} maxLength={80}
-            placeholder="Stadt eingeben" placeholderTextColor={colors.muted} style={styles.input} />
-          <Button secondary label="Stadt speichern" disabled={!validCity}
-            onPress={() => app.updateSettings({ ...app.settings, city })} />
-          <Text style={styles.muted}>Offline berechnet · Zeitzone Europe/Zurich</Text>
+          <Text style={styles.text}>Schweizer Schnellauswahl</Text>
+          <Text style={styles.muted}>Die Schnellauswahl wird sofort lokal gespeichert. Ein zweiter Klick ist nicht nötig.</Text>
           <HorizontalChoices accessibilityLabel="Schweizer Stadt auswählen">
             {SWISS_MARKET.cities.map((item) => <Button key={item} compact secondary label={item}
-              selected={app.settings.city === item} onPress={() => {
-                setCity(item);
-                app.updateSettings({ ...app.settings, city: item });
-              }} />)}
+              selected={app.settings.city === item}
+              disabled={citySaving || (app.settings.city === item && citySaveStatus !== 'error')}
+              onPress={() => { void saveCity(item, 'quick'); }} />)}
           </HorizontalChoices>
+          <View style={styles.divider} />
+          <Text style={styles.text}>Andere Stadt manuell eingeben</Text>
+          <TextInput accessibilityLabel="Stadt manuell eingeben" value={city} onChangeText={(value) => {
+            setCity(value);
+            setCitySaveStatus('idle');
+          }} maxLength={80}
+            placeholder="Stadt eingeben" placeholderTextColor={colors.muted} style={styles.input} />
+          <Button secondary
+            label={citySaving ? 'Stadt wird gespeichert …'
+              : citySaveStatus === 'error' ? 'Speichern erneut versuchen'
+                : cityChanged ? 'Stadt speichern' : 'Gespeichert'}
+            disabled={citySaving || !canSaveCity}
+            onPress={() => { void saveCity(city, 'manual'); }} />
+          {citySaveStatus === 'saving'
+            && <Text accessibilityLiveRegion="polite" style={styles.muted}>Stadt wird lokal gespeichert …</Text>}
+          {citySaveStatus === 'saved' && <Text accessibilityLiveRegion="polite" style={styles.muted}>
+            {citySaveSource === 'quick' ? `Schnellauswahl gespeichert: ${app.settings.city}.` : `Stadt gespeichert: ${app.settings.city}.`}
+          </Text>}
+          {citySaveStatus === 'error' && <Text accessibilityRole="alert" style={styles.notice}>
+            Die Stadt gilt in dieser Ansicht, konnte aber nicht lokal gespeichert werden. Versuche es erneut.
+          </Text>}
+          <Text style={styles.muted}>Gebetszeiten werden offline berechnet · Zeitzone Europe/Zurich</Text>
         </SettingsSection>
         <SettingsSection embedded showDivider title="Berechnungsmethode" summary={prayerMethodShortLabel}
           expanded={calculationExpanded} onToggle={() => setCalculationExpanded((expanded) => !expanded)}>
@@ -105,8 +152,10 @@ export function SettingsScreen({ app }: { app: UmmahApp }) {
             selected={app.settings.prayerCalculationMethodId === method.id}
             onPress={() => app.updateSettings({ ...app.settings, prayerCalculationMethodId: method.id })} />)}
           </HorizontalChoices>
+          <Text style={styles.text}>{METHOD_EXPLANATIONS[app.settings.prayerCalculationMethodId]}</Text>
           <Text style={styles.muted}>Fajr {app.prayerMethod.fajrAngle}° · Isha {app.prayerMethod.ishaAngle}° · Asr Standard · Angle-Based für kurze Sommernächte</Text>
-          <Text style={styles.notice}>Quelle: PrayTimes-Methodentabelle. Nicht religiös oder fachlich freigegeben; lokale Moscheezeiten können abweichen.</Text>
+          <Text style={styles.muted}>Die App braucht einen technischen Standardwert, damit sie Zeiten berechnen kann. Der aktuelle Standard ist MWL; das ist keine Empfehlung für die Schweiz.</Text>
+          <Text style={styles.notice}>Quelle: PrayTimes-Methodentabelle. Keine Methode ist religiös oder fachlich freigegeben; gleiche sie mit lokalen Moscheezeiten ab.</Text>
         </SettingsSection>
         <SettingsSection embedded title="Gebetserinnerungen"
           summary={`${activePrayerReminders}/${PRAYERS.length} aktiv`}
@@ -182,7 +231,7 @@ export function SettingsScreen({ app }: { app: UmmahApp }) {
         onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />)}
       </HorizontalChoices>
       <Text style={styles.muted}>1 Minute eignet sich zum Testen.</Text>
-      <Text style={styles.notice}>Native iPhone-Planung: mindestens 15 Minuten. 1 und 5 Minuten gelten nur für die Demo.</Text>
+      <Text style={styles.notice}>Native iPhone-Planung: mindestens 15 Minuten. 1 und 5 Minuten gelten nur für den lokalen Fokus-Timer.</Text>
       <View style={styles.divider} />
       <Text style={styles.text}>Dein Modus</Text>
       <HorizontalChoices accessibilityLabel="Fokusmodus auswählen">
@@ -227,12 +276,14 @@ export function SettingsScreen({ app }: { app: UmmahApp }) {
           ? `Nächste native Planung: ${PRAYER_NAMES[app.salahLockPlan.plan.prayerId]} um ${new Date(app.salahLockPlan.plan.startsAt).toLocaleTimeString('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' })}.`
           : `Keine native Planung: ${app.salahLockPlan.reason}.`}</Text>
       </View>
-      <Text style={styles.muted}>Berechtigung und Auswahl belegen noch keine Sperre. Demo-App-IDs werden nie nativ verwendet. Nur ein auf dem iPhone geprüfter Build darf Sperren aktivieren; Expo Go und Web können das nicht.</Text>
+      <Text style={styles.muted}>Berechtigung und Auswahl belegen noch keine Sperre. Sichtbare Beispiel-App-IDs werden nie nativ verwendet. Nur ein auf dem iPhone geprüfter Build darf Sperren aktivieren; Expo Go und Web können das nicht.</Text>
     </SettingsSection>
     <Text style={settingsStyles.groupTitle}>Daten und Hilfe</Text>
     <Card>
       <Text style={styles.text}>Deine Daten</Text>
-      <Text style={styles.muted}>Stadt und Einstellungen bleiben lokal. Kein Konto, keine Cloud-Synchronisierung und keine Analyse-Tracker. Der Speicher ist nicht für Passwörter oder geheime Schlüssel gedacht.</Text>
+      <Text style={styles.muted}>Lokal gespeichert werden Stadt und Einstellungen, Lernfortschritt, Fokus-Statistik, Moschee-Favoriten, Wissens-Lesezeichen, Ramadan-Ziele und deine Charakterauswahl.</Text>
+      <Text style={styles.muted}>Fokus-Statistik und alle Ramadan-Ziele kannst du in den jeweiligen Bereichen löschen. Favoriten und Lesezeichen lassen sich dort einzeln entfernen. Für Lernfortschritt, Einstellungen und Charakterauswahl gibt es derzeit keine gemeinsame Löschaktion.</Text>
+      <Text style={styles.muted}>Kein Konto, keine Cloud-Synchronisierung, kein Gesamtexport und keine Analyse-Tracker. Der lokale Speicher ist nicht für Passwörter oder geheime Schlüssel gedacht.</Text>
     </Card>
   </>;
 }
@@ -241,7 +292,7 @@ function HorizontalChoices({ accessibilityLabel, children }: { accessibilityLabe
   const settingsStyles = useSettingsStyles();
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled
     keyboardShouldPersistTaps="handled" accessibilityLabel={accessibilityLabel}
-    contentContainerStyle={settingsStyles.choiceRow}>
+    style={settingsStyles.choiceGroup} contentContainerStyle={settingsStyles.choiceRow}>
     {children}
   </ScrollView>;
 }
@@ -261,7 +312,9 @@ const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   displayGroup: { gap: 14 },
   displaySection: { gap: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSoft },
-  choiceRow: { gap: 8, paddingRight: 24 },
+  choiceGroup: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft,
+    borderRadius: 14, backgroundColor: colors.backgroundElevated },
+  choiceRow: { gap: 8, paddingHorizontal: 8, paddingVertical: 7, paddingRight: 24 },
   switchRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', gap: 14 },
   switchCopy: { flex: 1, minWidth: 0, gap: 3 },

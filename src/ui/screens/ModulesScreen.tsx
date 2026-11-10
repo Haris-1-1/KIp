@@ -137,9 +137,9 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
       xp={learning.progress.xp} onLearn={() => { setSelected('learning'); setSelectedStep(null); }}
       activity={<DailyMissionBoard key={today} state={missions} collapsible disabled={learning.saving}
         onLearn={() => { setSelected('learning'); setSelectedStep(null); }} />} />}
-    {selected === 'learning' && learning.ready && <CompanionSummary companion={companion}
+    {selected === 'learning' && learning.ready && !selectedStep && <CompanionSummary companion={companion}
       xp={learning.progress.xp} onOpen={() => setSelected('gamification')} />}
-    {isLearningModule && learning.ready && <View style={{ gap: 7 }}>
+    {isLearningModule && learning.ready && (selected !== 'learning' || !selectedStep) && <View style={{ gap: 7 }}>
       <View style={styles.row}>
         <Text style={styles.muted}>{learning.progress.correctAnswers} von {learning.progress.totalAnswers} richtig</Text>
         <Text style={styles.badge}>{currentStreak} {currentStreak === 1 ? 'LERNTAG' : 'LERNTAGE'}</Text>

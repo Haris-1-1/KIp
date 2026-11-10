@@ -113,6 +113,7 @@ async function largeText() {
 try {
   await mkdir(output, { recursive: true });
   await send('Page.enable'); await send('Runtime.enable');
+  await send('Storage.clearDataForOrigin', { origin: appUrl, storageTypes: 'all' });
   await send('Page.navigate', { url: appUrl });
   await until(`${hasText('Was passt heute zu dir?')} || ${hasText('Fokus starten')}`);
   if (await evaluate(hasText('Was passt heute zu dir?'))) await click('Mit Lernen starten');
@@ -122,19 +123,19 @@ try {
       { name: 'prefers-reduced-motion', value: mode === 'light' ? 'reduce' : 'no-preference' }] });
     await click('Einstellungen', 'tab'); await click(mode === 'light' ? 'Hell' : 'Dunkel');
     await capture('settings', mode);
-    await prefixClick('Stadt öffnen'); await capture('city-open', mode, [320, 390], 'Stadt speichern');
-    await click('Bern'); await prefixClick('Stadt schliessen');
+    await prefixClick('Stadt öffnen'); await capture('city-open', mode, [320, 390], 'Schweizer Schnellauswahl');
+    await click(mode === 'light' ? 'Bern' : 'Basel'); await prefixClick('Stadt schliessen');
     assert.equal(await evaluate(hasText('Stadt speichern')), false);
     await prefixClick('Gebetserinnerungen öffnen');
     await capture('reminders', mode, [320, 390], 'Fajr');
     await prefixClick('Gebetserinnerungen schliessen');
     await click('Fokus', 'tab'); await click('25 min');
     await capture('focus', mode);
-    await click('Fokus-Demo starten'); await until(hasText('Fokus pausieren'));
-    await click('Fokus pausieren'); await until(hasText('Fokus fortsetzen'));
+    await click('Fokus-Timer starten'); await until(hasText('Timer pausieren'));
+    await click('Timer pausieren'); await until(hasText('Timer fortsetzen'));
     await capture('focus-paused', mode, [390]);
-    await click('Fokus fortsetzen'); await click('Fokus vorzeitig beenden');
-    await until(hasText('Fokus-Demo starten'));
+    await click('Timer fortsetzen'); await click('Timer vorzeitig beenden');
+    await until(hasText('Fokus-Timer starten'));
     await click('Entdecken', 'tab'); await capture('discover', mode);
     for (const tab of ['Einstellungen', 'Fokus', 'Entdecken']) {
       await click(tab, 'tab'); await largeText();

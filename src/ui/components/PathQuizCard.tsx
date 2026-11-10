@@ -8,6 +8,7 @@ import { swissDay } from '../../core/swissCalendar';
 import type { LearningPathStep, QuizQuestion } from '../../features/learning/types';
 import { Button } from './Button';
 import { Card } from './Card';
+import { DetailsDisclosure } from './DetailsDisclosure';
 import { answerFeedback, ProgressMeter, QuizFeedback, SourceFooter } from './QuizShared';
 import type { QuizFeedbackState } from './QuizShared';
 import { createThemedStyles, tokens, useTheme } from '../theme';
@@ -73,8 +74,8 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
     const practiceQuestion = practice.remaining[0];
     if (!practiceQuestion) {
       return <Card hero>
-        <Text style={localStyles.summaryTitle}>Alle Fehler geklärt</Text>
-        <Text style={styles.text}>Du hast alle zuvor falsch beantworteten Fragen jetzt richtig gelöst.</Text>
+        <Text style={[localStyles.summaryTitle, localStyles.practiceSummaryTitle]}>Sofortwiederholung abgeschlossen</Text>
+        <Text style={styles.text}>Für diese Übung richtig beantwortet.</Text>
         <View style={styles.feedbackGood} accessibilityRole="alert">
           <Text style={styles.eyebrow}>OHNE XP</Text>
           <Text style={styles.text}>Diese Übung dient der Wiederholung. Dein Punktestand bleibt unverändert.</Text>
@@ -135,7 +136,7 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
       {result.perfectRoundCompleted
         ? <View accessibilityRole="alert" style={styles.feedbackGood}>
           <Text style={styles.eyebrow}>PERFEKT</Text>
-          <Text style={styles.text}>Alle Fragen wurden beim ersten Versuch richtig gelöst. Der Nachweis für heute ist gespeichert.</Text>
+          <Text style={styles.text}>Alle Fragen wurden beim ersten Versuch richtig gelöst. Perfekte Runde für heute lokal gespeichert.</Text>
         </View>
         : <Text style={styles.muted}>Du kannst den Schritt direkt wiederholen. Bereits heute beantwortete Fragen geben dabei keine weiteren XP.</Text>}
       {lumiFeedbackEnabled && <View accessibilityLiveRegion="polite" style={styles.feedbackGood}>
@@ -153,6 +154,17 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
         setPractice({ remaining, total: remaining.length });
       }} />}
       <Button secondary label="Ganze Runde neu starten" disabled={!learning.ready || learning.saving} onPress={restart} />
+      <DetailsDisclosure title="Fragen und Quellen">
+        <View style={localStyles.sourceList}>
+          {questions.map((item, index) => <View key={item.id} style={localStyles.sourceItem}>
+            <Text style={localStyles.sourceQuestion}>{index + 1}. {item.prompt}</Text>
+            <Text style={styles.muted}>Quelle: {item.sources.map((source) => source.reference).join(', ')}</Text>
+            {item.sources.map((source) => <Button key={`${item.id}:${source.url}`} compact secondary
+              label={`${source.reference} öffnen`} onPress={() => { void openSource(source.url); }} />)}
+          </View>)}
+          <Text style={styles.muted}>Fachliche Prüfung ausstehend; die Quellenangaben sind keine religiöse Freigabe.</Text>
+        </View>
+      </DetailsDisclosure>
       <Text style={styles.muted}>Der Fortschritt zeigt dein beantwortetes Wissen in dieser App und bewertet keine Frömmigkeit.</Text>
     </Card>;
   }
@@ -222,9 +234,14 @@ function ResultStat({ value, label }: { readonly value: string; readonly label: 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   stepTitle: { color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '700' },
   summaryTitle: { ...tokens.typography.display, color: colors.text, fontSize: 30, lineHeight: 36, letterSpacing: -0.7 },
+  practiceSummaryTitle: { fontSize: 24, lineHeight: 30, letterSpacing: -0.35 },
   resultRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   resultStat: { flex: 1, minWidth: 120, borderWidth: 1, borderColor: colors.border, borderRadius: tokens.radii.lg,
     backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 16, gap: 4 },
   resultValue: { color: colors.accent, fontSize: 24, lineHeight: 29, fontWeight: '700', fontVariant: ['tabular-nums'] },
   resultLabel: { color: colors.muted, fontSize: 10, lineHeight: 14, fontWeight: '700', letterSpacing: 1 },
+  sourceList: { gap: 12 },
+  sourceItem: { gap: 7, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.borderSoft },
+  sourceQuestion: { color: colors.text, fontSize: 14, lineHeight: 21, fontWeight: '600' },
 }));

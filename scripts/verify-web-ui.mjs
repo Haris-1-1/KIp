@@ -119,10 +119,10 @@ const focusInitial = await evaluate('document.body.innerText');
 await capture('focus-statistics-mobile.png');
 const focusMobileMetrics = await metrics();
 
-await clickByText('Fokus-Demo starten');
-await clickByText('Fokus-Demo beenden');
+await clickByText('Fokus-Timer starten');
+await clickByText('Timer vorzeitig beenden');
 await waitForText('1 vorzeitig beendet');
-await clickByText('Fokus-Demo starten');
+await clickByText('Fokus-Timer starten');
 await clickByText('Eine Stunde pausieren');
 await waitForText('1 pausiert');
 await clickByText('Pause aufheben');

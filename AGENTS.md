@@ -29,7 +29,19 @@
 - Religioese Inhalte mit Quellen und fachlichem Review-Status. Lernfortschritt bewertet Wissen, keine Froemmigkeit.
 - Bei Fachlogik oder Datengrenzen relevante Tests ergaenzen. `npm run check` ausfuehren; UI-Aenderungen mit einem Bundle und bei Bedarf Browsercheck verifizieren.
 - Sicherheitsmeldungen nicht mit erzwungenen Framework-Downgrades verstecken.
-- `KIP relevant/02-arbeitsprozess/gesamtprotokoll.md` ist das fuehrende chronologische Arbeitsprotokoll. Vor Abschluss jeder wesentlichen Aufgabe dort den naechsten Eintrag mit fortlaufender Nummer, Projekttag und, sofern bekannt, Datum sowie Auftrag, Entscheidung, Begruendung, Umsetzung, Pruefung, offenen Punkten und naechstem Schritt ergaenzen. Keine Uhrzeiten oder erfundene Zeitangaben eintragen. Alte Eintraege nicht still umschreiben; Korrekturen als neuen Eintrag dokumentieren.
-- Ergaenzende Prompt-, Entscheidungs- und Entwicklungsdetails unter `KIP relevant/02-arbeitsprozess` pflegen; Verstaendnis- und Pruefungsnachweise unter `KIP relevant/03-verstaendnis-und-pruefung` aktualisieren.
+- Produktentscheidungen und neue Fachkonzepte unter `docs/` nachvollziehbar
+  dokumentieren.
+- Die KIP-/Modulunterlagen liegen getrennt unter `../KIP-Dokumentation`. Wenn
+  dieser Ordner vorhanden ist, nach jeder wesentlichen KIP-relevanten Aufgabe
+  das fuehrende Protokoll unter
+  `../KIP-Dokumentation/02-arbeitsprozess/gesamtprotokoll.md` und die sachlich
+  betroffenen Nachweise dort aktualisieren. Alte Eintraege nicht still
+  umschreiben; Korrekturen als neuen Eintrag dokumentieren. Keine Uhrzeiten,
+  erfundenen Ergebnisse oder unbewiesenen Tests eintragen.
+- Die externe KIP-Dokumentation nicht in das Produktrepository zurueckkopieren.
+  Aenderungen dort lokal belassen und ohne ausdruecklichen Auftrag weder
+  stagen, committen, pushen noch anderweitig veroeffentlichen. Fehlt der externe
+  Ordner, keinen Ersatzordner im Repository erzeugen, sondern den Nutzer darauf
+  hinweisen.
 - Repository-Initialisierung, Commits oder Veroeffentlichung nur im jeweils angefragten Umfang vornehmen.
 - Dateien unter `archiv/ai` nicht importieren, bauen oder reaktivieren, bis der Nutzer dies ausdruecklich verlangt.

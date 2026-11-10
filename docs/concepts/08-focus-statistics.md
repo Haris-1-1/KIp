@@ -9,7 +9,7 @@ Der Fokus-Timer macht eine selbst gewählte Timerzeit verständlich und über Ap
 - **Abgeschlossen:** Die konfigurierte Deadline wurde erreicht. Als Fokuszeit zählt die geplante Dauer abzüglich ausdrücklicher Pausen.
 - **Vorzeitig beendet:** Die Person beendet eine noch laufende Sitzung. Es zählt nur die bis dahin abgelaufene Timerzeit ohne Pausen.
 - **Pausiert und fortgesetzt:** Die Restzeit wird am gespeicherten Pausenzeitpunkt eingefroren. Beim Fortsetzen verschiebt sich die Deadline um die Pausendauer. Eine Pause allein erzeugt noch kein Statistikereignis.
-- **Durch Fokusautomatik-Pause beendet:** Beendet die separate einstündige Fokusautomatik-Pause eine laufende Demo, bleibt dies als `paused` von einem bewussten vorzeitigen Ende unterscheidbar.
+- **Durch Startpause beendet:** Beendet die separate einstündige Pause neuer Fokusstarts einen laufenden Fokus-Timer, bleibt dies als `paused` von einem bewussten vorzeitigen Ende unterscheidbar.
 - Nach einem App-Wechsel oder Neustart wird die laufende oder pausierte Sitzung aus ihren Zeitpunkten rekonstruiert. Eine beim Öffnen bereits abgelaufene Sitzung wird bis zu ihrer Deadline rückwirkend genau einmal als abgeschlossen verbucht.
 
 Der Schweizer Kalendertag in `Europe/Zurich`, an dem das Ergebnis feststeht, erhält die Tagessumme. Dadurch ist die Darstellung unabhängig von der Gerätezeitzone; eine Sitzung über Mitternacht erscheint vollständig am Abschlusstag.

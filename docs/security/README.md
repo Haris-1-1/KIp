@@ -1,11 +1,11 @@
 # Sicherheitsdokumentation
 
-Die ausfuehrlichen KIP-Nachweise wurden unter [KIP relevant/04-sicherheit](../../KIP%20relevant/04-sicherheit/) gebuendelt:
+Die produktbezogene Sicherheitsdokumentation bleibt unabhängig von Kurs- und
+Abgabeunterlagen direkt im Repository:
 
-- [Bedrohungsmodell](../../KIP%20relevant/04-sicherheit/bedrohungsmodell.md)
-- [Abhaengigkeitspruefung](../../KIP%20relevant/04-sicherheit/abhaengigkeiten.md)
-
-Dieser README bleibt hier, damit der technische Dokumentationspfad `docs/security` weiterhin leicht auffindbar ist.
+- [Bedrohungsmodell](threat-model.md)
+- [Abhaengigkeitspruefung](dependency-audit.md)
+- [Validierung und Codegrenzen](../../src/security/README.md)
 
 ## SalahLock-Freigabegrenze
 

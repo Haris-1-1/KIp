@@ -22,12 +22,13 @@ const QUICK_ACTION_LABELS: Record<QuickActionId, string> = {
 };
 
 export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSettings, onOpenLearning,
-  onOpenQuickAction, onOpenCity }: {
+  onOpenPrayerMethod, onOpenQuickAction, onOpenCity }: {
   app: UmmahApp;
   learning: LearningApp;
   personal: PersonalPreferencesApp;
   onOpenFocus: () => void;
   onOpenSettings: () => void;
+  onOpenPrayerMethod: () => void;
   onOpenLearning: () => void;
   onOpenCity: () => void;
   onOpenQuickAction: (id: QuickActionId) => void;
@@ -91,7 +92,7 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
         <Text style={styles.muted}>{app.prayerMethod.label} · Europe/Zurich. Astronomische Näherung; lokale Moscheezeiten können abweichen.</Text>
         <View style={styles.wrap}>
           <Button compact secondary label="Stadt ändern" onPress={onOpenCity} />
-          <Button compact secondary label="Methode ändern" onPress={onOpenSettings} />
+          <Button compact secondary label="Methode ändern" onPress={onOpenPrayerMethod} />
         </View>
       </View>}
     </Card>
@@ -120,7 +121,7 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
       <Text style={local.caption}>{app.salahLockState.status === 'active' ? 'Native Sperre aktiv.'
         : app.salahLockState.status === 'scheduled' ? 'Native Sperre geplant.'
           : app.paused ? 'Fokus pausiert.'
-            : app.session ? `Fokus-Demo · noch ${duration(remainingSeconds(app.session, app.now))}.` : 'Fokus-Demo.'}{' '}
+            : app.session ? `Fokus-Timer · noch ${duration(remainingSeconds(app.session, app.now))}.` : 'Fokus-Timer.'}{' '}
         {app.blockingCapability.restrictions !== 'verified' && 'Expo Go/Web sperren keine anderen Apps.'}</Text>
       {app.focusStatisticsError && <Text accessibilityRole="alert" style={styles.notice}>Statistik nicht verfügbar. Im Fokus erneut versuchen.</Text>}
     </View>
@@ -153,8 +154,8 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
       {learning.ready ? <>
         <Text style={styles.muted}>{currentPath.path.title}</Text>
         <ProgressMeter current={currentPath.progress.answered} total={currentPath.progress.total}
-          label="Richtig beantwortete Fragen im Lernpfad" />
-        <Text style={styles.progressLabel}>{currentPath.progress.answered} / {currentPath.progress.total} richtig</Text>
+          label={`Richtig beantwortete Fragen im Lernpfad ${currentPath.path.title}`} />
+        <Text style={styles.progressLabel}>Lernpfad „{currentPath.path.title}“ · {currentPath.progress.answered} / {currentPath.progress.total} richtig</Text>
       </> : <Text style={styles.muted}>{learning.error ? 'Lernfortschritt konnte nicht geladen werden.' : 'Lernfortschritt wird geladen …'}</Text>}
       <Button compact secondary label="Weiterlernen" onPress={onOpenLearning} />
       <Text style={local.caption}>XP für Wissen, nicht für Frömmigkeit.</Text>

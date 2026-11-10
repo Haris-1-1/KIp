@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Text, View } from 'react-native';
 import type { QuizQuestion } from '../../features/learning/types';
-import { companionForXp, newlyUnlockedItems } from '../../engines/gamification/companion';
 import { useTheme } from '../theme';
 import { Button } from './Button';
 import { MotionView, useReducedMotion } from './Motion';
@@ -14,18 +13,9 @@ export interface QuizFeedbackState {
 
 export function QuizFeedback({ feedback }: { readonly feedback: QuizFeedbackState }) {
   const { styles } = useTheme();
-  const reward = feedback.reward;
-  const newLevel = reward && companionForXp(reward.xp).current.level > companionForXp(reward.previousXp).current.level
-    ? companionForXp(reward.xp).current.level : null;
-  const unlocked = reward && newLevel ? newlyUnlockedItems(reward.previousXp, reward.xp) : [];
   return <MotionView animateNested resetKey={feedback.message} accessibilityRole="alert" style={feedback.correct ? styles.feedbackGood : styles.feedbackTry}>
     <Text style={styles.eyebrow}>{feedback.correct ? 'RICHTIG' : 'NOCH NICHT'}</Text>
     <Text style={styles.text}>{feedback.message}</Text>
-    {newLevel !== null && <View style={{ gap: 5, paddingTop: 12 }}>
-      <Text style={styles.badge}>LEVEL {newLevel}</Text>
-      {unlocked.length > 0 && <Text style={styles.text}>Neu für deinen Charakter: {unlocked.map((item) => item.name).join(', ')}.</Text>}
-      <Text style={styles.muted}>Deine neuen Extras warten unter „Dein Charakter“ auf dich.</Text>
-    </View>}
   </MotionView>;
 }
 

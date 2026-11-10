@@ -57,4 +57,4 @@ Erklärung und Quelle nach jeder Antwort sowie Abschluss, Lumi-Rückmeldung und
 fehlenden horizontalen Überlauf. Die deskriptive Auswertung steht danach
 bewusst eingeklappt unter dem Lerninhalt, damit sie den Rundenstart nicht
 verdrängt. Screenshots liegen unter
-`KIP relevant/03-verstaendnis-und-pruefung/nachweise`.
+`nachweise/personal-flow`.

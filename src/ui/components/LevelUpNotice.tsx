@@ -8,8 +8,8 @@ import { createThemedStyles, tokens, useTheme } from '../theme';
 interface Celebration { level: number; previousXp: number; xp: number }
 
 /** Ein geladener Altstand ist kein neuer Aufstieg. Nur bestätigte XP-Änderungen feiern. */
-export function LevelUpNotice({ xp, ready, onOpenCharacter }: {
-  xp: number; ready: boolean; onOpenCharacter: () => void;
+export function LevelUpNotice({ xp, ready, defer = false, onOpenCharacter }: {
+  xp: number; ready: boolean; defer?: boolean; onOpenCharacter: () => void;
 }) {
   const { styles } = useTheme();
   const local = useLocalStyles();
@@ -28,7 +28,7 @@ export function LevelUpNotice({ xp, ready, onOpenCharacter }: {
     }));
   }, [xp, ready]);
 
-  if (!celebration || !ready) return null;
+  if (!celebration || !ready || defer) return null;
   const unlocked = newlyUnlockedItems(celebration.previousXp, celebration.xp);
   return <MotionView resetKey={String(celebration.level)} style={local.surface}>
     <View style={local.heading}>
