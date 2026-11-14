@@ -1,0 +1,26 @@
+
+{
+  "id": "/",
+  "name": "UmmahOS",
+  "short_name": "UmmahOS",
+  "description": "UmmahOS begleitet Musliminnen und Muslime in der Schweiz mit Gebetszeiten, Fokus-Timer und islamischen Lerninhalten im Alltag.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5EF",
+  "theme_color": "#09130F",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+

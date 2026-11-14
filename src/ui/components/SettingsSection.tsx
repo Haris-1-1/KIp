@@ -33,7 +33,8 @@ export function SettingsSection({
       onPress={onToggle}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={({ pressed }) => [localStyles.header, pressed && localStyles.pressed, focused && styles.focusRing]}
+      style={({ pressed }) => [localStyles.header, expanded && localStyles.headerExpanded,
+        pressed && localStyles.pressed, focused && styles.focusRing]}
     >
       <View style={localStyles.copy}>
         <Text style={[styles.text, localStyles.title]}>{title.replace('Berechnungsmethode', 'Berechnungs\u00admethode').replace('Gebetserinnerungen', 'Gebets\u00aderinnerungen')}</Text>
@@ -49,25 +50,26 @@ export function SettingsSection({
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  section: { gap: 8 },
+  section: { gap: 10 },
   collapsed: { gap: 0 },
   embedded: { paddingVertical: 4 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft,
     paddingBottom: 12, marginBottom: 4 },
   header: {
-    minHeight: 50,
-    marginHorizontal: -7,
-    paddingHorizontal: 7,
-    paddingVertical: 5,
+    minHeight: 54,
+    marginHorizontal: -8,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
     borderRadius: tokens.radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
+  headerExpanded: { backgroundColor: colors.surfaceSoft },
   pressed: { backgroundColor: colors.surfaceSoft, opacity: 0.82 },
   copy: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'space-between', alignItems: 'baseline', columnGap: 14, rowGap: 3 },
   title: { flexGrow: 1, flexShrink: 1, minWidth: 124, fontWeight: '600' },
   summary: { flexShrink: 1, minWidth: 0, maxWidth: '100%', textAlign: 'right' },
-  content: { gap: 12, paddingTop: 7, paddingBottom: 4 },
+  content: { gap: 14, paddingTop: 9, paddingBottom: 5 },
 }));

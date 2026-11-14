@@ -118,6 +118,7 @@ export function SettingsScreen({ app, initialSection = null }: {
             {SWISS_MARKET.cities.map((item) => <Button key={item} compact secondary label={item}
               selected={app.settings.city === item}
               disabled={citySaving || (app.settings.city === item && citySaveStatus !== 'error')}
+              preserveSelectedAppearance={!citySaving && citySaveStatus !== 'error'}
               onPress={() => { void saveCity(item, 'quick'); }} />)}
           </HorizontalChoices>
           <View style={styles.divider} />

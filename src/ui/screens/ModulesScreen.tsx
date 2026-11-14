@@ -91,7 +91,7 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
     return <View key={path.id} style={horizontal ? local.pathCardMobile : local.pathCardDesktop}>
       <Card>
         <Text style={styles.text}>{path.title}</Text>
-        <Text numberOfLines={2} style={styles.muted}>{path.description}</Text>
+        <Text style={styles.muted}>{path.description}</Text>
         <Text style={styles.badge}>{pathState.answered}/{pathState.total} · {pathState.percent}%{pathState.complete ? ' · fertig' : ''}</Text>
         {pathState.steps.map((stepState) => <Button key={stepState.step.id} secondary
           disabled={learning.saving}
@@ -117,7 +117,7 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
   return <>
     <Button compact secondary label="Zurück" onPress={() => setSelected(null)} />
     <Text style={styles.title}>{module.title}</Text>
-    {module.status === 'Modul vorbereitet' && <Text numberOfLines={2} style={styles.muted}>{module.summary}</Text>}
+    {module.status === 'Modul vorbereitet' && <Text style={styles.muted}>{module.summary}</Text>}
     {selected === 'mosques' && <MosquesScreen favorites={mosqueFavorites} />}
     {selected === 'ramadan' && <RamadanScreen app={app} goals={ramadanGoals} openSource={openSource} />}
     {linkError && <Text style={styles.notice}>{linkError}</Text>}

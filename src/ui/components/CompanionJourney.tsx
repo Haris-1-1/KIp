@@ -75,7 +75,7 @@ export function CompanionJourney({ xp, previewItem, previewAppearance, onPreview
                 style={({ pressed }) => [journeyStyles.look, selected && journeyStyles.lookSelected,
                   focusedControl === `look-${item.slot}-${item.id}` && journeyStyles.focused, pressed && journeyStyles.pressed]}>
                 <LookMark item={item} />
-                <Text numberOfLines={2} style={[journeyStyles.lookName, selected && journeyStyles.lookNameSelected]}>{item.name}</Text>
+                <Text style={[journeyStyles.lookName, selected && journeyStyles.lookNameSelected]}>{item.name}</Text>
               </Pressable>;
             })}
           </View> : <Text style={journeyStyles.noLook}>In diesem Level gibt es keinen neuen Look.</Text>}

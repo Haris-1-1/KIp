@@ -249,3 +249,33 @@ Die Systemeinstellung zur Bewegungsreduktion wird laufend berücksichtigt.
 TypeScript, 188 Tests und Web-Export bestehen. Die aktuelle visuelle und
 native Bewegungsprüfung ist noch offen; der integrierte Browser war nicht
 verfügbar.
+
+## Lesbarkeit ohne Funktionsänderung · 14.11.2026
+
+Der begrenzte UI-Audit nach der PWA-Bereinigung konzentriert sich auf
+abgeschnittene Texte und sehr kleine Beschriftungen. Die bestehenden Farben,
+Navigation, Inhalte und Abläufe bleiben erhalten. Die Regeln von
+`ui-ux-pro-max` wurden vollständig gelesen; auf ausdrücklichen Nutzerwunsch
+erfolgt dieser Durchlauf ohne die Python-basierte Skill-Suche.
+
+- Lernpfad-Beschreibungen, Zusammenfassungen vorbereiteter Module und Look-Namen
+  in der Level-Reise erhalten keine Zweizeilenbegrenzung mehr. Ihre Container
+  dürfen mit dem Text wachsen.
+- Navigationslabels verwenden 12 statt 11 Punkte; die Wochentage und
+  Minutenwerte im Fokusdiagramm 12 statt 9 Punkte mit 17 Punkten Zeilenhöhe.
+- Die bereits gespeicherte ausgewählte Stadt bleibt lesbar hervorgehoben.
+  Ein optionaler Darstellungsparameter am gemeinsamen Button unterdrückt nur
+  dort die reduzierte Deckkraft. Deaktivierung, zugänglicher Zustand,
+  Speicherung und Klickbehandlung bleiben unverändert. Während eines
+  Speichervorgangs bleibt die bisherige deaktivierte Darstellung bestehen.
+
+Die Sichtprüfung dieses Durchlaufs ist offen: Der Browserzugriff war nicht
+verfügbar; das vorhandene minimierte Edge-Fenster konnte über die bereitgestellte
+Computersteuerung nicht gelesen werden. Frühere Browsernachweise gelten nicht
+als Nachweis für diese Änderungen. Nachzuprüfen sind insbesondere 320/390 Punkte,
+Querformat, grosse Schrift, Hell/Dunkel und lange Fokus-Minutenwerte.
+
+Abschlussprüfung: `npm run check` besteht mit TypeScript und 215 Tests;
+`npx expo export --platform web` erzeugt den Export mit 423 Modulen erfolgreich.
+`git diff --check` bleibt ohne Befund. Die Diff-Prüfung zeigt keine Änderungen
+an Fachlogik, Speicherformaten, Handlern oder nativen Integrationen.

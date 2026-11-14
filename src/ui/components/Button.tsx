@@ -10,9 +10,10 @@ interface Props {
   selected?: boolean;
   disabled?: boolean;
   compact?: boolean;
+  preserveSelectedAppearance?: boolean;
 }
 
-export function Button({ label, onPress, secondary, selected, disabled, compact }: Props) {
+export function Button({ label, onPress, secondary, selected, disabled, compact, preserveSelectedAppearance = false }: Props) {
   const { styles } = useTheme();
   const press = usePressFeedback(disabled);
   const [focused, setFocused] = useState(false);
@@ -26,8 +27,9 @@ export function Button({ label, onPress, secondary, selected, disabled, compact 
         onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); press.resetPress(); }}
         style={({ pressed }) => [styles.button, compact && styles.compactButton, secondary && styles.secondaryButton,
           selected && styles.selected, pressed && (secondary ? styles.secondaryButtonPressed : styles.buttonPressed),
-          disabled && styles.disabled, focused && styles.focusRing]}> 
-        <Text style={[styles.buttonText, compact && styles.compactButtonText, secondary && styles.secondaryText]}>{label}</Text>
+          disabled && !(selected && preserveSelectedAppearance) && styles.disabled, focused && styles.focusRing]}>
+        <Text style={[styles.buttonText, compact && styles.compactButtonText, secondary && styles.secondaryText,
+          secondary && selected && styles.selectedText]}>{label}</Text>
       </Pressable>
     </Animated.View>
   );
