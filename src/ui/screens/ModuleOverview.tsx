@@ -5,12 +5,18 @@ import type { CompanionApp } from '../../application/useCompanion';
 import { MODULES } from '../../features/registry';
 import type { ModuleId } from '../../features/registry';
 import { Button } from '../components/Button';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { CompanionAvatar } from '../components/CompanionAvatar';
-import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { usePressFeedback } from '../components/Motion';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
 type Module = (typeof MODULES)[number];
+
+const OVERVIEW_SUMMARIES: Partial<Record<ModuleId, string>> = {
+  mosques: 'Adressen & Freitagsgebet',
+  ramadan: 'Suhoor, Iftar & Ziele',
+  knowledge: 'Quellen finden & merken',
+};
 
 function ModuleRow({ item, last = false, onOpen }: {
   item: Module;
@@ -22,9 +28,10 @@ function ModuleRow({ item, last = false, onOpen }: {
   const [focused, setFocused] = useState(false);
   const press = usePressFeedback();
   const planned = item.status === 'Modul vorbereitet';
+  const summary = OVERVIEW_SUMMARIES[item.id] ?? item.summary;
   return <Animated.View style={{ transform: [{ scale: press.scale }] }}>
     <Pressable accessibilityRole="button"
-      accessibilityLabel={`${item.title}. ${item.summary}${planned ? ' Noch nicht verfügbar. Vorschau öffnen.' : ''}`}
+      accessibilityLabel={`${item.title}. ${summary}${planned ? ' Noch nicht verfügbar. Vorschau öffnen.' : ''}`}
       onPress={() => onOpen(item.id)} onPressIn={press.onPressIn} onPressOut={press.onPressOut}
       onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); press.resetPress(); }}
       style={({ pressed }) => [overview.moduleRow, !last && overview.moduleDivider,
@@ -35,7 +42,7 @@ function ModuleRow({ item, last = false, onOpen }: {
       </View>
       <View style={overview.copy}>
         <Text style={overview.name}>{item.title}</Text>
-        <Text style={overview.summary}>{item.summary}</Text>
+        <Text style={overview.summary}>{summary}</Text>
         {planned && <Text style={overview.statusPlanned}>Noch nicht verfügbar · Vorschau</Text>}
       </View>
       <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
@@ -83,10 +90,13 @@ export function ModuleOverview({ learning, companion, onOpen }: {
   const { styles } = useTheme();
   const overview = useOverviewStyles();
   const { width, fontScale } = useWindowDimensions();
-  const avatarSize = fontScale >= 1.5 ? 72 : width <= 350 ? 82 : 98;
+  const [planningOpen, setPlanningOpen] = useState(false);
+  const [selectedPlannedId, setSelectedPlannedId] = useState<ModuleId>('student');
+  const avatarSize = fontScale >= 1.5 ? 64 : width <= 350 ? 66 : 74;
   const everyday = ['mosques', 'ramadan', 'knowledge'].map((id) =>
     MODULES.find((item) => item.id === id)!).filter(Boolean);
   const planned = MODULES.filter((item) => item.status === 'Modul vorbereitet');
+  const selectedPlanned = planned.find((item) => item.id === selectedPlannedId) ?? planned[0];
   const progress = learning.loadState === 'loading'
     ? 'Dein Lernfortschritt wird geladen …'
     : learning.loadState === 'error'
@@ -98,25 +108,32 @@ export function ModuleOverview({ learning, companion, onOpen }: {
   return <>
     <View style={overview.intro}>
       <Text accessibilityRole="header" style={styles.title}>Entdecken</Text>
-      <Text style={styles.muted}>Lerne in kurzen Einheiten oder öffne einen Bereich für deinen Alltag.</Text>
     </View>
 
     <View style={overview.learningSurface}>
       <View style={overview.learningTop}>
         <View style={overview.learningCopy}>
-          <Text style={styles.eyebrow}>DEIN LERNWEG</Text>
-          <Text accessibilityRole="header" style={overview.learningTitle}>Wissen, das bleibt</Text>
+          <Text accessibilityRole="header" style={overview.learningTitle}>Dein Lernweg</Text>
           <Text style={overview.progress}>{progress}</Text>
+          <View style={overview.learningActions}>
+            <Button compact label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
+              onPress={() => onOpen('learning')} />
+            <Pressable accessibilityRole="button" accessibilityLabel={companion.ready
+              ? `${companion.appearance.name} ansehen` : 'Lumi ansehen'}
+              onPress={() => onOpen('gamification')} style={({ pressed }) => [
+                overview.companionLink, pressed && overview.pressed,
+              ]}>
+              <Text style={overview.companionLinkText}>{companion.ready
+                ? `${companion.appearance.name} ansehen` : 'Lumi ansehen'}</Text>
+            </Pressable>
+          </View>
+          <Text style={overview.learningNote}>XP zeigt deinen Lernfortschritt.</Text>
         </View>
-        {companion.ready && <CompanionAvatar appearance={companion.appearance} size={avatarSize} />}
+        {companion.ready && <View style={overview.avatarStage}>
+          <Text accessible={false} style={overview.avatarOrnament}>✦</Text>
+          <CompanionAvatar appearance={companion.appearance} size={avatarSize} />
+        </View>}
       </View>
-      <View style={overview.learningActions}>
-        <Button label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
-          onPress={() => onOpen('learning')} />
-        <Button secondary label={companion.ready ? `${companion.appearance.name} ansehen` : 'Charakter ansehen'}
-          onPress={() => onOpen('gamification')} />
-      </View>
-      <Text style={overview.learningNote}>Dein Charakter begleitet deinen Lernfortschritt. XP misst Wissen, nicht Frömmigkeit.</Text>
     </View>
 
     <View style={overview.section}>
@@ -125,43 +142,62 @@ export function ModuleOverview({ learning, companion, onOpen }: {
         item={item} last={index === everyday.length - 1} onOpen={onOpen} />)}</View>
     </View>
 
-    {planned.length > 0 && <View style={overview.plannedSection}>
-      <DetailsDisclosure title="Weitere Bereiche in Planung">
-        <View style={overview.moduleList}>{planned.map((item, index) => <ModuleRow key={item.id}
-          item={item} last={index === planned.length - 1} onOpen={onOpen} />)}</View>
-      </DetailsDisclosure>
-    </View>}
+    {planned.length > 0 && <Pressable accessibilityRole="button" accessibilityState={{ expanded: planningOpen }}
+      onPress={() => setPlanningOpen(true)} style={({ pressed }) => [overview.planningLink, pressed && overview.pressed]}>
+      <Text style={overview.planningLinkText}>Was ist geplant?</Text>
+    </Pressable>}
+    <BottomSheetModal visible={planningOpen} title="Was ist geplant?"
+      subtitle="Diese Bereiche sind noch nicht verfügbar." onClose={() => setPlanningOpen(false)}>
+      <View accessibilityRole="tablist" style={overview.planningTabs}>{planned.map((item) => {
+        const selected = item.id === selectedPlanned?.id;
+        return <Pressable key={item.id} accessibilityRole="tab" accessibilityState={{ selected }}
+          onPress={() => setSelectedPlannedId(item.id)} style={({ pressed }) => [
+            overview.planningTab, selected && overview.planningTabSelected, pressed && overview.pressed,
+          ]}>
+          <Text style={[overview.planningTabText, selected && overview.planningTabTextSelected]}>{item.title}</Text>
+        </Pressable>;
+      })}</View>
+      {selectedPlanned ? <View style={overview.planningPreview}>
+        <View style={overview.planningPreviewCopy}>
+          <Text style={overview.planningPreviewTitle}>{selectedPlanned.title}</Text>
+          <Text style={overview.planningPreviewText}>{selectedPlanned.summary}</Text>
+          <Text style={overview.planningPreviewStatus}>Noch nicht verfügbar · Vorschau</Text>
+        </View>
+        <View accessible={false} style={overview.planningOrnament}>
+          <View style={overview.planningOrnamentInner} />
+        </View>
+      </View> : null}
+      {selectedPlanned ? <Button secondary label={`${selectedPlanned.title} als Vorschau ansehen`}
+        onPress={() => { setPlanningOpen(false); onOpen(selectedPlanned.id); }} /> : null}
+    </BottomSheetModal>
   </>;
 }
 
 const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
-  intro: { gap: 7, paddingTop: 10, paddingBottom: 6 },
+  intro: { marginTop: -15, marginBottom: -8, paddingTop: 0, paddingBottom: 2 },
   learningSurface: {
-    backgroundColor: colors.hero, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.heroBorder,
-    borderRadius: tokens.radii.xl, padding: 20, gap: 18,
-    shadowColor: colors.shadow, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.06,
-    shadowRadius: 20, elevation: 2,
+    marginHorizontal: -16, backgroundColor: colors.hero, paddingHorizontal: 20, paddingVertical: 14, gap: 9,
   },
-  learningTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 },
-  learningCopy: { flex: 1, minWidth: 150, gap: 8 },
-  learningTitle: { color: colors.text, fontSize: 31, lineHeight: 37, letterSpacing: -0.8, ...tokens.typography.display },
-  progress: { color: colors.text, fontSize: 16, lineHeight: 23 },
-  learningActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 9 },
-  learningNote: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  section: { gap: 12, paddingTop: 8 },
-  sectionTitle: { color: colors.text, fontSize: 21, lineHeight: 28, fontWeight: '700', letterSpacing: -0.25 },
-  moduleList: {
-    backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft,
-    borderRadius: tokens.radii.xl, overflow: 'hidden',
-    shadowColor: colors.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.035,
-    shadowRadius: 12, elevation: 1,
-  },
-  moduleRow: { minHeight: 94, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 15, gap: 14 },
+  learningTop: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
+  learningCopy: { flex: 1, minWidth: 140, gap: 1 },
+  learningTitle: { color: colors.text, fontSize: 27, lineHeight: 32, letterSpacing: -0.7, fontWeight: '700' },
+  progress: { color: colors.muted, fontSize: 14, lineHeight: 19 },
+  learningActions: { alignItems: 'flex-start', gap: 0, paddingTop: 0 },
+  companionLink: { minHeight: 18, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 2 },
+  companionLinkText: { color: colors.text, fontSize: 11, lineHeight: 15, fontWeight: '700' },
+  learningNote: { color: colors.muted, fontSize: 9, lineHeight: 12 },
+  avatarStage: { width: 108, minHeight: 128, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end',
+    overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 52, borderTopRightRadius: 52 },
+  avatarOrnament: { position: 'absolute', zIndex: 2, top: 8, right: 8, color: colors.decoration,
+    fontSize: 24, lineHeight: 28 },
+  section: { gap: 3, paddingTop: 2 },
+  sectionTitle: { color: colors.text, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.35 },
+  moduleList: { overflow: 'hidden' },
+  moduleRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 10 },
   moduleDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft },
   pressed: { backgroundColor: colors.surfaceSoft },
-  symbol: { width: 46, height: 46, flexShrink: 0, borderRadius: 15, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.surfaceSoft, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft },
-  glyphFrame: { width: 27, height: 27, alignItems: 'center', justifyContent: 'center' },
+  symbol: { width: 34, height: 34, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  glyphFrame: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', transform: [{ scale: 0.86 }] },
   mosqueDome: { position: 'absolute', top: 4, width: 18, height: 12, borderWidth: 2, borderBottomWidth: 0, borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   mosqueBase: { position: 'absolute', bottom: 4, width: 21, height: 9, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
   mosqueMinaret: { position: 'absolute', right: 1, top: 4, width: 3, height: 19, borderRadius: 2 },
@@ -178,9 +214,28 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   glyphBookRight: { right: 2, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   glyphBookSpine: { position: 'absolute', top: 5, bottom: 5, width: 1.5 },
   copy: { flex: 1, minWidth: 0, gap: 4 },
-  name: { color: colors.text, fontSize: 18, lineHeight: 25, fontWeight: '700', letterSpacing: -0.25 },
-  summary: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  name: { color: colors.text, fontSize: 16, lineHeight: 20, fontWeight: '700', letterSpacing: -0.15 },
+  summary: { color: colors.muted, fontSize: 11, lineHeight: 15 },
   chevron: { width: 8, height: 8, flexShrink: 0, borderTopWidth: 1.5, borderRightWidth: 1.5, borderColor: colors.muted, transform: [{ rotate: '45deg' }], marginRight: 3 },
   statusPlanned: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  plannedSection: { paddingTop: 2 },
+  planningLink: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 8,
+    paddingHorizontal: 2 },
+  planningLinkText: { color: colors.accentStrong, fontSize: 14, lineHeight: 20,
+    textDecorationLine: 'underline' },
+  planningTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  planningTab: { minHeight: 36, justifyContent: 'center', borderBottomWidth: 2,
+    borderBottomColor: 'transparent', paddingHorizontal: 4 },
+  planningTabSelected: { borderBottomColor: colors.accent },
+  planningTabText: { color: colors.text, fontSize: 14, lineHeight: 20 },
+  planningTabTextSelected: { color: colors.accentStrong, fontWeight: '700' },
+  planningPreview: { minHeight: 116, flexDirection: 'row', alignItems: 'center', gap: 14,
+    backgroundColor: colors.hero, padding: 14 },
+  planningPreviewCopy: { flex: 1, minWidth: 0, gap: 5 },
+  planningPreviewTitle: { color: colors.text, fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  planningPreviewText: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  planningPreviewStatus: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  planningOrnament: { width: 48, height: 48, flexShrink: 0, alignItems: 'center', justifyContent: 'center',
+    borderWidth: 2, borderColor: colors.decoration, transform: [{ rotate: '45deg' }] },
+  planningOrnamentInner: { width: 25, height: 25, borderWidth: 5, borderColor: colors.border,
+    backgroundColor: colors.surfaceSoft },
 }));

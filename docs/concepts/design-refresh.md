@@ -279,3 +279,61 @@ Abschlussprüfung: `npm run check` besteht mit TypeScript und 215 Tests;
 `npx expo export --platform web` erzeugt den Export mit 423 Modulen erfolgreich.
 `git diff --check` bleibt ohne Befund. Die Diff-Prüfung zeigt keine Änderungen
 an Fachlogik, Speicherformaten, Handlern oder nativen Integrationen.
+
+## Referenzgestütztes Betterdesign · 15.11.2026
+
+Die Bildreferenzen aus `betterdesign promt/` bestimmen die visuelle Richtung:
+warme Cremeflächen, Salbei- und Smaragdgrün, grosse Serifentitel, ruhige
+Vollflächen und eine fest verankerte untere Navigation. Die Datei
+`UmmahOS-Codex-Prompt (2).md` enthält trotz ihrer Endung ein PNG und wurde daher
+als visuelle Referenz, nicht als Textanweisung, ausgewertet.
+
+- Heute hebt Begrüssung, nächstes Gebet und die Gebetszeiten deutlich hervor.
+  Uhrzeit, Ort und Gebetsstatus stammen weiterhin aus den vorhandenen echten
+  Zuständen; die Moschee bleibt eine rein dekorative Code-Illustration.
+- Fokus verwendet den hohen Bogen und die grosse Zeitanzeige der Vorlage. Die
+  vorhandene lokale Timerlogik bleibt unverändert; eine native App-Sperre wird
+  weiterhin nicht als verifiziert ausgegeben.
+- Entdecken ordnet Lernweg und Alltagsmodule ruhiger und grosszügiger. Fortschritt,
+  XP und Inhalte werden weiterhin aus den bestehenden Daten gelesen.
+- Einstellungen übernimmt dieselbe Typografie, Flächenhierarchie und Abstände,
+  ohne Speicherung, Berechnungsregeln oder Berechtigungen zu verändern.
+
+Abschlussprüfung: `npm run check` bestand mit TypeScript und 215/215 Tests;
+`npm run build:web` exportierte 423 Module erfolgreich; `git diff --check` blieb
+ohne Befund. Heute, Fokus, Entdecken und Einstellungen wurden zusätzlich in
+Edge bei 342 × 675 CSS-Punkten visuell geprüft. Im sichtbaren Ausschnitt waren
+keine abgeschnittenen Inhalte oder horizontalen Überläufe erkennbar.
+
+Prüfgrenze: Der Edge-Lauf ersetzt keinen signierten iPhone-Test. Dynamic Type,
+VoiceOver, Safe Areas, Querformat und die vollständige Hell-/Dunkel-Matrix
+bleiben offen. Es wurde keine Verbesserung aus einem Personentest behauptet.
+
+## Korrektur des Referenzabgleichs · 15.11.2026
+
+Der erste Betterdesign-Durchlauf traf Farben und Stilrichtung, übernahm aber
+mehrere Referenzgrössen zu gross. Für die Korrektur wurden die vier massgeblichen
+Referenzen auf denselben Web-Viewport von 342 × 675 CSS-Punkten skaliert und
+direkt mit der laufenden App verglichen. Die Dateinamen der nummerierten
+Bildserie sind inhaltlich teilweise verschoben; massgeblich war deshalb der
+sichtbare Screen, nicht der Dateiname. Als verworfen bezeichnete Varianten
+blieben unberücksichtigt.
+
+- Der gemeinsame Header verwendet nun eine 34-Punkte-Marke, eine kompakte
+  Standortauswahl und eine 74-Punkte-Bottom-Navigation.
+- Heute folgt bei Begrüssung, Gebetsfläche, Gebetskarte, Fokusaktion und
+  Weiterlernen-Zeile den gemessenen Referenzhöhen.
+- Fokus verwendet einen kleineren Spitzbogen mit goldenen Ornamenten,
+  15-/25-Minuten-Auswahl und einer getrennten Pausenaktion unterhalb des
+  Referenz-Ausschnitts. Der Hinweis auf die fehlende App-Sperre bleibt sichtbar.
+- Entdecken zeigt die kompakte Lernwegfläche mit Charakter-Bühne sowie drei
+  flache Alltagszeilen und referenznahe Kurztexte.
+- Einstellungen ordnet Titel, grüne Gebetsgruppe, Darstellungsauswahl und
+  Lumi-Schalter auf denselben vertikalen Positionen wie die Referenz an.
+
+Fachlogik, Speicherformate und native Verträge wurden nicht geändert.
+`npm run check` bestand erneut mit 215/215 Tests; `npm run build:web`
+exportierte 423 Module; `git diff --check` blieb ohne Befund. Alle vier
+Hauptansichten wurden in Edge erneut bei 342 × 675 CSS-Punkten visuell
+abgeglichen. Der Nachweis ersetzt weiterhin keinen signierten iPhone-Test mit
+Dynamic Type, VoiceOver und echten Safe Areas.

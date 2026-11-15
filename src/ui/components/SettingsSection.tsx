@@ -33,7 +33,9 @@ export function SettingsSection({
       onPress={onToggle}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
+      hitSlop={embedded ? 2 : undefined}
       style={({ pressed }) => [localStyles.header, expanded && localStyles.headerExpanded,
+        embedded && localStyles.headerEmbedded,
         pressed && localStyles.pressed, focused && styles.focusRing]}
     >
       <View style={localStyles.copy}>
@@ -46,30 +48,32 @@ export function SettingsSection({
       <View style={localStyles.content}>{children}</View>
     </Collapsible>
   </View>;
-  return embedded ? section : <Card>{section}</Card>;
+  return embedded ? section : <Card style={localStyles.card}>{section}</Card>;
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  section: { gap: 10 },
+  card: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 16, shadowOpacity: 0, elevation: 0 },
+  section: { gap: 8 },
   collapsed: { gap: 0 },
-  embedded: { paddingVertical: 4 },
+  embedded: { paddingVertical: 1 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft,
-    paddingBottom: 12, marginBottom: 4 },
+    paddingBottom: 2, marginBottom: 0 },
   header: {
-    minHeight: 54,
+    minHeight: 50,
     marginHorizontal: -8,
     paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingVertical: 5,
     borderRadius: tokens.radii.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
+  headerEmbedded: { minHeight: 42, paddingVertical: 3 },
   headerExpanded: { backgroundColor: colors.surfaceSoft },
   pressed: { backgroundColor: colors.surfaceSoft, opacity: 0.82 },
   copy: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'space-between', alignItems: 'baseline', columnGap: 14, rowGap: 3 },
   title: { flexGrow: 1, flexShrink: 1, minWidth: 124, fontWeight: '600' },
   summary: { flexShrink: 1, minWidth: 0, maxWidth: '100%', textAlign: 'right' },
-  content: { gap: 14, paddingTop: 9, paddingBottom: 5 },
+  content: { gap: 11, paddingTop: 7, paddingBottom: 4 },
 }));

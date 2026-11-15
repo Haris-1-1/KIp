@@ -136,13 +136,15 @@ function AppContent() {
           <Pressable accessibilityRole="button" accessibilityLabel={`Standort ${app.settings.city}. Stadt ändern`}
             accessibilityHint="Öffnet direkt die Stadtauswahl."
             accessibilityState={{ expanded: cityPickerOpen }}
+            hitSlop={6}
             onPress={() => setCityPickerOpen((open) => !open)}
             onFocus={() => setFocusedControl('location')}
             onBlur={() => setFocusedControl(null)}
             style={({ pressed }) => [styles.compactButton, styles.secondaryButton,
-              { maxWidth: '65%', justifyContent: 'center' }, pressed && styles.secondaryButtonPressed,
+              { minHeight: 32, paddingVertical: 4, paddingHorizontal: 12, maxWidth: '65%', justifyContent: 'center' },
+              pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
-            <Text style={styles.muted}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
+            <Text style={styles.text}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
           </Pressable>
         </View>
         {cityPickerOpen && <Card>
@@ -157,7 +159,7 @@ function AppContent() {
         {app.notice && <Text accessibilityRole="alert" style={styles.notice}>{app.notice}</Text>}
         <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} defer={tab === 'modules'}
           onOpenCharacter={() => openModule('gamification')} />
-        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 16 }}>
+        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 14 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
           : tab === 'dashboard' ? <DashboardScreen app={app} learning={learning} personal={personal}
             onOpenLearning={() => openModule('learning')}
@@ -177,7 +179,6 @@ function AppContent() {
             lumiFeedbackEnabled={personal.preferences.lumiFeedbackEnabled} />
             : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section} />}
         </MotionView>
-        <Text style={styles.footerNote}>UmmahOS · Prototyp 0.1</Text>
       </ScrollView>
       <View style={styles.tabsFrame}>
         <View accessibilityRole="tablist" style={styles.tabs}>{TABS.map((item) => {

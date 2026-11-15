@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { UmmahApp } from '../../application/useUmmahApp';
 import { DEMO_APPS, PRAYERS, PRAYER_NAMES } from '../../core/types';
 import { remainingSeconds } from '../../engines/focus/focusEngine';
@@ -12,7 +12,7 @@ import { SettingsSection } from '../components/SettingsSection';
 import { clockTime, duration } from '../format';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
-const FOCUS_DURATIONS = [15, 25, 45] as const;
+const FOCUS_DURATIONS = [15, 25] as const;
 
 function toggle<T>(items: T[], item: T): T[] {
   return items.includes(item) ? items.filter((value) => value !== item) : [...items, item];
@@ -93,15 +93,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
     : outcomeMessage ? 'Beendet' : startDisabledReason ? 'Noch nicht bereit' : 'Bereit';
 
   return <>
-    <Text style={styles.title}>Fokus-Timer</Text>
-    <Card hero>
-      <View style={localStyles.heroHeading}>
-        <View style={localStyles.sectionHeading}>
-          <Text style={localStyles.eyebrow}>Lokaler Fokus-Timer</Text>
-          <Text style={localStyles.demoBoundary}>Misst Fokuszeit · sperrt keine anderen Apps</Text>
-        </View>
-        <Text style={localStyles.statusLabel}>{sessionStatus}</Text>
-      </View>
+    <Text style={[styles.title, localStyles.screenTitle]}>Fokus-Timer</Text>
+    <Card hero style={localStyles.timerCard}>
+      {sessionStatus !== 'Bereit' && <Text style={localStyles.statusLabel}>{sessionStatus}</Text>}
       <MotionView resetKey={sessionStatus} animateNested accessibilityRole="progressbar" accessibilityLabel={app.session
         ? `${duration(remainingSeconds(app.session, app.now))} verbleibend`
         : `Fokusdauer ${app.settings.focusMinutes} Minuten`}
@@ -109,10 +103,15 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
         style={localStyles.timerRing}>
         <View style={localStyles.timerRingInner}>
           <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={localStyles.timerValue}>{app.session
-            ? duration(remainingSeconds(app.session, app.now)) : `${app.settings.focusMinutes} min`}</Text>
+            ? duration(remainingSeconds(app.session, app.now)) : `${app.settings.focusMinutes}:00`}</Text>
           <Text style={localStyles.timerCaption}>{app.session?.pausedAt !== null && app.session
-            ? 'pausiert' : app.session ? 'verbleibend' : 'ausgewählt'}</Text>
+            ? 'pausiert' : app.session ? 'verbleibend' : 'min : sek'}</Text>
         </View>
+        <View accessible={false} style={localStyles.timerPeakOuter} />
+        <View accessible={false} style={localStyles.timerPeakInner} />
+        <Text accessible={false} style={localStyles.timerOrnament}>✦</Text>
+        <View accessible={false} style={[localStyles.timerCorner, localStyles.timerCornerLeft]} />
+        <View accessible={false} style={[localStyles.timerCorner, localStyles.timerCornerRight]} />
         {app.session && <View style={[localStyles.progressDot, {
           transform: [{ translateX: progressDotX }, { translateY: progressDotY }],
         }]} />}
@@ -124,9 +123,10 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
             ? `Ende ${clockTime(app.session.endsAt)}` : `Pausiert seit ${clockTime(app.session.pausedAt)}`}</Text>
         </View>
         <Text style={styles.muted}>Die Dauer lässt sich nach dem Beenden ändern.</Text>
-      </> : <View accessibilityLabel="Fokusdauer auswählen" style={localStyles.presets}>{FOCUS_DURATIONS.map((minutes) => <Button key={minutes} compact secondary
-        label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
-        onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />)}</View>}
+      </> : <View accessibilityLabel="Fokusdauer auswählen" style={localStyles.presets}>{FOCUS_DURATIONS.map((minutes) => <View key={minutes} style={localStyles.presetItem}>
+        <Button compact secondary label={`${minutes} min`} selected={app.settings.focusMinutes === minutes}
+          onPress={() => app.updateSettings({ ...app.settings, focusMinutes: minutes })} />
+      </View>)}</View>}
       {app.paused ? <Text style={styles.notice}>Neue Fokus-Timer- und native Planungsstarts sind bis {clockTime(app.pauseUntil!)} pausiert.</Text> : null}
       {startDisabledReason && !app.session ? <Text style={styles.notice}>{startDisabledReason}</Text> : null}
       <View style={localStyles.actions}>
@@ -135,13 +135,21 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
             onPress={() => { void (app.session?.pausedAt === null ? app.pauseDemo() : app.resumeDemo()); }} />
           <Button secondary label="Timer vorzeitig beenden" onPress={app.endDemo} />
         </> : <>
-          <Button label="Fokus-Timer starten" onPress={app.startDemo} disabled={Boolean(startDisabledReason)} />
-          <Button secondary label={app.paused ? 'Neue Fokusstarts wieder erlauben' : 'Neue Fokusstarts 1 Std. pausieren'}
-            onPress={app.paused ? app.resume : app.pauseForHour} />
+          <Button label="Fokus starten" onPress={app.startDemo} disabled={Boolean(startDisabledReason)} />
         </>}
       </View>
+      <Text style={localStyles.demoBoundary}>Andere Apps bleiben verfügbar. Der lokale Timer sperrt keine Apps.</Text>
       {outcomeMessage ? <Text accessibilityLiveRegion="polite" style={localStyles.outcome}>{outcomeMessage}</Text> : null}
     </Card>
+
+    {!app.session && <Pressable accessibilityRole="button"
+      accessibilityLabel={app.paused ? 'Neue Fokusstarts wieder erlauben' : 'Neue Fokusstarts eine Stunde pausieren'}
+      onPress={app.paused ? app.resume : app.pauseForHour}
+      style={({ pressed }) => [localStyles.pauseRow, pressed && localStyles.pauseRowPressed]}>
+      <Text style={localStyles.pauseRowText}>{app.paused
+        ? 'Neue Fokusstarts wieder erlauben' : 'Neue Fokusstarts 1 Std. pausieren'}</Text>
+      <Text accessible={false} style={localStyles.pauseChevron}>›</Text>
+    </Pressable>}
 
     <Card>
       <Text style={localStyles.sectionTitle}>Deine Fokuszeit</Text>
@@ -235,6 +243,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
+  screenTitle: { marginTop: 10 },
+  timerCard: { marginHorizontal: -16, paddingHorizontal: 20, paddingVertical: 16,
+    backgroundColor: colors.background, shadowOpacity: 0, elevation: 0 },
   sectionHeading: { gap: 4 },
   heroHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start',
     justifyContent: 'space-between', gap: 10 },
@@ -242,18 +253,41 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   demoBoundary: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   statusLabel: { color: colors.accentStrong, backgroundColor: colors.surfaceSoft, borderRadius: tokens.radii.pill,
     paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, lineHeight: 18, fontWeight: '700', overflow: 'hidden' },
-  timerRing: { width: 232, height: 232, alignSelf: 'center', alignItems: 'center', justifyContent: 'center',
-    borderRadius: 116, borderWidth: 1, borderColor: colors.heroBorder, backgroundColor: colors.surfaceSoft },
-  timerRingInner: { width: 214, height: 214, alignItems: 'center', justifyContent: 'center', gap: 3,
-    borderRadius: 107, backgroundColor: colors.hero },
-  timerValue: { color: colors.accentStrong, fontSize: 50, lineHeight: 58, fontWeight: '500',
-    fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
-  timerCaption: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  progressDot: { position: 'absolute', left: 110, top: 110, width: 12, height: 12, borderRadius: 6,
+  timerRing: { width: 250, height: 239, minHeight: 239, flexShrink: 0,
+    alignSelf: 'center', alignItems: 'center', justifyContent: 'center',
+    borderTopLeftRadius: 125, borderTopRightRadius: 125, borderBottomLeftRadius: 3, borderBottomRightRadius: 3,
+    borderWidth: 1.5, borderColor: colors.heroBorder, backgroundColor: colors.surfaceSoft },
+  timerRingInner: { width: 230, height: 219, minHeight: 219, flexShrink: 0,
+    alignItems: 'center', justifyContent: 'center', gap: 3,
+    borderTopLeftRadius: 115, borderTopRightRadius: 115, borderBottomLeftRadius: 2, borderBottomRightRadius: 2,
+    backgroundColor: colors.hero },
+  timerPeakOuter: { position: 'absolute', zIndex: 1, top: -5, width: 50, height: 50,
+    backgroundColor: colors.surfaceSoft, borderTopWidth: 1.5, borderLeftWidth: 1.5,
+    borderColor: colors.heroBorder, transform: [{ rotate: '45deg' }] },
+  timerPeakInner: { position: 'absolute', zIndex: 2, top: 3, width: 40, height: 40,
+    backgroundColor: colors.hero, borderTopWidth: 1, borderLeftWidth: 1,
+    borderColor: colors.heroBorder, transform: [{ rotate: '45deg' }] },
+  timerOrnament: { position: 'absolute', zIndex: 2, top: 32, color: colors.decoration,
+    fontSize: 25, lineHeight: 29 },
+  timerCorner: { position: 'absolute', zIndex: 2, bottom: 7, width: 21, height: 21,
+    borderTopWidth: 1.5, borderColor: colors.decoration, transform: [{ rotate: '45deg' }] },
+  timerCornerLeft: { left: 10, borderLeftWidth: 1.5 },
+  timerCornerRight: { right: 10, borderRightWidth: 1.5 },
+  timerValue: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 54, lineHeight: 62,
+    fontVariant: ['tabular-nums'], letterSpacing: -1.6 },
+  timerCaption: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+  progressDot: { position: 'absolute', left: 119, top: 120, width: 12, height: 12, borderRadius: 6,
     backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.hero },
-  presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
-  sectionTitle: { color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '700', letterSpacing: -0.25 },
-  actions: { gap: 8 },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 21 },
+  presetItem: { flex: 1, minWidth: 120 },
+  sectionTitle: { ...tokens.typography.display, color: colors.text, fontSize: 29, lineHeight: 35, letterSpacing: -0.7 },
+  actions: { gap: 8, marginTop: 15 },
+  pauseRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 4, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSoft },
+  pauseRowPressed: { opacity: 0.68 },
+  pauseRowText: { color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  pauseChevron: { color: colors.muted, fontSize: 24, lineHeight: 28 },
   outcome: {
     color: colors.accentStrong,
     backgroundColor: colors.surfaceSoft,

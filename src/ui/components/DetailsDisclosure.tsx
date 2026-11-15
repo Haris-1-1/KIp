@@ -5,9 +5,10 @@ import { DisclosureChevron } from './DisclosureChevron';
 import { Collapsible } from './Collapsible';
 
 /** Secondary context stays available without dominating the main task. */
-export function DetailsDisclosure({ title, children }: PropsWithChildren<{ title: string }>) {
+export function DetailsDisclosure({ title, children, initiallyExpanded = false }:
+PropsWithChildren<{ title: string; initiallyExpanded?: boolean }>) {
   const { styles } = useTheme();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(initiallyExpanded);
   const [focused, setFocused] = useState(false);
   return <View style={{ gap: expanded ? 10 : 0 }}>
     <Pressable accessibilityRole="button" accessibilityState={{ expanded }} aria-expanded={expanded}

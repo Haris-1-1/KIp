@@ -5,19 +5,24 @@ import { createThemedStyles } from '../theme';
 export function PrayerLandscape({ compact = false }: { compact?: boolean }) {
   const local = useLocalStyles();
   return <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-    style={[local.scene, compact && { width: 82 }]}>
-    <View style={local.arch} />
-    <View style={local.moon}><View style={local.moonCutout} /></View>
-    <View style={local.farHill} />
-    <View style={local.dome} />
-    <View style={local.building}><View style={local.door} /></View>
-    <View style={local.minaret}><View style={local.cap} /><View style={local.balcony} /></View>
-    <View style={local.nearHill} />
+    style={[local.scene, compact && local.sceneCompact]}>
+    <View style={[local.canvas, compact && local.canvasCompact]}>
+      <View style={local.arch} />
+      <View style={local.moon}><View style={local.moonCutout} /></View>
+      <View style={local.farHill} />
+      <View style={local.dome} />
+      <View style={local.building}><View style={local.door} /></View>
+      <View style={local.minaret}><View style={local.cap} /><View style={local.balcony} /></View>
+      <View style={local.nearHill} />
+    </View>
   </View>;
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   scene: { width: 116, height: 174, alignSelf: 'flex-end', overflow: 'hidden' },
+  sceneCompact: { position: 'absolute', right: 0, top: -18, width: 92, height: 138 },
+  canvas: { width: 116, height: 174 },
+  canvasCompact: { transform: [{ translateX: -12 }, { translateY: -18 }, { scale: 0.79 }] },
   arch: { position: 'absolute', top: 8, bottom: 0, left: 0, right: 0, backgroundColor: colors.illustrationBack, opacity: 0.3, borderTopLeftRadius: 65, borderTopRightRadius: 65 },
   moon: { position: 'absolute', top: 25, left: 16, width: 28, height: 28, borderRadius: 20, backgroundColor: colors.decoration, overflow: 'hidden' },
   moonCutout: { position: 'absolute', top: -5, left: 9, width: 25, height: 25, borderRadius: 18, backgroundColor: colors.hero },

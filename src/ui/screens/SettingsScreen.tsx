@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { UmmahApp } from '../../application/useUmmahApp';
 import { PRAYER_NAMES, PRAYERS, PRAYER_REMINDER_MINUTES } from '../../core/types';
 import type { FocusMode, PrayerId, PrayerNotificationPreference } from '../../core/types';
@@ -8,7 +8,9 @@ import { parseSettings } from '../../security/validateSettings';
 import { SWISS_MARKET } from '../../config/market';
 import { PRAYER_CALCULATION_METHODS } from '../../engines/prayer/swissPrayerTimes';
 import { Button } from '../components/Button';
+import { BottomSheetModal } from '../components/BottomSheetModal';
 import { Card } from '../components/Card';
+import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { SettingsSection } from '../components/SettingsSection';
 import { Toggle } from '../components/Toggle';
 import { createThemedStyles, useTheme } from '../theme';
@@ -19,6 +21,12 @@ const MODES: { id: FocusMode; label: string; description: string }[] = [
   { id: 'gentle', label: 'Gentle', description: 'Aktuell ein lokaler Fokus-Timer; später mit sanfter Unterbrechung.' },
   { id: 'focus', label: 'Focus', description: 'Aktuell ein lokaler Fokus-Timer; eine native App-Sperre ist noch nicht verifiziert.' },
 ];
+
+const APPEARANCE_OPTIONS = [
+  { id: 'system', label: 'System' },
+  { id: 'light', label: 'Hell' },
+  { id: 'dark', label: 'Dunkel' },
+] as const;
 
 const METHOD_EXPLANATIONS = {
   mwl: 'Muslim World League (MWL): technisches Winkelmodell mit 18° für Fajr und 17° für Isha.',
@@ -50,6 +58,7 @@ export function SettingsScreen({ app, initialSection = null }: {
   const [notificationsExpanded, setNotificationsExpanded] = useState(false);
   const [focusExpanded, setFocusExpanded] = useState(false);
   const [automationExpanded, setAutomationExpanded] = useState(false);
+  const [dataDetailsOpen, setDataDetailsOpen] = useState(false);
   useEffect(() => setCity(app.settings.city), [app.settings.city]);
   const validCity = Boolean(parseSettings({ ...app.settings, city }));
   const cityChanged = city !== app.settings.city;
@@ -106,9 +115,9 @@ export function SettingsScreen({ app, initialSection = null }: {
     return notification.atPrayerTime || notification.reminderMinutesBefore !== null;
   }).length;
   return <>
-    <Text style={styles.title}>Einstellungen</Text>
-    <Text style={settingsStyles.groupTitle}>Gebetszeiten und Erinnerungen</Text>
-    <Card>
+    <Text style={[styles.title, settingsStyles.screenTitle]}>Einstellungen</Text>
+    <Card style={settingsStyles.prayerGroup}>
+      <Text style={[settingsStyles.groupTitle, settingsStyles.prayerGroupTitle]}>Gebetszeiten und Erinnerungen</Text>
       <View style={settingsStyles.compactGroup}>
         <SettingsSection embedded showDivider title="Stadt" summary={app.settings.city}
           expanded={cityExpanded} onToggle={() => setCityExpanded((expanded) => !expanded)}>
@@ -194,19 +203,23 @@ export function SettingsScreen({ app, initialSection = null }: {
       </View>
     </Card>
     <Text style={settingsStyles.groupTitle}>Darstellung</Text>
-    <Card>
+    <Card style={settingsStyles.flatCard}>
       <View style={settingsStyles.displayGroup}>
         <View style={settingsStyles.displaySection}>
           <Text style={styles.text}>Erscheinungsbild</Text>
-          <Text style={styles.muted}>Systemdesign übernehmen oder fest auswählen.</Text>
-          <HorizontalChoices accessibilityLabel="Erscheinungsbild auswählen">
-            <Button compact secondary label="System" selected={preference === 'system'}
-              onPress={() => void setPreference('system')} />
-            <Button compact secondary label="Hell" selected={preference === 'light'}
-              onPress={() => void setPreference('light')} />
-            <Button compact secondary label="Dunkel" selected={preference === 'dark'}
-              onPress={() => void setPreference('dark')} />
-          </HorizontalChoices>
+          <View accessibilityLabel="Erscheinungsbild auswählen" style={settingsStyles.appearanceControl}>
+            {APPEARANCE_OPTIONS.map((option, index) => <Pressable key={option.id}
+              accessibilityRole="button" accessibilityState={{ selected: preference === option.id }}
+              onPress={() => void setPreference(option.id)} style={({ pressed }) => [
+                settingsStyles.appearanceOption,
+                index > 0 && settingsStyles.appearanceDivider,
+                preference === option.id && settingsStyles.appearanceSelected,
+                pressed && settingsStyles.appearancePressed,
+              ]}>
+              <Text style={[settingsStyles.appearanceText,
+                preference === option.id && settingsStyles.appearanceSelectedText]}>{option.label}</Text>
+            </Pressable>)}
+          </View>
           {themeError && <Text accessibilityRole="alert" style={styles.notice}>{themeError}</Text>}
         </View>
         <View style={settingsStyles.switchRow}>
@@ -280,12 +293,47 @@ export function SettingsScreen({ app, initialSection = null }: {
       <Text style={styles.muted}>Berechtigung und Auswahl belegen noch keine Sperre. Sichtbare Beispiel-App-IDs werden nie nativ verwendet. Nur ein auf dem iPhone geprüfter Build darf Sperren aktivieren; Expo Go und Web können das nicht.</Text>
     </SettingsSection>
     <Text style={settingsStyles.groupTitle}>Daten und Hilfe</Text>
-    <Card>
-      <Text style={styles.text}>Deine Daten</Text>
-      <Text style={styles.muted}>Lokal gespeichert werden Stadt und Einstellungen, Lernfortschritt, Fokus-Statistik, Moschee-Favoriten, Wissens-Lesezeichen, Ramadan-Ziele und deine Charakterauswahl.</Text>
-      <Text style={styles.muted}>Fokus-Statistik und alle Ramadan-Ziele kannst du in den jeweiligen Bereichen löschen. Favoriten und Lesezeichen lassen sich dort einzeln entfernen. Für Lernfortschritt, Einstellungen und Charakterauswahl gibt es derzeit keine gemeinsame Löschaktion.</Text>
-      <Text style={styles.muted}>Kein Konto, keine Cloud-Synchronisierung, kein Gesamtexport und keine Analyse-Tracker. Der lokale Speicher ist nicht für Passwörter oder geheime Schlüssel gedacht.</Text>
-    </Card>
+    <View style={settingsStyles.dataSurface}>
+      <View style={settingsStyles.dataHeading}>
+        <View>
+          <Text style={settingsStyles.dataTitle}>Deine Daten</Text>
+          <Text style={styles.muted}>Bleibt auf deinem Gerät.</Text>
+        </View>
+        <View accessible={false} style={settingsStyles.dataDecoration} />
+      </View>
+      <View style={settingsStyles.dataFacts}>
+        <DataFact icon="phone" title="Lokal gespeichert" detail="Einstellungen, Lernstand und Aktivitäten" />
+        <DataFact icon="sliders" title="Einzeln verwalten" detail="Fokuszeit, Ziele, Favoriten und Lesezeichen" />
+        <DataFact icon="person" title="Ohne Konto" detail="Keine Cloud und keine Analyse-Tracker" last />
+      </View>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: dataDetailsOpen }}
+        onPress={() => setDataDetailsOpen(true)} style={({ pressed }) => [
+          settingsStyles.dataDetailsButton, pressed && settingsStyles.appearancePressed,
+        ]}>
+        <Text style={settingsStyles.dataDetailsText}>Details zu deinen Daten</Text>
+        <Text accessible={false} style={settingsStyles.dataChevron}>›</Text>
+      </Pressable>
+    </View>
+    <BottomSheetModal visible={dataDetailsOpen} title="Details zu deinen Daten"
+      subtitle="Speicherung auf deinem Gerät" onClose={() => setDataDetailsOpen(false)}>
+      <View style={settingsStyles.dataDisclosures}>
+        <DetailsDisclosure title="Was gespeichert wird" initiallyExpanded>
+          <View style={settingsStyles.bulletList}>
+            <Text style={styles.muted}>• Stadt und App-Einstellungen</Text>
+            <Text style={styles.muted}>• Lernfortschritt, Fokuszeit und Charakterauswahl</Text>
+            <Text style={styles.muted}>• Moschee-Favoriten, Lesezeichen und Ramadan-Ziele</Text>
+          </View>
+        </DetailsDisclosure>
+        <View style={styles.divider} />
+        <DetailsDisclosure title="Was du löschen kannst">
+          <Text style={styles.muted}>Fokus-Statistik und Ramadan-Ziele lassen sich in ihren Bereichen löschen. Favoriten und Lesezeichen kannst du dort einzeln entfernen. Für Lernfortschritt, Einstellungen und Charakterauswahl gibt es derzeit keine gemeinsame Löschaktion.</Text>
+        </DetailsDisclosure>
+        <View style={styles.divider} />
+        <DetailsDisclosure title="Konto, Cloud und Export">
+          <Text style={styles.muted}>Kein Konto, keine Cloud-Synchronisierung, kein Gesamtexport und keine Analyse-Tracker. Der lokale Speicher ist nicht für Passwörter oder geheime Schlüssel gedacht.</Text>
+        </DetailsDisclosure>
+      </View>
+    </BottomSheetModal>
   </>;
 }
 
@@ -306,16 +354,53 @@ function StatusFact({ label, value }: { label: string; value: string }) {
   </View>;
 }
 
+function DataFact({ icon, title, detail, last = false }: {
+  icon: 'phone' | 'sliders' | 'person'; title: string; detail: string; last?: boolean;
+}) {
+  const settingsStyles = useSettingsStyles();
+  return <View style={[settingsStyles.dataFact, last && settingsStyles.dataFactLast]}>
+    <View accessible={false} style={settingsStyles.dataIcon}>
+      {icon === 'phone' ? <View style={settingsStyles.phoneIcon}><View style={settingsStyles.phoneLine} /></View> : null}
+      {icon === 'sliders' ? <View style={settingsStyles.slidersIcon}>
+        <View style={settingsStyles.sliderLine}><View style={settingsStyles.sliderKnobLeft} /></View>
+        <View style={settingsStyles.sliderLine}><View style={settingsStyles.sliderKnobRight} /></View>
+      </View> : null}
+      {icon === 'person' ? <View style={settingsStyles.personIcon}>
+        <View style={settingsStyles.personHead} /><View style={settingsStyles.personBody} />
+      </View> : null}
+    </View>
+    <View style={settingsStyles.dataFactCopy}>
+      <Text style={settingsStyles.dataFactTitle}>{title}</Text>
+      <Text style={settingsStyles.dataFactDetail}>{detail}</Text>
+    </View>
+  </View>;
+}
+
 const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
-  groupTitle: { color: colors.muted, fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 0.7,
-    textTransform: 'uppercase', marginTop: 4 },
+  screenTitle: { marginTop: 12 },
+  groupTitle: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: '700', letterSpacing: -0.2,
+    marginTop: 4 },
+  prayerGroup: { marginHorizontal: -16, borderWidth: 0, borderRadius: 0, backgroundColor: colors.hero,
+    paddingHorizontal: 20, paddingVertical: 7, gap: 4, shadowOpacity: 0, elevation: 0 },
+  prayerGroupTitle: { marginTop: 0 },
+  flatCard: { borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', paddingHorizontal: 0,
+    paddingVertical: 2, shadowOpacity: 0, elevation: 0 },
   compactGroup: { gap: 0 },
-  displayGroup: { gap: 14 },
-  displaySection: { gap: 10, paddingBottom: 14, borderBottomWidth: StyleSheet.hairlineWidth,
+  displayGroup: { gap: 10 },
+  displaySection: { gap: 7, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSoft },
-  choiceGroup: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft,
-    borderRadius: 14, backgroundColor: colors.backgroundElevated },
-  choiceRow: { gap: 8, paddingHorizontal: 8, paddingVertical: 7, paddingRight: 24 },
+  appearanceControl: { minHeight: 40, flexDirection: 'row', overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, borderRadius: 14,
+    backgroundColor: colors.background },
+  appearanceOption: { flex: 1, minWidth: 0, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
+  appearanceDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.borderSoft },
+  appearanceSelected: { backgroundColor: colors.raised },
+  appearancePressed: { opacity: 0.7 },
+  appearanceText: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '500' },
+  appearanceSelectedText: { color: colors.accentStrong, fontWeight: '700' },
+  choiceGroup: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border,
+    borderRadius: 16, backgroundColor: colors.background },
+  choiceRow: { gap: 6, paddingHorizontal: 6, paddingVertical: 3, paddingRight: 16 },
   switchRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', gap: 14 },
   switchCopy: { flex: 1, minWidth: 0, gap: 3 },
@@ -331,4 +416,38 @@ const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   technicalNote: { gap: 4, borderLeftWidth: 2, borderLeftColor: colors.border, paddingLeft: 11 },
   technicalLabel: { color: colors.muted, fontSize: 9, lineHeight: 13, fontWeight: '700', letterSpacing: 1.1 },
   technicalText: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  dataSurface: { marginHorizontal: -16, gap: 0 },
+  dataHeading: { minHeight: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    gap: 14, backgroundColor: colors.hero, paddingHorizontal: 20, paddingVertical: 12 },
+  dataTitle: { color: colors.text, fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  dataDecoration: { width: 34, height: 34, borderWidth: 5, borderColor: colors.decoration,
+    transform: [{ rotate: '45deg' }] },
+  dataFacts: { paddingHorizontal: 20 },
+  dataFact: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft, paddingVertical: 10 },
+  dataFactLast: { borderBottomWidth: 0 },
+  dataIcon: { width: 34, height: 34, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  phoneIcon: { width: 16, height: 27, borderWidth: 1.7, borderColor: colors.accentStrong,
+    borderRadius: 4, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 3 },
+  phoneLine: { width: 5, height: 1.5, borderRadius: 1, backgroundColor: colors.accentStrong },
+  slidersIcon: { width: 28, gap: 8 },
+  sliderLine: { height: 1.7, backgroundColor: colors.accentStrong, justifyContent: 'center' },
+  sliderKnobLeft: { position: 'absolute', left: 7, width: 7, height: 7, borderRadius: 4,
+    borderWidth: 1.7, borderColor: colors.accentStrong, backgroundColor: colors.background },
+  sliderKnobRight: { position: 'absolute', right: 6, width: 7, height: 7, borderRadius: 4,
+    borderWidth: 1.7, borderColor: colors.accentStrong, backgroundColor: colors.background },
+  personIcon: { width: 28, height: 30, alignItems: 'center' },
+  personHead: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.7, borderColor: colors.accentStrong },
+  personBody: { position: 'absolute', bottom: 0, width: 26, height: 13, borderWidth: 1.7,
+    borderBottomWidth: 0, borderColor: colors.accentStrong, borderTopLeftRadius: 14, borderTopRightRadius: 14 },
+  dataFactCopy: { flex: 1, minWidth: 0, gap: 2 },
+  dataFactTitle: { color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  dataFactDetail: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  dataDetailsButton: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    gap: 10, marginHorizontal: 8, marginTop: 4, backgroundColor: colors.backgroundElevated,
+    paddingHorizontal: 16, paddingVertical: 9 },
+  dataDetailsText: { flex: 1, color: colors.accentStrong, fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  dataChevron: { color: colors.text, fontSize: 25, lineHeight: 27 },
+  dataDisclosures: { gap: 2 },
+  bulletList: { gap: 6, paddingLeft: 4 },
 }));

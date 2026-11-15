@@ -11,7 +11,6 @@ import { LEARNING_PATHS } from '../../features/learning/paths';
 import { QUESTIONS } from '../../features/learning/questions';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { ProgressMeter } from '../components/QuizShared';
 import { PrayerLandscape } from '../components/PrayerLandscape';
 import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { calendarDayLabel, clockTime, duration } from '../format';
@@ -64,7 +63,7 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
         timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long',
       })}</Text>
     </View>
-    <Card hero>
+    <Card hero style={local.heroCard}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: prayerDetailsExpanded }}
         accessibilityLabel={`Nächstes Gebet ${PRAYER_NAMES[app.nextPrayer.id]} um ${clockTime(app.nextPrayer.at)}. Berechnungsdetails anzeigen`}
         onPress={() => setPrayerDetailsExpanded((expanded) => !expanded)} style={({ pressed }) => [
@@ -86,7 +85,6 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
         <Text style={local.countdownLabel}>Beginnt in</Text>
         <Text style={local.countdown}>{duration((app.nextPrayer.at - app.now) / 1000)}</Text>
       </View>
-      <Text style={local.caption}>{app.settings.city} · berechnet, lokal abgleichen</Text>
       </Pressable>
       {prayerDetailsExpanded && <View style={local.inlineDetails}>
         <Text style={styles.muted}>{app.prayerMethod.label} · Europe/Zurich. Astronomische Näherung; lokale Moscheezeiten können abweichen.</Text>
@@ -118,13 +116,23 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
     </View>
     <View style={local.actionGroup}>
       <Button label={app.session ? 'Zum laufenden Fokus' : 'Fokus starten'} onPress={onOpenFocus} />
-      <Text style={local.caption}>{app.salahLockState.status === 'active' ? 'Native Sperre aktiv.'
-        : app.salahLockState.status === 'scheduled' ? 'Native Sperre geplant.'
-          : app.paused ? 'Fokus pausiert.'
-            : app.session ? `Fokus-Timer · noch ${duration(remainingSeconds(app.session, app.now))}.` : 'Fokus-Timer.'}{' '}
-        {app.blockingCapability.restrictions !== 'verified' && 'Expo Go/Web sperren keine anderen Apps.'}</Text>
+      {(app.session || app.paused || app.salahLockState.status === 'active' || app.salahLockState.status === 'scheduled')
+        && <Text style={local.caption}>{app.salahLockState.status === 'active' ? 'Native Sperre aktiv.'
+          : app.salahLockState.status === 'scheduled' ? 'Native Sperre geplant.'
+            : app.paused ? 'Fokus pausiert.'
+              : app.session ? `Fokus-Timer · noch ${duration(remainingSeconds(app.session, app.now))}.` : 'Fokus-Timer.'}</Text>}
       {app.focusStatisticsError && <Text accessibilityRole="alert" style={styles.notice}>Statistik nicht verfügbar. Im Fokus erneut versuchen.</Text>}
     </View>
+    <Pressable accessibilityRole="button" accessibilityLabel="Weiterlernen" onPress={onOpenLearning}
+      style={({ pressed }) => [local.learningRow, pressed && local.heroPressed]}>
+      <View style={local.learningTitleGroup}>
+        <Text accessibilityRole="header" style={local.sectionTitle}>Weiterlernen</Text>
+        <Text numberOfLines={1} style={styles.muted}>{learning.ready
+          ? `${currentPath.path.title} · ${currentPath.progress.answered}/${currentPath.progress.total} richtig`
+          : 'Lernfortschritt wird geladen …'}</Text>
+      </View>
+      <Text accessible={false} style={local.rowChevron}>›</Text>
+    </Pressable>
     <Card>
       <View style={local.learningHeading}>
         <Text accessibilityRole="header" style={local.sectionTitle}>Deine Schnellzugriffe</Text>
@@ -142,23 +150,6 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
         </View>)}
         {personal.error && <Text accessibilityRole="alert" style={styles.notice}>{personal.error}</Text>}
       </View>}
-    </Card>
-    <Card>
-      <View style={local.learningHeading}>
-        <View style={local.learningTitleGroup}>
-          <Text style={local.lumiLabel}>LUMIS EMPFEHLUNG</Text>
-          <Text accessibilityRole="header" style={local.sectionTitle}>Dein Lernpfad</Text>
-        </View>
-        {learning.ready && <Text style={styles.progressLabel}>{learning.progress.xp} Lern-XP</Text>}
-      </View>
-      {learning.ready ? <>
-        <Text style={styles.muted}>{currentPath.path.title}</Text>
-        <ProgressMeter current={currentPath.progress.answered} total={currentPath.progress.total}
-          label={`Richtig beantwortete Fragen im Lernpfad ${currentPath.path.title}`} />
-        <Text style={styles.progressLabel}>Lernpfad „{currentPath.path.title}“ · {currentPath.progress.answered} / {currentPath.progress.total} richtig</Text>
-      </> : <Text style={styles.muted}>{learning.error ? 'Lernfortschritt konnte nicht geladen werden.' : 'Lernfortschritt wird geladen …'}</Text>}
-      <Button compact secondary label="Weiterlernen" onPress={onOpenLearning} />
-      <Text style={local.caption}>XP für Wissen, nicht für Frömmigkeit.</Text>
     </Card>
     <Card>
       <View style={local.learningHeading}>
@@ -181,46 +172,49 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  intro: { gap: 4, paddingTop: 10, paddingBottom: 12 },
-  greeting: { ...tokens.typography.display, color: colors.text, fontSize: 39, lineHeight: 46, letterSpacing: -0.9 },
-  introCopy: { color: colors.muted, fontSize: 14, lineHeight: 21, fontWeight: '500' },
+  intro: { gap: 1, paddingTop: 0, paddingBottom: 7 },
+  greeting: { ...tokens.typography.display, color: colors.text, fontSize: 40, lineHeight: 44, letterSpacing: -1.1 },
+  introCopy: { color: colors.muted, fontSize: 15, lineHeight: 21, fontWeight: '400' },
+  heroCard: { marginHorizontal: -16, paddingHorizontal: 20, paddingVertical: 10 },
   heroTopline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  heroPressable: { gap: 16, borderRadius: tokens.radii.lg, minHeight: 44 },
+  heroPressable: { gap: 5, borderRadius: tokens.radii.lg, minHeight: 44 },
   heroPressed: { opacity: 0.72 },
   inlineDetails: { gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.heroBorder, paddingTop: 12 },
-  eyebrow: { color: colors.muted, fontSize: 13, lineHeight: 19, fontWeight: '500', flexShrink: 1 },
-  dayBadge: { color: colors.accentStrong, backgroundColor: colors.surfaceSoft, borderRadius: tokens.radii.pill,
-    paddingHorizontal: 10, paddingVertical: 4, fontSize: 12, lineHeight: 18, overflow: 'hidden' },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 150 },
+  eyebrow: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '500', flexShrink: 1 },
+  dayBadge: { display: 'none' },
+  heroRow: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 86 },
   heroCopy: { flex: 1, minWidth: 0, gap: 4 },
-  prayerName: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 31, lineHeight: 38 },
-  prayerTime: { ...tokens.typography.display, color: colors.text, fontSize: 56, lineHeight: 64, letterSpacing: -1.8, fontVariant: ['tabular-nums'] },
-  prayerTimeCompact: { fontSize: 48, lineHeight: 57 },
-  heroDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.heroBorder },
-  countdownRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  countdownLabel: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  countdown: { color: colors.accentStrong, fontSize: 22, lineHeight: 29, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  prayerName: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 27, lineHeight: 32 },
+  prayerTime: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 54, lineHeight: 59, letterSpacing: -1.6, fontVariant: ['tabular-nums'] },
+  prayerTimeCompact: { fontSize: 50, lineHeight: 56 },
+  heroDivider: { display: 'none' },
+  countdownRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'flex-start', gap: 4 },
+  countdownLabel: { color: colors.muted, fontSize: 14, lineHeight: 20 },
+  countdown: { color: colors.muted, fontSize: 14, lineHeight: 20, fontWeight: '500', fontVariant: ['tabular-nums'] },
   caption: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  prayerOverview: { backgroundColor: colors.surface, borderRadius: tokens.radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft, padding: 10, gap: 8 },
+  prayerOverview: { minHeight: 114, backgroundColor: colors.surface, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 10, gap: 6 },
   overviewHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingHorizontal: 6, paddingTop: 2 },
-  overviewTitle: { color: colors.text, fontSize: 13, lineHeight: 19, fontWeight: '700' },
-  overviewLabel: { color: colors.muted, fontSize: 11, lineHeight: 17 },
+  overviewTitle: { color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  overviewLabel: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   prayerStrip: { flexDirection: 'row', alignItems: 'stretch' },
   prayerStripStacked: { flexWrap: 'wrap', gap: 4 },
-  prayerCell: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 1, paddingTop: 10, paddingBottom: 7, gap: 4, borderRadius: 14 },
+  prayerCell: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 1, paddingTop: 8, paddingBottom: 6, gap: 3, borderRadius: 14 },
   prayerCellStacked: { flexBasis: '30%', flexGrow: 1, minWidth: 90 },
   prayerCellActive: { backgroundColor: colors.surfaceSoft },
-  prayerLabel: { color: colors.muted, fontSize: 11, lineHeight: 17 },
-  listTime: { color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  prayerLabel: { color: colors.muted, fontSize: 10, lineHeight: 15 },
+  listTime: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
   activeText: { color: colors.accent, fontWeight: '700' },
   activeMarker: { width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: 'transparent' },
   activeMarkerVisible: { backgroundColor: colors.accent },
-  actionGroup: { gap: 8, padding: 12, backgroundColor: colors.surfaceSoft, borderRadius: tokens.radii.lg,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft },
+  actionGroup: { gap: 8, paddingVertical: 3 },
+  learningRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    gap: 12, paddingHorizontal: 8, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border },
+  rowChevron: { color: colors.text, fontSize: 28, lineHeight: 32 },
   learningHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   learningTitleGroup: { flex: 1, minWidth: 160, gap: 2 },
   lumiLabel: { color: colors.accent, fontSize: 10, lineHeight: 15, fontWeight: '700', letterSpacing: 0.8 },
-  sectionTitle: { color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '700', flexShrink: 1,
+  sectionTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '700', flexShrink: 1,
     letterSpacing: -0.25 },
   details: { gap: 10, paddingHorizontal: 2 },
   quickEditor: { gap: 12, paddingTop: 4 },
