@@ -115,7 +115,17 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
       </View>
     </View>
     <View style={local.actionGroup}>
-      <Button label={app.session ? 'Zum laufenden Fokus' : 'Fokus starten'} onPress={onOpenFocus} />
+      <Pressable accessibilityRole="button" accessibilityLabel={app.session ? 'Zum laufenden Fokus' : 'Fokus starten'}
+        onPress={onOpenFocus} style={({ pressed }) => [local.actionTile, local.focusTile, pressed && local.heroPressed]}>
+        <Text style={local.actionTitle}>Fokus</Text>
+        <Text style={local.actionSubtitle}>{app.session ? 'Timer öffnen' : 'Timer starten'} <Text accessible={false}>→</Text></Text>
+        <View accessible={false} style={local.actionOrnament} />
+      </Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Weiterlernen" onPress={onOpenLearning}
+        style={({ pressed }) => [local.actionTile, local.learningTile, pressed && local.heroPressed]}>
+        <Text style={local.actionTitle}>Lernen</Text>
+        <Text style={local.actionSubtitle}>Weiterlernen <Text accessible={false}>→</Text></Text>
+      </Pressable>
       {(app.session || app.paused || app.salahLockState.status === 'active' || app.salahLockState.status === 'scheduled')
         && <Text style={local.caption}>{app.salahLockState.status === 'active' ? 'Native Sperre aktiv.'
           : app.salahLockState.status === 'scheduled' ? 'Native Sperre geplant.'
@@ -172,41 +182,49 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  intro: { gap: 1, paddingTop: 0, paddingBottom: 7 },
-  greeting: { ...tokens.typography.display, color: colors.text, fontSize: 40, lineHeight: 44, letterSpacing: -1.1 },
-  introCopy: { color: colors.muted, fontSize: 15, lineHeight: 21, fontWeight: '400' },
-  heroCard: { marginHorizontal: -16, paddingHorizontal: 20, paddingVertical: 10 },
+  intro: { gap: 2, paddingTop: 0, paddingBottom: 8 },
+  greeting: { ...tokens.typography.display, color: colors.text, fontSize: 48, lineHeight: 53, letterSpacing: -1.35 },
+  introCopy: { color: colors.muted, fontSize: 18, lineHeight: 24, fontWeight: '400' },
+  heroCard: { marginHorizontal: -20, paddingHorizontal: 24, paddingVertical: 18, minHeight: 214 },
   heroTopline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  heroPressable: { gap: 5, borderRadius: tokens.radii.lg, minHeight: 44 },
+  heroPressable: { gap: 6, borderRadius: tokens.radii.lg, minHeight: 176 },
   heroPressed: { opacity: 0.72 },
   inlineDetails: { gap: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.heroBorder, paddingTop: 12 },
-  eyebrow: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '500', flexShrink: 1 },
+  eyebrow: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '500', flexShrink: 1 },
   dayBadge: { display: 'none' },
-  heroRow: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 86 },
+  heroRow: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 112 },
   heroCopy: { flex: 1, minWidth: 0, gap: 4 },
-  prayerName: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 27, lineHeight: 32 },
-  prayerTime: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 54, lineHeight: 59, letterSpacing: -1.6, fontVariant: ['tabular-nums'] },
+  prayerName: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 31, lineHeight: 36 },
+  prayerTime: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 58, lineHeight: 63, letterSpacing: -1.8, fontVariant: ['tabular-nums'] },
   prayerTimeCompact: { fontSize: 50, lineHeight: 56 },
   heroDivider: { display: 'none' },
   countdownRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'flex-start', gap: 4 },
-  countdownLabel: { color: colors.muted, fontSize: 14, lineHeight: 20 },
-  countdown: { color: colors.muted, fontSize: 14, lineHeight: 20, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  countdownLabel: { color: colors.muted, fontSize: 17, lineHeight: 23 },
+  countdown: { color: colors.muted, fontSize: 17, lineHeight: 23, fontWeight: '500', fontVariant: ['tabular-nums'] },
   caption: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  prayerOverview: { minHeight: 114, backgroundColor: colors.surface, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 10, gap: 6 },
+  prayerOverview: { minHeight: 146, backgroundColor: colors.surface, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 14, gap: 9 },
   overviewHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingHorizontal: 6, paddingTop: 2 },
-  overviewTitle: { color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: '700' },
-  overviewLabel: { color: colors.muted, fontSize: 12, lineHeight: 17 },
+  overviewTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  overviewLabel: { color: colors.muted, fontSize: 16, lineHeight: 22 },
   prayerStrip: { flexDirection: 'row', alignItems: 'stretch' },
   prayerStripStacked: { flexWrap: 'wrap', gap: 4 },
-  prayerCell: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 1, paddingTop: 8, paddingBottom: 6, gap: 3, borderRadius: 14 },
+  prayerCell: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 1, paddingTop: 10, paddingBottom: 8, gap: 5, borderRadius: 18 },
   prayerCellStacked: { flexBasis: '30%', flexGrow: 1, minWidth: 90 },
   prayerCellActive: { backgroundColor: colors.surfaceSoft },
-  prayerLabel: { color: colors.muted, fontSize: 10, lineHeight: 15 },
-  listTime: { color: colors.text, fontSize: 13, lineHeight: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  prayerLabel: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  listTime: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
   activeText: { color: colors.accent, fontWeight: '700' },
   activeMarker: { width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: 'transparent' },
   activeMarkerVisible: { backgroundColor: colors.accent },
-  actionGroup: { gap: 8, paddingVertical: 3 },
+  actionGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingVertical: 3 },
+  actionTile: { position: 'relative', flexGrow: 1, flexBasis: 150, minHeight: 126, justifyContent: 'center',
+    gap: 8, overflow: 'hidden', borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
+  focusTile: { backgroundColor: colors.backgroundElevated },
+  learningTile: { backgroundColor: colors.surfaceSoft },
+  actionTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: '700' },
+  actionSubtitle: { color: colors.text, fontSize: 17, lineHeight: 23 },
+  actionOrnament: { position: 'absolute', right: -22, bottom: -28, width: 100, height: 100,
+    borderWidth: 2, borderColor: colors.decoration, transform: [{ rotate: '45deg' }], opacity: 0.65 },
   learningRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     gap: 12, paddingHorizontal: 8, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border },

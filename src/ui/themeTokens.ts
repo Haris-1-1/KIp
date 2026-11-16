@@ -19,8 +19,8 @@ export const tokens = {
     minTouchTarget: 44,
   },
   layout: {
-    maxWidth: 600,
-    gutter: 16,
+    maxWidth: 680,
+    gutter: 20,
   },
   typography: {
     display: {
@@ -37,10 +37,10 @@ export const tokens = {
       caption: { fontSize: 12, lineHeight: 17 },
       label: { fontSize: 13, lineHeight: 18 },
       bodySmall: { fontSize: 16, lineHeight: 23 },
-      body: { fontSize: 16, lineHeight: 23 },
+      body: { fontSize: 17, lineHeight: 24 },
       subtitle: { fontSize: 20, lineHeight: 26 },
-      title: { fontSize: 28, lineHeight: 34 },
-      display: { fontSize: 40, lineHeight: 46 },
+      title: { fontSize: 32, lineHeight: 38 },
+      display: { fontSize: 42, lineHeight: 48 },
       hero: { fontSize: 56, lineHeight: 62 },
     },
     weight: {
@@ -67,15 +67,15 @@ export const tokens = {
 } as const;
 
 export const lightColors = {
-  background: '#FBF8F0',
-  backgroundElevated: '#F3EBDD',
+  background: '#FBF8F1',
+  backgroundElevated: '#F2E8D8',
   surface: '#FFFDF8',
-  surfaceSoft: '#EAF1E6',
-  raised: '#E2ECE0',
-  text: '#0B3028',
-  muted: '#62645F',
-  accent: '#087044',
-  accentStrong: '#075B38',
+  surfaceSoft: '#E8F0E5',
+  raised: '#DDE9DB',
+  text: '#082F28',
+  muted: '#62635F',
+  accent: '#087347',
+  accentStrong: '#075C3A',
   accentInk: '#FFFFFF',
   gold: '#B39960',
   border: '#B9CCB9',

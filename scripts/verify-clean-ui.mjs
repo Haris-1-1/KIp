@@ -121,6 +121,7 @@ try {
     await evaluate(`document.querySelectorAll('[data-large]').forEach(e => { e.style.removeProperty('font-size'); e.style.removeProperty('line-height'); delete e.dataset.large; })`);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: mode },
       { name: 'prefers-reduced-motion', value: mode === 'light' ? 'reduce' : 'no-preference' }] });
+    await click('Heute', 'tab'); await capture('dashboard', mode);
     await click('Einstellungen', 'tab'); await click(mode === 'light' ? 'Hell' : 'Dunkel');
     await capture('settings', mode);
     await prefixClick('Stadt öffnen'); await capture('city-open', mode, [320, 390], 'Schweizer Schnellauswahl');
@@ -131,11 +132,11 @@ try {
     await prefixClick('Gebetserinnerungen schliessen');
     await click('Fokus', 'tab'); await click('25 min');
     await capture('focus', mode);
-    await click('Fokus-Timer starten'); await until(hasText('Timer pausieren'));
+    await click('Fokus starten'); await until(hasText('Timer pausieren'));
     await click('Timer pausieren'); await until(hasText('Timer fortsetzen'));
     await capture('focus-paused', mode, [390]);
     await click('Timer fortsetzen'); await click('Timer vorzeitig beenden');
-    await until(hasText('Fokus-Timer starten'));
+    await until(hasText('Fokus starten'));
     await click('Entdecken', 'tab'); await capture('discover', mode);
     for (const tab of ['Einstellungen', 'Fokus', 'Entdecken']) {
       await click(tab, 'tab'); await largeText();

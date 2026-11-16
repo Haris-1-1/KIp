@@ -141,7 +141,7 @@ function AppContent() {
             onFocus={() => setFocusedControl('location')}
             onBlur={() => setFocusedControl(null)}
             style={({ pressed }) => [styles.compactButton, styles.secondaryButton,
-              { minHeight: 32, paddingVertical: 4, paddingHorizontal: 12, maxWidth: '65%', justifyContent: 'center' },
+              { minHeight: 44, paddingVertical: 7, paddingHorizontal: 17, maxWidth: '55%', justifyContent: 'center' },
               pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
             <Text style={styles.text}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
@@ -159,7 +159,7 @@ function AppContent() {
         {app.notice && <Text accessibilityRole="alert" style={styles.notice}>{app.notice}</Text>}
         <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} defer={tab === 'modules'}
           onOpenCharacter={() => openModule('gamification')} />
-        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 14 }}>
+        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 20 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
           : tab === 'dashboard' ? <DashboardScreen app={app} learning={learning} personal={personal}
             onOpenLearning={() => openModule('learning')}

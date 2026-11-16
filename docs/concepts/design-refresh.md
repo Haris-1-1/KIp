@@ -337,3 +337,25 @@ exportierte 423 Module; `git diff --check` blieb ohne Befund. Alle vier
 Hauptansichten wurden in Edge erneut bei 342 × 675 CSS-Punkten visuell
 abgeglichen. Der Nachweis ersetzt weiterhin keinen signierten iPhone-Test mit
 Dynamic Type, VoiceOver und echten Safe Areas.
+
+## Vollstaendiger Abgleich der aktualisierten Referenzen · 15.11.2026
+
+Nach dem Austausch der Bilder unter `betterdesign promt/` wurde die Zuordnung
+erneut anhand des sichtbaren Inhalts statt der teils vertauschten Dateinamen
+vorgenommen. Shell, Heute, Fokus, Entdecken und Einstellungen verwenden nun
+durchgaengig die aktualisierte Creme-, Salbei- und Smaragdgestaltung. Die
+bestehenden echten Gebets-, Lern- und Fokuszustaende sowie alle Hinweise zur
+nicht verifizierten nativen Sperre bleiben erhalten.
+
+Der reproduzierbare Edge-Lauf `scripts/verify-clean-ui.mjs` wurde an die neue
+sichtbare Aktion `Fokus starten` angepasst und um Dashboard-Aufnahmen erweitert.
+Er erzeugte 55 Aufnahmen in Hell und Dunkel bei 320, 390 und 1280 CSS-Punkten,
+bediente Stadt, aufklappbare Bereiche sowie Start, Pause, Fortsetzen und Ende
+des Fokus-Timers und meldete keine Laufzeitfehler, Seitenueberlaeufe oder
+Bedienelemente unter 44 Punkten. Ein beim ersten Lauf gefundenes 28-Punkte-Ziel
+`Lumi ansehen` wurde auf die Mindesthoehe von 44 Punkten korrigiert.
+
+`npm run check` bestand mit TypeScript und 215/215 Tests, `npm run build:web`
+erzeugte den Web-Export und `git diff --check` blieb ohne Befund. Ein signierter
+iPhone-Test mit VoiceOver, Dynamic Type und echten Safe Areas bleibt weiterhin
+offen; aus dem visuellen Abgleich wird keine Personentest-Verbesserung abgeleitet.

@@ -129,7 +129,7 @@ export function ModuleOverview({ learning, companion, onOpen }: {
           </View>
           <Text style={overview.learningNote}>XP zeigt deinen Lernfortschritt.</Text>
         </View>
-        {companion.ready && <View style={overview.avatarStage}>
+        {companion.ready && <View style={[overview.avatarStage, width <= 350 && overview.avatarStageCompact]}>
           <Text accessible={false} style={overview.avatarOrnament}>✦</Text>
           <CompanionAvatar appearance={companion.appearance} size={avatarSize} />
         </View>}
@@ -174,29 +174,31 @@ export function ModuleOverview({ learning, companion, onOpen }: {
 }
 
 const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
-  intro: { marginTop: -15, marginBottom: -8, paddingTop: 0, paddingBottom: 2 },
+  intro: { marginTop: 0, marginBottom: 2, paddingTop: 0, paddingBottom: 4 },
   learningSurface: {
-    marginHorizontal: -16, backgroundColor: colors.hero, paddingHorizontal: 20, paddingVertical: 14, gap: 9,
+    minHeight: 230, marginHorizontal: -20, backgroundColor: colors.hero,
+    paddingHorizontal: 24, paddingVertical: 24, gap: 12, justifyContent: 'center',
   },
-  learningTop: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
-  learningCopy: { flex: 1, minWidth: 140, gap: 1 },
-  learningTitle: { color: colors.text, fontSize: 27, lineHeight: 32, letterSpacing: -0.7, fontWeight: '700' },
-  progress: { color: colors.muted, fontSize: 14, lineHeight: 19 },
-  learningActions: { alignItems: 'flex-start', gap: 0, paddingTop: 0 },
-  companionLink: { minHeight: 18, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 2 },
-  companionLinkText: { color: colors.text, fontSize: 11, lineHeight: 15, fontWeight: '700' },
-  learningNote: { color: colors.muted, fontSize: 9, lineHeight: 12 },
-  avatarStage: { width: 108, minHeight: 128, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end',
-    overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 52, borderTopRightRadius: 52 },
+  learningTop: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
+  learningCopy: { flex: 1, minWidth: 145, gap: 5, justifyContent: 'center' },
+  learningTitle: { color: colors.text, fontSize: 34, lineHeight: 40, letterSpacing: -0.9, fontWeight: '700' },
+  progress: { color: colors.muted, fontSize: 18, lineHeight: 24 },
+  learningActions: { alignItems: 'flex-start', gap: 5, paddingTop: 8 },
+  companionLink: { minHeight: 44, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 3 },
+  companionLinkText: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  learningNote: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
+  avatarStage: { width: 132, minHeight: 178, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end',
+    overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 66, borderTopRightRadius: 66 },
+  avatarStageCompact: { width: 100, minHeight: 154, borderTopLeftRadius: 50, borderTopRightRadius: 50 },
   avatarOrnament: { position: 'absolute', zIndex: 2, top: 8, right: 8, color: colors.decoration,
     fontSize: 24, lineHeight: 28 },
-  section: { gap: 3, paddingTop: 2 },
-  sectionTitle: { color: colors.text, fontSize: 21, lineHeight: 27, fontWeight: '700', letterSpacing: -0.35 },
+  section: { gap: 8, paddingTop: 8 },
+  sectionTitle: { color: colors.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6 },
   moduleList: { overflow: 'hidden' },
-  moduleRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 10 },
+  moduleRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 11, gap: 14 },
   moduleDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft },
   pressed: { backgroundColor: colors.surfaceSoft },
-  symbol: { width: 34, height: 34, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  symbol: { width: 42, height: 42, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   glyphFrame: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', transform: [{ scale: 0.86 }] },
   mosqueDome: { position: 'absolute', top: 4, width: 18, height: 12, borderWidth: 2, borderBottomWidth: 0, borderTopLeftRadius: 10, borderTopRightRadius: 10 },
   mosqueBase: { position: 'absolute', bottom: 4, width: 21, height: 9, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
@@ -214,13 +216,13 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   glyphBookRight: { right: 2, borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   glyphBookSpine: { position: 'absolute', top: 5, bottom: 5, width: 1.5 },
   copy: { flex: 1, minWidth: 0, gap: 4 },
-  name: { color: colors.text, fontSize: 16, lineHeight: 20, fontWeight: '700', letterSpacing: -0.15 },
-  summary: { color: colors.muted, fontSize: 11, lineHeight: 15 },
+  name: { color: colors.text, fontSize: 20, lineHeight: 25, fontWeight: '700', letterSpacing: -0.25 },
+  summary: { color: colors.muted, fontSize: 16, lineHeight: 22 },
   chevron: { width: 8, height: 8, flexShrink: 0, borderTopWidth: 1.5, borderRightWidth: 1.5, borderColor: colors.muted, transform: [{ rotate: '45deg' }], marginRight: 3 },
   statusPlanned: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   planningLink: { minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center', borderRadius: 8,
     paddingHorizontal: 2 },
-  planningLinkText: { color: colors.accentStrong, fontSize: 14, lineHeight: 20,
+  planningLinkText: { color: colors.accentStrong, fontSize: 17, lineHeight: 23,
     textDecorationLine: 'underline' },
   planningTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   planningTab: { minHeight: 36, justifyContent: 'center', borderBottomWidth: 2,

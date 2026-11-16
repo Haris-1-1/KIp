@@ -29,7 +29,7 @@ PropsWithChildren<{ visible: boolean; title: string; subtitle?: string; onClose:
 
 const useBottomSheetStyles = createThemedStyles((colors) => StyleSheet.create({
   layer: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'transparent' },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: '#07120E80' },
+  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#07120E80' },
   sheet: { width: '100%', maxWidth: tokens.layout.maxWidth, maxHeight: '88%', alignSelf: 'center',
     gap: 14, borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: colors.background,
     paddingHorizontal: 18, paddingTop: 11, paddingBottom: 26,
