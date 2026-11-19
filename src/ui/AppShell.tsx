@@ -17,6 +17,7 @@ import { FocusScreen } from './screens/FocusScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ModulesScreen } from './screens/ModulesScreen';
 import { useTheme } from './theme';
+import { useResponsiveLayout } from './layout';
 import { ActiveHighlight, MotionProvider, MotionView } from './components/Motion';
 import { LevelUpNotice } from './components/LevelUpNotice';
 import { Button } from './components/Button';
@@ -26,7 +27,7 @@ const TABS = [
   { id: 'dashboard', label: 'Heute', visibleLabel: 'Heute' },
   { id: 'focus', label: 'Fokus', visibleLabel: 'Fokus' },
   { id: 'modules', label: 'Entdecken', visibleLabel: 'Entdecken' },
-  { id: 'settings', label: 'Einstellungen', visibleLabel: 'Einstel\u00adlungen' },
+  { id: 'settings', label: 'Einstellungen', visibleLabel: 'Einstellungen' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -74,6 +75,7 @@ export function AppShell() {
 
 function AppContent() {
   const { styles } = useTheme();
+  const layout = useResponsiveLayout();
   const app = useUmmahApp();
   const learning = useLearning();
   const companion = useCompanion(learning.progress.xp, learning.ready);
@@ -123,14 +125,15 @@ function AppContent() {
     }} />;
   return (
     <SafeAreaView style={styles.root}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView style={styles.shell} ref={scroll} contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <View style={styles.brandGroup}>
             <View style={styles.brandMark} accessible={false}>
-              <Text style={styles.brandMonogram}>U</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.brandMonogram}>U</Text>
             </View>
             <View style={styles.brandCopy}>
-              <Text accessibilityRole="header" style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text>
+              <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text>
             </View>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`Standort ${app.settings.city}. Stadt ändern`}
@@ -141,10 +144,11 @@ function AppContent() {
             onFocus={() => setFocusedControl('location')}
             onBlur={() => setFocusedControl(null)}
             style={({ pressed }) => [styles.compactButton, styles.secondaryButton,
-              { minHeight: 44, paddingVertical: 7, paddingHorizontal: 17, maxWidth: '55%', justifyContent: 'center' },
+              { minHeight: 44, paddingVertical: 7, paddingHorizontal: 17, maxWidth: '55%',
+                flexShrink: 1, justifyContent: 'center' },
               pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
-            <Text style={styles.text}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.text}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
           </Pressable>
         </View>
         {cityPickerOpen && <Card>
@@ -159,7 +163,7 @@ function AppContent() {
         {app.notice && <Text accessibilityRole="alert" style={styles.notice}>{app.notice}</Text>}
         <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} defer={tab === 'modules'}
           onOpenCharacter={() => openModule('gamification')} />
-        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: 20 }}>
+        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: layout.compact ? 16 : 20 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
           : tab === 'dashboard' ? <DashboardScreen app={app} learning={learning} personal={personal}
             onOpenLearning={() => openModule('learning')}
@@ -203,7 +207,8 @@ function AppContent() {
               focusedControl === item.id && styles.focusRing]}>
             <ActiveHighlight active={active} style={styles.tabActive} />
             <TabIcon id={item.id} active={active} />
-            <Text style={[styles.tabText, active && styles.tabActiveText]}>{item.visibleLabel}</Text>
+            <Text adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.1} numberOfLines={1}
+              style={[styles.tabText, active && styles.tabActiveText]}>{item.visibleLabel}</Text>
           </Pressable>;
         })}</View>
       </View>
@@ -223,12 +228,13 @@ function OnboardingScreen({ app, personal, onComplete }: {
   return <SafeAreaView style={styles.root}>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}>
-        <View style={styles.brandGroup}><View style={styles.brandMark}><Text style={styles.brandMonogram}>U</Text></View>
-          <Text accessibilityRole="header" style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text></View>
+        <View style={styles.brandGroup}><View style={styles.brandMark}>
+          <Text maxFontSizeMultiplier={1.1} style={styles.brandMonogram}>U</Text></View>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text></View>
       </View>
       <Card hero>
         <Text style={styles.eyebrow}>KURZER EINSTIEG</Text>
-        <Text accessibilityRole="header" style={styles.title}>Was passt heute zu dir?</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.title}>Was passt heute zu dir?</Text>
         <Text style={styles.muted}>Wähle deine Stadt und einen ersten Bereich. Erinnerungen kannst du später einrichten.</Text>
       </Card>
       <Card>

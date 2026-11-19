@@ -1,28 +1,8 @@
 {
   "captures": [],
-  "keyboard": [
-    {
-      "file": "light-keyboard-location-320.png",
-      "name": "Standort Zürich. Ort und Gebetsmethode ändern",
-      "color": "rgb(47, 112, 87)"
-    },
-    {
-      "file": "light-keyboard-settings-tab-320.png",
-      "name": "Mehr, Einstellungen",
-      "color": "rgb(47, 112, 87)"
-    }
-  ],
-  "persistence": {
-    "light": true
-  },
-  "resilience": {
-    "writeFailureRollback": true,
-    "writeRetry": true,
-    "readFailureAndExplicitRecovery": true
-  },
-  "system": {
-    "light": true,
-    "dark": true
-  },
+  "keyboard": [],
+  "persistence": {},
+  "resilience": {},
+  "system": {},
   "runtimeErrors": []
 }

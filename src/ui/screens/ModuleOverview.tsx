@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LearningApp } from '../../application/useLearning';
 import type { CompanionApp } from '../../application/useCompanion';
 import { MODULES } from '../../features/registry';
@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { BottomSheetModal } from '../components/BottomSheetModal';
 import { CompanionAvatar } from '../components/CompanionAvatar';
 import { usePressFeedback } from '../components/Motion';
+import { useResponsiveLayout } from '../layout';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
 type Module = (typeof MODULES)[number];
@@ -89,10 +90,11 @@ export function ModuleOverview({ learning, companion, onOpen }: {
 }) {
   const { styles } = useTheme();
   const overview = useOverviewStyles();
-  const { width, fontScale } = useWindowDimensions();
+  const { compact, fontScale } = useResponsiveLayout();
   const [planningOpen, setPlanningOpen] = useState(false);
   const [selectedPlannedId, setSelectedPlannedId] = useState<ModuleId>('student');
-  const avatarSize = fontScale >= 1.5 ? 64 : width <= 350 ? 66 : 74;
+  const avatarSize = fontScale >= 1.5 ? 54 : compact ? 52 : 74;
+  const stackedLearning = fontScale >= 1.5;
   const everyday = ['mosques', 'ramadan', 'knowledge'].map((id) =>
     MODULES.find((item) => item.id === id)!).filter(Boolean);
   const planned = MODULES.filter((item) => item.status === 'Modul vorbereitet');
@@ -107,13 +109,14 @@ export function ModuleOverview({ learning, companion, onOpen }: {
 
   return <>
     <View style={overview.intro}>
-      <Text accessibilityRole="header" style={styles.title}>Entdecken</Text>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.title}>Entdecken</Text>
     </View>
 
-    <View style={overview.learningSurface}>
-      <View style={overview.learningTop}>
+    <View style={[overview.learningSurface, compact && overview.learningSurfaceCompact]}>
+      <View style={[overview.learningTop, stackedLearning && overview.learningTopStacked]}>
         <View style={overview.learningCopy}>
-          <Text accessibilityRole="header" style={overview.learningTitle}>Dein Lernweg</Text>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.1}
+            style={[overview.learningTitle, compact && overview.learningTitleCompact]}>Dein Lernweg</Text>
           <Text style={overview.progress}>{progress}</Text>
           <View style={overview.learningActions}>
             <Button compact label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
@@ -129,7 +132,8 @@ export function ModuleOverview({ learning, companion, onOpen }: {
           </View>
           <Text style={overview.learningNote}>XP zeigt deinen Lernfortschritt.</Text>
         </View>
-        {companion.ready && <View style={[overview.avatarStage, width <= 350 && overview.avatarStageCompact]}>
+        {companion.ready && <View style={[overview.avatarStage, compact && overview.avatarStageCompact,
+          stackedLearning && overview.avatarStageStacked]}>
           <Text accessible={false} style={overview.avatarOrnament}>✦</Text>
           <CompanionAvatar appearance={companion.appearance} size={avatarSize} />
         </View>}
@@ -137,7 +141,8 @@ export function ModuleOverview({ learning, companion, onOpen }: {
     </View>
 
     <View style={overview.section}>
-      <Text accessibilityRole="header" style={overview.sectionTitle}>Für deinen Alltag</Text>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.1}
+        style={[overview.sectionTitle, compact && overview.sectionTitleCompact]}>Für deinen Alltag</Text>
       <View style={overview.moduleList}>{everyday.map((item, index) => <ModuleRow key={item.id}
         item={item} last={index === everyday.length - 1} onOpen={onOpen} />)}</View>
     </View>
@@ -179,21 +184,29 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
     minHeight: 230, marginHorizontal: -20, backgroundColor: colors.hero,
     paddingHorizontal: 24, paddingVertical: 24, gap: 12, justifyContent: 'center',
   },
+  learningSurfaceCompact: {
+    minHeight: 172, marginHorizontal: -12, paddingHorizontal: 16, paddingVertical: 16, gap: 10,
+  },
   learningTop: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
   learningCopy: { flex: 1, minWidth: 145, gap: 5, justifyContent: 'center' },
   learningTitle: { color: colors.text, fontSize: 34, lineHeight: 40, letterSpacing: -0.9, fontWeight: '700' },
-  progress: { color: colors.muted, fontSize: 18, lineHeight: 24 },
+  learningTitleCompact: { fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
+  progress: { color: colors.muted, fontSize: 16, lineHeight: 21 },
   learningActions: { alignItems: 'flex-start', gap: 5, paddingTop: 8 },
   companionLink: { minHeight: 44, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 3 },
   companionLinkText: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '700' },
   learningNote: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
   avatarStage: { width: 132, minHeight: 178, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end',
     overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 66, borderTopRightRadius: 66 },
-  avatarStageCompact: { width: 100, minHeight: 154, borderTopLeftRadius: 50, borderTopRightRadius: 50 },
+  avatarStageCompact: { width: 84, minHeight: 126, borderTopLeftRadius: 42, borderTopRightRadius: 42 },
+  learningTopStacked: { flexDirection: 'column', alignItems: 'stretch' },
+  avatarStageStacked: { alignSelf: 'flex-end', width: 92, minHeight: 132,
+    borderTopLeftRadius: 46, borderTopRightRadius: 46 },
   avatarOrnament: { position: 'absolute', zIndex: 2, top: 8, right: 8, color: colors.decoration,
     fontSize: 24, lineHeight: 28 },
   section: { gap: 8, paddingTop: 8 },
   sectionTitle: { color: colors.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6 },
+  sectionTitleCompact: { fontSize: 20, lineHeight: 25, letterSpacing: -0.3 },
   moduleList: { overflow: 'hidden' },
   moduleRow: { minHeight: 76, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 11, gap: 14 },
   moduleDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft },
@@ -225,7 +238,7 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   planningLinkText: { color: colors.accentStrong, fontSize: 17, lineHeight: 23,
     textDecorationLine: 'underline' },
   planningTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  planningTab: { minHeight: 36, justifyContent: 'center', borderBottomWidth: 2,
+  planningTab: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 2,
     borderBottomColor: 'transparent', paddingHorizontal: 4 },
   planningTabSelected: { borderBottomColor: colors.accent },
   planningTabText: { color: colors.text, fontSize: 14, lineHeight: 20 },

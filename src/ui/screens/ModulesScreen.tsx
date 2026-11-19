@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MODULES } from '../../features/registry';
 import type { ModuleId } from '../../features/registry';
 import { QUESTIONS } from '../../features/learning/questions';
@@ -28,6 +28,7 @@ import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { answerFeedback, ProgressMeter, QuizFeedback, SourceFooter } from '../components/QuizShared';
 import type { QuizFeedbackState } from '../components/QuizShared';
 import { createThemedStyles, useTheme } from '../theme';
+import { useResponsiveLayout } from '../layout';
 import { MosquesScreen } from './MosquesScreen';
 import type { useMosqueFavorites } from '../../application/useMosqueFavorites';
 import type { UmmahApp } from '../../application/useUmmahApp';
@@ -50,8 +51,8 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
 }) {
   const { styles } = useTheme();
   const local = useLocalStyles();
-  const { width } = useWindowDimensions();
-  const mobile = width <= 600;
+  const { safeWidth } = useResponsiveLayout();
+  const mobile = safeWidth <= 600;
   const [selected, setSelected] = useState<ModuleId | null>(initialModule);
   const [selectedStep, setSelectedStep] = useState<LearningPathStep | null>(null);
   const [roundQuestions, setRoundQuestions] = useState<readonly QuizQuestion[]>([]);
@@ -116,7 +117,7 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
 
   return <>
     <Button compact secondary label="Zurück" onPress={() => setSelected(null)} />
-    <Text style={styles.title}>{module.title}</Text>
+    <Text maxFontSizeMultiplier={1.1} style={styles.title}>{module.title}</Text>
     {module.status === 'Modul vorbereitet' && <Text style={styles.muted}>{module.summary}</Text>}
     {selected === 'mosques' && <MosquesScreen favorites={mosqueFavorites} />}
     {selected === 'ramadan' && <RamadanScreen app={app} goals={ramadanGoals} openSource={openSource} />}
@@ -183,8 +184,8 @@ function KnowledgeLibrary({ bookmarks, openSource }: {
 }) {
   const { colors, styles } = useTheme();
   const local = useLocalStyles();
-  const { width } = useWindowDimensions();
-  const mobile = width <= 600;
+  const { safeWidth } = useResponsiveLayout();
+  const mobile = safeWidth <= 600;
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<KnowledgeCategoryId | null>(null);
   const [bookmarksOnly, setBookmarksOnly] = useState(false);

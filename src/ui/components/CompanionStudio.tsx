@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { useCompanion } from '../../application/useCompanion';
 import { canEquipCompanionItem, companionForXp } from '../../engines/gamification/companion';
 import { COMPANION_ITEMS } from '../../features/gamification/companion';
 import type { CompanionAppearance, CompanionItem, CompanionSlot } from '../../features/gamification/companion';
 import { createThemedStyles, tokens, useTheme } from '../theme';
+import { useResponsiveLayout } from '../layout';
 import { Button } from './Button';
 import { Card } from './Card';
 import { CompanionAvatar } from './CompanionAvatar';
@@ -30,8 +31,8 @@ const TABS: readonly { slot: CompanionSlot; label: string }[] = [
 export function CompanionStudio({ companion, xp, onLearn, activity }: Props) {
   const { styles } = useTheme();
   const studioStyles = useStudioStyles();
-  const { width, fontScale } = useWindowDimensions();
-  const compact = width <= 600;
+  const { safeWidth, fontScale } = useResponsiveLayout();
+  const compact = safeWidth <= 600;
   const roomyText = fontScale >= 1.25;
   const avatarSize = compact ? (roomyText ? 116 : 132) : 196;
   const level = companionForXp(xp);

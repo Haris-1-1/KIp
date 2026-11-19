@@ -10,6 +10,7 @@ import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { MotionView } from '../components/Motion';
 import { SettingsSection } from '../components/SettingsSection';
 import { clockTime, duration } from '../format';
+import { useResponsiveLayout } from '../layout';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
 const FOCUS_DURATIONS = [15, 25] as const;
@@ -29,6 +30,10 @@ function resultMessage(result: UmmahApp['lastFocusResult']): string | null {
 export function FocusScreen({ app }: { app: UmmahApp }) {
   const { styles } = useTheme();
   const localStyles = useLocalStyles();
+  const layout = useResponsiveLayout();
+  const { compact } = layout;
+  const timerSize = Math.min(252, Math.round(layout.contentWidth * 0.74));
+  const timerInnerSize = Math.max(0, timerSize - 22);
   const [selectionExpanded, setSelectionExpanded] = useState(false);
   const [nativeExpanded, setNativeExpanded] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState(false);
@@ -84,7 +89,7 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
     : 0;
   const progressAngle = (progress / 100) * 360 - 90;
   const progressRadians = (progressAngle * Math.PI) / 180;
-  const progressDotOffset = 110;
+  const progressDotOffset = timerSize / 2 - 42;
   const progressDotX = Math.cos(progressRadians) * progressDotOffset;
   const progressDotY = Math.sin(progressRadians) * progressDotOffset;
   const outcomeMessage = resultMessage(app.lastFocusResult);
@@ -93,18 +98,31 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
     : outcomeMessage ? 'Beendet' : startDisabledReason ? 'Noch nicht bereit' : 'Bereit';
 
   return <>
-    <Text style={[styles.title, localStyles.screenTitle]}>Fokus-Timer</Text>
-    <Card hero style={localStyles.timerCard}>
+    <Text maxFontSizeMultiplier={1.1} style={[styles.title, localStyles.screenTitle]}>Fokus-Timer</Text>
+    <Card hero style={[localStyles.timerCard, compact && localStyles.timerCardCompact]}>
       {sessionStatus !== 'Bereit' && <Text style={localStyles.statusLabel}>{sessionStatus}</Text>}
       <MotionView resetKey={sessionStatus} animateNested accessibilityRole="progressbar" accessibilityLabel={app.session
         ? `${duration(remainingSeconds(app.session, app.now))} verbleibend`
         : `Fokusdauer ${app.settings.focusMinutes} Minuten`}
         accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
-        style={localStyles.timerRing}>
-        <View style={localStyles.timerRingInner}>
-          <Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={localStyles.timerValue}>{app.session
+        style={[localStyles.timerRing, {
+          width: timerSize,
+          height: timerSize * 0.88,
+          minHeight: timerSize * 0.88,
+          borderTopLeftRadius: timerSize / 2,
+          borderTopRightRadius: timerSize / 2,
+        }]}>
+        <View style={[localStyles.timerRingInner, {
+          width: timerInnerSize,
+          height: timerInnerSize * 0.957,
+          minHeight: timerInnerSize * 0.957,
+          borderTopLeftRadius: timerInnerSize / 2,
+          borderTopRightRadius: timerInnerSize / 2,
+        }]}>
+          <Text adjustsFontSizeToFit minimumFontScale={0.72} maxFontSizeMultiplier={1.1} numberOfLines={1}
+            style={[localStyles.timerValue, compact && localStyles.timerValueCompact]}>{app.session
             ? duration(remainingSeconds(app.session, app.now)) : `${app.settings.focusMinutes}:00`}</Text>
-          <Text style={localStyles.timerCaption}>{app.session?.pausedAt !== null && app.session
+          <Text maxFontSizeMultiplier={1.1} style={localStyles.timerCaption}>{app.session?.pausedAt !== null && app.session
             ? 'pausiert' : app.session ? 'verbleibend' : 'min : sek'}</Text>
         </View>
         <View accessible={false} style={localStyles.timerPeakOuter} />
@@ -113,6 +131,8 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
         <View accessible={false} style={[localStyles.timerCorner, localStyles.timerCornerLeft]} />
         <View accessible={false} style={[localStyles.timerCorner, localStyles.timerCornerRight]} />
         {app.session && <View style={[localStyles.progressDot, {
+          left: timerSize / 2 - 6,
+          top: timerSize / 2 - 6,
           transform: [{ translateX: progressDotX }, { translateY: progressDotY }],
         }]} />}
       </MotionView>
@@ -151,8 +171,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
       <Text accessible={false} style={localStyles.pauseChevron}>›</Text>
     </Pressable>}
 
-    <Card style={localStyles.statisticsCard}>
-      <Text style={localStyles.sectionTitle}>Deine Fokuszeit</Text>
+    <Card style={[localStyles.statisticsCard, compact && localStyles.statisticsCardCompact]}>
+      <Text maxFontSizeMultiplier={1.1}
+        style={[localStyles.sectionTitle, compact && localStyles.sectionTitleCompact]}>Deine Fokuszeit</Text>
       {app.focusStatisticsAvailable && hasRecentActivity && <View style={localStyles.metricRow}>
         <View style={localStyles.metric}>
           <Text style={localStyles.stat}>{duration(today.focusedSeconds)}</Text>
@@ -177,7 +198,7 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
         </View>)}
       </View>}
       {app.focusStatisticsAvailable && hasRecentActivity && <Text style={localStyles.smallPrint}>Minuten pro Tag · abgelaufene Timerzeit belegt keine ununterbrochene Konzentration.</Text>}
-      {app.focusStatisticsAvailable && !hasRecentActivity && <View style={localStyles.emptyState}>
+      {app.focusStatisticsAvailable && !hasRecentActivity && <View style={[localStyles.emptyState, compact && localStyles.emptyStateCompact]}>
         <Text style={localStyles.emptyTitle}>Noch keine Fokusaktivität</Text>
         <Text style={styles.muted}>Deine abgeschlossenen und vorzeitig beendeten Sitzungen erscheinen nach der ersten Fokuszeit hier.</Text>
       </View>}
@@ -244,8 +265,9 @@ export function FocusScreen({ app }: { app: UmmahApp }) {
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   screenTitle: { marginTop: 2, marginBottom: 4 },
-  timerCard: { marginHorizontal: -20, paddingHorizontal: 8, paddingVertical: 10,
+  timerCard: { marginHorizontal: -20, paddingHorizontal: 8, paddingVertical: 8,
     backgroundColor: colors.background, shadowOpacity: 0, elevation: 0 },
+  timerCardCompact: { marginHorizontal: -12, paddingHorizontal: 4, paddingVertical: 6 },
   sectionHeading: { gap: 4 },
   heroHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start',
     justifyContent: 'space-between', gap: 10 },
@@ -273,14 +295,16 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
     borderTopWidth: 1.5, borderColor: colors.decoration, transform: [{ rotate: '45deg' }] },
   timerCornerLeft: { left: 10, borderLeftWidth: 1.5 },
   timerCornerRight: { right: 10, borderRightWidth: 1.5 },
-  timerValue: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 68, lineHeight: 76,
+  timerValue: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 58, lineHeight: 66,
     fontVariant: ['tabular-nums'], letterSpacing: -2 },
+  timerValueCompact: { fontSize: 44, lineHeight: 51, letterSpacing: -1.4 },
   timerCaption: { color: colors.muted, fontSize: 19, lineHeight: 25 },
   progressDot: { position: 'absolute', left: 146, top: 146, width: 12, height: 12, borderRadius: 6,
     backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.hero },
-  presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 22 },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 16 },
   presetItem: { flex: 1, minWidth: 120 },
   sectionTitle: { ...tokens.typography.display, color: colors.text, fontSize: 37, lineHeight: 43, letterSpacing: -0.9 },
+  sectionTitleCompact: { fontSize: 22, lineHeight: 27, letterSpacing: -0.4 },
   actions: { gap: 10, marginTop: 16 },
   pauseRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingHorizontal: 6, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
@@ -305,8 +329,10 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   metricLabel: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   statisticsCard: { marginHorizontal: -20, borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent',
     paddingHorizontal: 20, paddingVertical: 20, shadowOpacity: 0, elevation: 0 },
+  statisticsCardCompact: { marginHorizontal: -12, paddingHorizontal: 12, paddingVertical: 16 },
   emptyState: { gap: 10, marginHorizontal: -20, paddingHorizontal: 24, paddingVertical: 54,
     backgroundColor: colors.backgroundElevated, borderRadius: 0, borderWidth: 0 },
+  emptyStateCompact: { marginHorizontal: -12, paddingHorizontal: 16, paddingVertical: 38 },
   emptyTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: '700' },
   weekChart: { minHeight: 112, flexDirection: 'row', alignItems: 'flex-end', gap: 6,
     borderRadius: tokens.radii.lg, backgroundColor: colors.backgroundElevated, paddingHorizontal: 10, paddingVertical: 12,

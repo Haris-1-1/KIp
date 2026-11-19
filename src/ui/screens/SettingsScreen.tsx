@@ -14,6 +14,7 @@ import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { SettingsSection } from '../components/SettingsSection';
 import { Toggle } from '../components/Toggle';
 import { createThemedStyles, useTheme } from '../theme';
+import { useResponsiveLayout } from '../layout';
 import { usePersonalPreferences } from '../../application/usePersonalPreferences';
 
 const MODES: { id: FocusMode; label: string; description: string }[] = [
@@ -47,6 +48,7 @@ export function SettingsScreen({ app, initialSection = null }: {
 }) {
   const { colors, styles, preference, setPreference, error: themeError } = useTheme();
   const settingsStyles = useSettingsStyles();
+  const { compact } = useResponsiveLayout();
   const personal = usePersonalPreferences();
   const [city, setCity] = useState(app.settings.city);
   const [citySaveStatus, setCitySaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -115,9 +117,11 @@ export function SettingsScreen({ app, initialSection = null }: {
     return notification.atPrayerTime || notification.reminderMinutesBefore !== null;
   }).length;
   return <>
-    <Text style={[styles.title, settingsStyles.screenTitle]}>Einstellungen</Text>
-    <Card style={settingsStyles.prayerGroup}>
-      <Text style={[settingsStyles.groupTitle, settingsStyles.prayerGroupTitle]}>Gebetszeiten und Erinnerungen</Text>
+    <Text maxFontSizeMultiplier={1.1} style={[styles.title, settingsStyles.screenTitle]}>Einstellungen</Text>
+    <Card style={[settingsStyles.prayerGroup, compact && settingsStyles.prayerGroupCompact]}>
+      <Text maxFontSizeMultiplier={1.1}
+        style={[settingsStyles.groupTitle, compact && settingsStyles.groupTitleCompact,
+          settingsStyles.prayerGroupTitle]}>Gebetszeiten und Erinnerungen</Text>
       <View style={settingsStyles.compactGroup}>
         <SettingsSection embedded showDivider title="Stadt" summary={app.settings.city}
           expanded={cityExpanded} onToggle={() => setCityExpanded((expanded) => !expanded)}>
@@ -202,7 +206,7 @@ export function SettingsScreen({ app, initialSection = null }: {
         </SettingsSection>
       </View>
     </Card>
-    <Text style={settingsStyles.groupTitle}>Darstellung</Text>
+    <Text maxFontSizeMultiplier={1.1} style={[settingsStyles.groupTitle, compact && settingsStyles.groupTitleCompact]}>Darstellung</Text>
     <Card style={settingsStyles.flatCard}>
       <View style={settingsStyles.displayGroup}>
         <View style={settingsStyles.displaySection}>
@@ -234,7 +238,7 @@ export function SettingsScreen({ app, initialSection = null }: {
         {personal.error && <Text accessibilityRole="alert" style={styles.notice}>{personal.error}</Text>}
       </View>
     </Card>
-    <Text style={settingsStyles.groupTitle}>Fokus</Text>
+    <Text maxFontSizeMultiplier={1.1} style={[settingsStyles.groupTitle, compact && settingsStyles.groupTitleCompact]}>Fokus</Text>
     <SettingsSection title="Fokusdauer und Modus"
       summary={`${app.settings.focusMinutes} Min · ${selectedMode?.label ?? app.settings.mode}`}
       expanded={focusExpanded} onToggle={() => setFocusExpanded((expanded) => !expanded)}>
@@ -292,16 +296,16 @@ export function SettingsScreen({ app, initialSection = null }: {
       </View>
       <Text style={styles.muted}>Berechtigung und Auswahl belegen noch keine Sperre. Sichtbare Beispiel-App-IDs werden nie nativ verwendet. Nur ein auf dem iPhone geprüfter Build darf Sperren aktivieren; Expo Go und Web können das nicht.</Text>
     </SettingsSection>
-    <Text style={settingsStyles.groupTitle}>Daten und Hilfe</Text>
-    <View style={settingsStyles.dataSurface}>
-      <View style={settingsStyles.dataHeading}>
+    <Text maxFontSizeMultiplier={1.1} style={[settingsStyles.groupTitle, compact && settingsStyles.groupTitleCompact]}>Daten und Hilfe</Text>
+    <View style={[settingsStyles.dataSurface, compact && settingsStyles.dataSurfaceCompact]}>
+      <View style={[settingsStyles.dataHeading, compact && settingsStyles.dataHeadingCompact]}>
         <View>
-          <Text style={settingsStyles.dataTitle}>Deine Daten</Text>
+          <Text maxFontSizeMultiplier={1.1} style={settingsStyles.dataTitle}>Deine Daten</Text>
           <Text style={styles.muted}>Bleibt auf deinem Gerät.</Text>
         </View>
         <View accessible={false} style={settingsStyles.dataDecoration} />
       </View>
-      <View style={settingsStyles.dataFacts}>
+      <View style={[settingsStyles.dataFacts, compact && settingsStyles.dataFactsCompact]}>
         <DataFact icon="phone" title="Lokal gespeichert" detail="Einstellungen, Lernstand und Aktivitäten" />
         <DataFact icon="sliders" title="Einzeln verwalten" detail="Fokuszeit, Ziele, Favoriten und Lesezeichen" />
         <DataFact icon="person" title="Ohne Konto" detail="Keine Cloud und keine Analyse-Tracker" last />
@@ -380,8 +384,10 @@ const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   screenTitle: { marginTop: 2, marginBottom: 4 },
   groupTitle: { color: colors.text, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.35,
     marginTop: 8 },
+  groupTitleCompact: { fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
   prayerGroup: { marginHorizontal: -20, borderWidth: 0, borderRadius: 0, backgroundColor: colors.hero,
     paddingHorizontal: 24, paddingVertical: 16, gap: 8, shadowOpacity: 0, elevation: 0 },
+  prayerGroupCompact: { marginHorizontal: -12, paddingHorizontal: 16, paddingVertical: 14 },
   prayerGroupTitle: { marginTop: 0 },
   flatCard: { borderWidth: 0, borderRadius: 0, backgroundColor: 'transparent', paddingHorizontal: 0,
     paddingVertical: 2, shadowOpacity: 0, elevation: 0 },
@@ -417,12 +423,15 @@ const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   technicalLabel: { color: colors.muted, fontSize: 9, lineHeight: 13, fontWeight: '700', letterSpacing: 1.1 },
   technicalText: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   dataSurface: { marginHorizontal: -20, gap: 0 },
+  dataSurfaceCompact: { marginHorizontal: -12 },
   dataHeading: { minHeight: 94, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     gap: 14, backgroundColor: colors.hero, paddingHorizontal: 24, paddingVertical: 16 },
+  dataHeadingCompact: { minHeight: 82, paddingHorizontal: 16, gap: 10 },
   dataTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: '700' },
   dataDecoration: { width: 34, height: 34, borderWidth: 5, borderColor: colors.decoration,
     transform: [{ rotate: '45deg' }] },
   dataFacts: { paddingHorizontal: 24 },
+  dataFactsCompact: { paddingHorizontal: 16 },
   dataFact: { minHeight: 82, flexDirection: 'row', alignItems: 'center', gap: 16,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.borderSoft, paddingVertical: 12 },
   dataFactLast: { borderBottomWidth: 0 },

@@ -21,6 +21,7 @@ export const tokens = {
   layout: {
     maxWidth: 680,
     gutter: 20,
+    compactGutter: 12,
   },
   typography: {
     display: {
@@ -42,6 +43,14 @@ export const tokens = {
       title: { fontSize: 32, lineHeight: 38 },
       display: { fontSize: 42, lineHeight: 48 },
       hero: { fontSize: 56, lineHeight: 62 },
+    },
+    compactScale: {
+      bodySmall: { fontSize: 15, lineHeight: 21 },
+      body: { fontSize: 16, lineHeight: 22 },
+      subtitle: { fontSize: 18, lineHeight: 23 },
+      title: { fontSize: 28, lineHeight: 34 },
+      display: { fontSize: 26, lineHeight: 31 },
+      hero: { fontSize: 42, lineHeight: 48 },
     },
     weight: {
       regular: '400' as const,

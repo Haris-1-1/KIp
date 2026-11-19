@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import type { ThemePreference } from '../data/themePreferenceRepository';
+import { responsiveTypography, type ResponsiveLayout } from './layout';
 import { colorsForMode, tokens, type ThemeColors, type ThemeMode } from './themeTokens';
 
 export { tokens } from './themeTokens';
@@ -16,6 +17,7 @@ export interface ThemeContextValue {
   preference: ThemePreference;
   setPreference(preference: ThemePreference): Promise<void>;
   error: string | null;
+  layout: ResponsiveLayout;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -25,15 +27,17 @@ export function makeTheme(
   preference: ThemePreference,
   setPreference: ThemeContextValue['setPreference'],
   error: string | null,
+  layout: ResponsiveLayout,
 ): ThemeContextValue {
   const themeColors = colorsForMode(mode);
   return {
     colors: themeColors,
-    styles: createSharedStyles(themeColors),
+    styles: createSharedStyles(themeColors, layout),
     mode,
     preference,
     setPreference,
     error,
+    layout,
   };
 }
 
@@ -50,17 +54,20 @@ export function createThemedStyles<Styles>(factory: (colors: ThemeColors) => Sty
   };
 }
 
-function createSharedStyles(themeColors: ThemeColors) {
+function createSharedStyles(themeColors: ThemeColors, layout: ResponsiveLayout) {
+  const typography = responsiveTypography(layout.compact);
   return StyleSheet.create({
     root: { flex: 1, backgroundColor: themeColors.background },
+    shell: { flex: 1 },
     content: {
       width: '100%', maxWidth: tokens.layout.maxWidth, alignSelf: 'center',
-      paddingHorizontal: tokens.layout.gutter, paddingTop: 20,
-      paddingBottom: 40, gap: 20,
+      paddingHorizontal: layout.gutter, paddingTop: layout.compact ? 8 : 20,
+      paddingBottom: layout.compact ? 28 : 40, gap: layout.compact ? 12 : 20,
     },
     header: {
       flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-      flexWrap: 'wrap', gap: 12, paddingTop: 0, paddingBottom: 18,
+      flexWrap: 'nowrap', gap: layout.compact ? 8 : 12, paddingTop: 0,
+      paddingBottom: layout.compact ? 4 : 18,
     },
     brandGroup: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 1 },
     brandMark: {
@@ -68,13 +75,15 @@ function createSharedStyles(themeColors: ThemeColors) {
       justifyContent: 'center', backgroundColor: themeColors.accent,
       borderWidth: StyleSheet.hairlineWidth, borderColor: themeColors.accentStrong,
     },
-    brandMonogram: { color: themeColors.accentInk, fontSize: 23, lineHeight: 28, fontWeight: '700', letterSpacing: -0.5 },
+    brandMonogram: { color: themeColors.accentInk, fontSize: layout.compact ? 21 : 23,
+      lineHeight: layout.compact ? 26 : 28, fontWeight: '700', letterSpacing: -0.5 },
     brandCopy: { gap: 1, flexShrink: 1 },
-    brand: { color: themeColors.text, fontSize: 27, lineHeight: 32, fontWeight: '700', letterSpacing: -1 },
+    brand: { color: themeColors.text, fontSize: layout.compact ? 23 : 27,
+      lineHeight: layout.compact ? 28 : 32, fontWeight: '700', letterSpacing: -1 },
     eyebrow: { color: themeColors.muted, fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 0.35 },
-    title: { color: themeColors.text, fontSize: 42, lineHeight: 49, letterSpacing: -1.2, ...tokens.typography.display },
-    text: { color: themeColors.text, ...tokens.typography.scale.body },
-    muted: { color: themeColors.muted, ...tokens.typography.scale.bodySmall },
+    title: { color: themeColors.text, ...typography.display, letterSpacing: -1.2 },
+    text: { color: themeColors.text, ...typography.body },
+    muted: { color: themeColors.muted, ...typography.bodySmall },
     badge: {
       color: themeColors.accent, backgroundColor: themeColors.surfaceSoft,
       borderRadius: tokens.radii.pill, paddingHorizontal: 12, paddingVertical: 6,
@@ -87,13 +96,13 @@ function createSharedStyles(themeColors: ThemeColors) {
     card: {
       backgroundColor: themeColors.surface, borderWidth: StyleSheet.hairlineWidth,
       borderColor: themeColors.borderSoft, borderRadius: 18,
-      padding: 18, gap: 13, overflow: 'hidden',
+      padding: layout.compact ? 15 : 18, gap: layout.compact ? 11 : 13, overflow: 'hidden',
       shadowColor: themeColors.shadow, shadowOffset: tokens.shadow.card.offset,
       shadowOpacity: tokens.shadow.card.opacity, shadowRadius: tokens.shadow.card.radius,
       elevation: tokens.shadow.card.elevation,
     },
     hero: { backgroundColor: themeColors.hero, borderWidth: 0,
-      borderRadius: 0, padding: tokens.spacing.lg },
+      borderRadius: 0, padding: layout.compact ? tokens.spacing.md : tokens.spacing.lg },
     heroShadow: {
       shadowColor: themeColors.shadow, shadowOffset: tokens.shadow.hero.offset,
       shadowOpacity: tokens.shadow.hero.opacity, shadowRadius: tokens.shadow.hero.radius,
@@ -129,16 +138,22 @@ function createSharedStyles(themeColors: ThemeColors) {
     tabsFrame: {
       width: '100%', backgroundColor: themeColors.background,
       borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: themeColors.border,
-      paddingHorizontal: 8, paddingTop: 9, paddingBottom: 9,
+      paddingHorizontal: 8, paddingTop: layout.compact ? 7 : 9,
+      paddingBottom: layout.compact ? 7 : 9,
       shadowColor: themeColors.shadow, shadowOffset: { width: 0, height: -5 },
       shadowOpacity: 0.075, shadowRadius: 18, elevation: 8,
     },
     tabs: { flexDirection: 'row', gap: 3, width: '100%', maxWidth: 680, alignSelf: 'center' },
-    tab: { flex: 1, minWidth: 0, minHeight: 68, paddingHorizontal: 2, paddingTop: 5, paddingBottom: 4, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 5 },
+    tab: { flex: 1, minWidth: 0, minHeight: 68, paddingHorizontal: 2,
+      paddingTop: layout.compact ? 4 : 5, paddingBottom: layout.compact ? 3 : 4,
+      borderRadius: 14, alignItems: 'center', justifyContent: 'center',
+      gap: layout.compact ? 3 : 5 },
     tabPressed: { opacity: 0.66 },
     tabActive: { backgroundColor: 'transparent' },
     tabIndicator: { position: 'absolute', top: 0, width: 22, height: 3, borderRadius: 3, backgroundColor: themeColors.accent },
-    tabText: { width: '100%', flexShrink: 1, color: themeColors.muted, fontSize: 14, lineHeight: 18, fontWeight: '500', textAlign: 'center' },
+    tabText: { width: '100%', flexShrink: 1, color: themeColors.muted,
+      fontSize: layout.compact ? 11 : 14, lineHeight: layout.compact ? 14 : 18,
+      fontWeight: '500', textAlign: 'center' },
     tabActiveText: { color: themeColors.accent, fontWeight: '700' },
     tabIcon: { width: 25, height: 25, alignItems: 'center', justifyContent: 'center' },
     iconGrid: { width: 22, height: 22, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },

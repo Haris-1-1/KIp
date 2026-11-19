@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { UmmahApp } from '../../application/useUmmahApp';
 import type { LearningApp } from '../../application/useLearning';
 import type { PersonalPreferencesApp } from '../../application/usePersonalPreferences';
@@ -15,6 +15,7 @@ import { PrayerLandscape } from '../components/PrayerLandscape';
 import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { calendarDayLabel, clockTime, duration } from '../format';
 import { createThemedStyles, tokens, useTheme } from '../theme';
+import { useResponsiveLayout } from '../layout';
 
 const QUICK_ACTION_LABELS: Record<QuickActionId, string> = {
   learning: 'Lernen', focus: 'Fokus', mosques: 'Moscheen', knowledge: 'Nachlesen',
@@ -34,7 +35,9 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
 }) {
   const { styles } = useTheme();
   const local = useLocalStyles();
-  const { width, fontScale } = useWindowDimensions();
+  const layout = useResponsiveLayout();
+  const { compact, fontScale } = layout;
+  const actionTileWidth = Math.min(260, Math.max(168, Math.round(layout.contentWidth * 0.58)));
   const [prayerDetailsExpanded, setPrayerDetailsExpanded] = useState(false);
   const [quickActionsExpanded, setQuickActionsExpanded] = useState(false);
   const progressByPath = useMemo(
@@ -58,12 +61,13 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
 
   return <>
     <View style={local.intro}>
-      <Text accessibilityRole="header" style={local.greeting}>Salam.</Text>
+      <Text accessibilityRole="header" maxFontSizeMultiplier={1.1}
+        style={[local.greeting, compact && local.greetingCompact]}>Salam.</Text>
       <Text style={local.introCopy}>{new Date(app.now).toLocaleDateString('de-CH', {
         timeZone: 'Europe/Zurich', weekday: 'long', day: 'numeric', month: 'long',
       })}</Text>
     </View>
-    <Card hero style={local.heroCard}>
+    <Card hero style={[local.heroCard, compact && local.heroCardCompact]}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: prayerDetailsExpanded }}
         accessibilityLabel={`Nächstes Gebet ${PRAYER_NAMES[app.nextPrayer.id]} um ${clockTime(app.nextPrayer.at)}. Berechnungsdetails anzeigen`}
         onPress={() => setPrayerDetailsExpanded((expanded) => !expanded)} style={({ pressed }) => [
@@ -76,9 +80,10 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
       <View style={local.heroRow}>
         <View style={local.heroCopy}>
           <Text style={local.prayerName}>{PRAYER_NAMES[app.nextPrayer.id]}</Text>
-          <Text style={[local.prayerTime, width < 360 && local.prayerTimeCompact]}>{clockTime(app.nextPrayer.at)}</Text>
+          <Text adjustsFontSizeToFit minimumFontScale={0.78} maxFontSizeMultiplier={1.1} numberOfLines={1}
+            style={[local.prayerTime, compact && local.prayerTimeCompact]}>{clockTime(app.nextPrayer.at)}</Text>
         </View>
-        {fontScale < 1.2 && <PrayerLandscape compact={width < 360} />}
+        {fontScale < 1.2 && <PrayerLandscape compact={compact} />}
       </View>
       <View style={local.heroDivider} />
       <View style={local.countdownRow}>
@@ -101,30 +106,42 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
           timeZone: 'Europe/Zurich', day: 'numeric', month: 'long',
         })}</Text>
       </View>
-      <View style={[local.prayerStrip, fontScale > 1.2 && local.prayerStripStacked]}>
+      <View style={local.prayerStrip}>
         {app.times.map((prayer) => {
           const active = prayer.at === app.nextPrayer.at;
           return <View key={prayer.id} accessible
             accessibilityLabel={`${PRAYER_NAMES[prayer.id]}, ${clockTime(prayer.at)}${active ? ', als Nächstes' : prayer.at <= app.now ? ', Zeitpunkt vergangen' : ''}`}
-            style={[local.prayerCell, fontScale > 1.2 && local.prayerCellStacked, active && local.prayerCellActive]}>
-            <Text style={[local.prayerLabel, active && local.activeText]}>{PRAYER_NAMES[prayer.id]}</Text>
-            <Text style={[local.listTime, active && local.activeText]}>{clockTime(prayer.at)}</Text>
+            style={[local.prayerCell, active && local.prayerCellActive]}>
+            <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+              numberOfLines={1} style={[local.prayerLabel, active && local.activeText]}>
+              {PRAYER_NAMES[prayer.id]}
+            </Text>
+            <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+              numberOfLines={1} style={[local.listTime, active && local.activeText]}>
+              {clockTime(prayer.at)}
+            </Text>
             <View style={[local.activeMarker, active && local.activeMarkerVisible]} accessible={false} />
           </View>;
         })}
       </View>
     </View>
-    <View style={local.actionGroup}>
+    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={false}
+      snapToInterval={actionTileWidth + 10} decelerationRate="fast"
+      style={local.actionCarouselScroll} contentContainerStyle={local.actionCarousel}>
       <Pressable accessibilityRole="button" accessibilityLabel={app.session ? 'Zum laufenden Fokus' : 'Fokus starten'}
-        onPress={onOpenFocus} style={({ pressed }) => [local.actionTile, local.focusTile, pressed && local.heroPressed]}>
-        <Text style={local.actionTitle}>Fokus</Text>
-        <Text style={local.actionSubtitle}>{app.session ? 'Timer öffnen' : 'Timer starten'} <Text accessible={false}>→</Text></Text>
+        onPress={onOpenFocus} style={({ pressed }) => [local.actionTile,
+          { width: actionTileWidth }, compact && local.actionTileCompact, local.focusTile,
+          pressed && local.heroPressed]}>
+        <Text maxFontSizeMultiplier={1.1} style={local.actionTitle}>Fokus</Text>
+        <Text maxFontSizeMultiplier={1.2} style={local.actionSubtitle}>{app.session ? 'Timer öffnen' : 'Timer starten'} <Text accessible={false}>→</Text></Text>
         <View accessible={false} style={local.actionOrnament} />
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Weiterlernen" onPress={onOpenLearning}
-        style={({ pressed }) => [local.actionTile, local.learningTile, pressed && local.heroPressed]}>
-        <Text style={local.actionTitle}>Lernen</Text>
-        <Text style={local.actionSubtitle}>Weiterlernen <Text accessible={false}>→</Text></Text>
+        style={({ pressed }) => [local.actionTile,
+          { width: actionTileWidth }, compact && local.actionTileCompact, local.learningTile,
+          pressed && local.heroPressed]}>
+        <Text maxFontSizeMultiplier={1.1} style={local.actionTitle}>Lernen</Text>
+        <Text maxFontSizeMultiplier={1.2} style={local.actionSubtitle}>Weiterlernen <Text accessible={false}>→</Text></Text>
       </Pressable>
       {(app.session || app.paused || app.salahLockState.status === 'active' || app.salahLockState.status === 'scheduled')
         && <Text style={local.caption}>{app.salahLockState.status === 'active' ? 'Native Sperre aktiv.'
@@ -132,7 +149,7 @@ export function DashboardScreen({ app, learning, personal, onOpenFocus, onOpenSe
             : app.paused ? 'Fokus pausiert.'
               : app.session ? `Fokus-Timer · noch ${duration(remainingSeconds(app.session, app.now))}.` : 'Fokus-Timer.'}</Text>}
       {app.focusStatisticsError && <Text accessibilityRole="alert" style={styles.notice}>Statistik nicht verfügbar. Im Fokus erneut versuchen.</Text>}
-    </View>
+    </ScrollView>
     <Pressable accessibilityRole="button" accessibilityLabel="Weiterlernen" onPress={onOpenLearning}
       style={({ pressed }) => [local.learningRow, pressed && local.heroPressed]}>
       <View style={local.learningTitleGroup}>
@@ -186,6 +203,8 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   greeting: { ...tokens.typography.display, color: colors.text, fontSize: 48, lineHeight: 53, letterSpacing: -1.35 },
   introCopy: { color: colors.muted, fontSize: 18, lineHeight: 24, fontWeight: '400' },
   heroCard: { marginHorizontal: -20, paddingHorizontal: 24, paddingVertical: 18, minHeight: 214 },
+  greetingCompact: { fontSize: 30, lineHeight: 35, letterSpacing: -0.9 },
+  heroCardCompact: { marginHorizontal: -12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 156 },
   heroTopline: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heroPressable: { gap: 6, borderRadius: tokens.radii.lg, minHeight: 176 },
   heroPressed: { opacity: 0.72 },
@@ -193,6 +212,7 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   eyebrow: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '500', flexShrink: 1 },
   dayBadge: { display: 'none' },
   heroRow: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 112 },
+  heroRowCompact: { minHeight: 88 },
   heroCopy: { flex: 1, minWidth: 0, gap: 4 },
   prayerName: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 31, lineHeight: 36 },
   prayerTime: { ...tokens.typography.display, color: colors.accentStrong, fontSize: 58, lineHeight: 63, letterSpacing: -1.8, fontVariant: ['tabular-nums'] },
@@ -203,26 +223,29 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   countdown: { color: colors.muted, fontSize: 17, lineHeight: 23, fontWeight: '500', fontVariant: ['tabular-nums'] },
   caption: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   prayerOverview: { minHeight: 146, backgroundColor: colors.surface, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: 14, gap: 9 },
+  prayerOverviewCompact: { minHeight: 118, padding: 10, gap: 7 },
   overviewHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingHorizontal: 6, paddingTop: 2 },
   overviewTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: '700' },
   overviewLabel: { color: colors.muted, fontSize: 16, lineHeight: 22 },
   prayerStrip: { flexDirection: 'row', alignItems: 'stretch' },
-  prayerStripStacked: { flexWrap: 'wrap', gap: 4 },
   prayerCell: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 1, paddingTop: 10, paddingBottom: 8, gap: 5, borderRadius: 18 },
-  prayerCellStacked: { flexBasis: '30%', flexGrow: 1, minWidth: 90 },
   prayerCellActive: { backgroundColor: colors.surfaceSoft },
   prayerLabel: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   listTime: { color: colors.text, fontSize: 17, lineHeight: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
   activeText: { color: colors.accent, fontWeight: '700' },
   activeMarker: { width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: 'transparent' },
   activeMarkerVisible: { backgroundColor: colors.accent },
-  actionGroup: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingVertical: 3 },
-  actionTile: { position: 'relative', flexGrow: 1, flexBasis: 150, minHeight: 126, justifyContent: 'center',
+  actionCarouselScroll: { flexGrow: 0 },
+  actionCarousel: { gap: 10, paddingVertical: 3 },
+  actionTile: { position: 'relative', flexShrink: 0, minHeight: 126, justifyContent: 'center',
     gap: 8, overflow: 'hidden', borderRadius: 20, paddingHorizontal: 20, paddingVertical: 18 },
+  actionTileCompact: { minHeight: 92, gap: 4, paddingHorizontal: 14, paddingVertical: 12 },
   focusTile: { backgroundColor: colors.backgroundElevated },
   learningTile: { backgroundColor: colors.surfaceSoft },
   actionTitle: { color: colors.text, fontSize: 25, lineHeight: 31, fontWeight: '700' },
+  actionTitleCompact: { fontSize: 20, lineHeight: 25 },
   actionSubtitle: { color: colors.text, fontSize: 17, lineHeight: 23 },
+  actionSubtitleCompact: { fontSize: 15, lineHeight: 20 },
   actionOrnament: { position: 'absolute', right: -22, bottom: -28, width: 100, height: 100,
     borderWidth: 2, borderColor: colors.decoration, transform: [{ rotate: '45deg' }], opacity: 0.65 },
   learningRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

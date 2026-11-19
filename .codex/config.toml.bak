@@ -1,0 +1,10 @@
+# Kostensparender Projektstandard. Anspruchsvollere Arbeit wird gemaess
+# AGENTS.md gezielt an staerkere, projektbezogene Agenten delegiert.
+model = "zai-org/GLM-5.3-Flash"
+model_provider = "planet-express"
+model_reasoning_effort = "medium"
+[model_providers.planet-express]
+name = "Planet Express"
+base_url = "https://www.cs.technik.fhnw.ch/planet-express/v1"
+env_key = "PLANET_EXPRESS_API_KEY"
+wire_api = "responses"

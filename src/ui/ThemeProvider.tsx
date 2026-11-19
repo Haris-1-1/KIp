@@ -11,6 +11,7 @@ import {
   type ThemePreference,
 } from '../data/themePreferenceRepository';
 import { themePreferenceStore } from '../application/themePreferenceStore';
+import { useResponsiveLayout } from './layout';
 import { ThemeContext, makeTheme } from './theme';
 import { colorsForMode } from './themeTokens';
 
@@ -21,6 +22,7 @@ if (Platform.OS !== 'web') {
 applyWebPrepaint();
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const layout = useResponsiveLayout();
   const systemMode = useColorScheme();
   const themeState = useSyncExternalStore(
     themePreferenceStore.subscribe,
@@ -62,8 +64,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [colors.background]);
 
   const value = useMemo(
-    () => makeTheme(mode, selectedPreference, setPreference, themeState.error),
-    [mode, selectedPreference, setPreference, themeState.error],
+    () => makeTheme(mode, selectedPreference, setPreference, themeState.error, layout),
+    [layout, mode, selectedPreference, setPreference, themeState.error],
   );
 
   if (!ready) return null;

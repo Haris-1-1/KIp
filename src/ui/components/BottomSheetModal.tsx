@@ -1,15 +1,17 @@
 import type { PropsWithChildren } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createThemedStyles, tokens, useTheme } from '../theme';
 
 export function BottomSheetModal({ visible, title, subtitle, onClose, children }:
 PropsWithChildren<{ visible: boolean; title: string; subtitle?: string; onClose: () => void }>) {
   const { styles } = useTheme();
   const local = useBottomSheetStyles();
+  const { bottom } = useSafeAreaInsets();
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
     <View style={local.layer}>
       <Pressable accessibilityLabel="Dialog schliessen" onPress={onClose} style={local.backdrop} />
-      <View accessibilityViewIsModal style={local.sheet}>
+      <View accessibilityViewIsModal style={[local.sheet, { paddingBottom: Math.max(26, bottom + 16) }]}>
         <View accessible={false} style={local.handle} />
         <View style={local.heading}>
           <View style={local.headingCopy}>
@@ -38,8 +40,8 @@ const useBottomSheetStyles = createThemedStyles((colors) => StyleSheet.create({
   handle: { width: 42, height: 4, alignSelf: 'center', borderRadius: 2, backgroundColor: colors.border },
   heading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   headingCopy: { flex: 1, minWidth: 0, gap: 2 },
-  title: { ...tokens.typography.display, color: colors.text, fontSize: 31, lineHeight: 37, letterSpacing: -0.7 },
-  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
+  title: { ...tokens.typography.display, color: colors.text, fontSize: 26, lineHeight: 31, letterSpacing: -0.5 },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22 },
   closeText: { color: colors.text, fontSize: 34, lineHeight: 36, fontWeight: '300' },
   pressed: { opacity: 0.58 },
 }));

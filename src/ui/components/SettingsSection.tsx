@@ -5,6 +5,7 @@ import { Card } from './Card';
 import { Collapsible } from './Collapsible';
 import { DisclosureChevron } from './DisclosureChevron';
 import { createThemedStyles, tokens, useTheme } from '../theme';
+import { useResponsiveLayout } from '../layout';
 
 interface Props extends PropsWithChildren {
   title: string;
@@ -20,6 +21,7 @@ export function SettingsSection({
 }: Props) {
   const { styles } = useTheme();
   const localStyles = useLocalStyles();
+  const { compact } = useResponsiveLayout();
   const [focused, setFocused] = useState(false);
   const section = <View style={[localStyles.section, !expanded && localStyles.collapsed,
     embedded && localStyles.embedded,
@@ -38,9 +40,9 @@ export function SettingsSection({
         embedded && localStyles.headerEmbedded,
         pressed && localStyles.pressed, focused && styles.focusRing]}
     >
-      <View style={localStyles.copy}>
+      <View style={[localStyles.copy, compact && localStyles.copyCompact]}>
         <Text style={[styles.text, localStyles.title]}>{title.replace('Berechnungsmethode', 'Berechnungs\u00admethode').replace('Gebetserinnerungen', 'Gebets\u00aderinnerungen')}</Text>
-        <Text style={[styles.muted, localStyles.summary]}>{summary}</Text>
+        <Text style={[styles.muted, localStyles.summary, compact && localStyles.summaryCompact]}>{summary}</Text>
       </View>
       <DisclosureChevron expanded={expanded} />
     </Pressable>
@@ -74,7 +76,9 @@ const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
   pressed: { backgroundColor: colors.surfaceSoft, opacity: 0.82 },
   copy: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap',
     justifyContent: 'space-between', alignItems: 'baseline', columnGap: 14, rowGap: 3 },
+  copyCompact: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' },
   title: { flexGrow: 1, flexShrink: 1, minWidth: 124, fontSize: 18, lineHeight: 24, fontWeight: '700' },
   summary: { flexShrink: 1, minWidth: 0, maxWidth: '100%', fontSize: 15, lineHeight: 21, textAlign: 'right' },
+  summaryCompact: { textAlign: 'left' },
   content: { gap: 14, paddingTop: 10, paddingBottom: 8 },
 }));
