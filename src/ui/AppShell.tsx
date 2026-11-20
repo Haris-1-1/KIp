@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useUmmahApp } from '../application/useUmmahApp';
+import { PRAYER_NAMES } from '../core/types';
 import { useLearning } from '../application/useLearning';
 import { useCompanion } from '../application/useCompanion';
 import type { ModuleId } from '../features/registry';
@@ -17,7 +18,8 @@ import { DashboardScreen } from './screens/DashboardScreen';
 import { FocusScreen } from './screens/FocusScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ModulesScreen } from './screens/ModulesScreen';
-import { useTheme } from './theme';
+import { useTheme, createThemedStyles } from './theme';
+import { clockTime } from './format';
 import { useResponsiveLayout } from './layout';
 import { ActiveHighlight, MotionProvider, MotionView } from './components/Motion';
 import { LevelUpNotice } from './components/LevelUpNotice';
@@ -37,10 +39,10 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
   const { styles, colors } = useTheme();
   const decorative = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
   const icon = ({
-    dashboard: active ? 'home' : 'home-outline',
-    focus: active ? 'time' : 'time-outline',
-    modules: active ? 'book' : 'book-outline',
-    settings: active ? 'settings' : 'settings-outline',
+    dashboard: active ? 'grid' : 'grid-outline',
+    focus: active ? 'radio-button-on' : 'radio-button-on-outline',
+    modules: active ? 'reorder-three' : 'reorder-three-outline',
+    settings: active ? 'options' : 'options-outline',
   } as const)[id];
   return <View style={styles.tabIcon} {...decorative}>
     <Ionicons name={icon} size={23} color={active ? colors.accent : colors.muted} />
@@ -52,7 +54,7 @@ export function AppShell() {
 }
 
 function AppContent() {
-  const { styles } = useTheme();
+  const { styles, colors } = useTheme();
   const layout = useResponsiveLayout();
   const insets = useSafeAreaInsets();
   const app = useUmmahApp();
@@ -107,13 +109,15 @@ function AppContent() {
       <ScrollView style={styles.shell} ref={scroll} contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={styles.brandGroup}>
-            <View style={styles.brandMark} accessible={false}>
-              <Text maxFontSizeMultiplier={1.1} style={styles.brandMonogram}>U</Text>
-            </View>
-            <View style={styles.brandCopy}>
-              <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text>
-            </View>
+          <View style={[styles.brandGroup, tab !== 'dashboard' && { flexGrow: 1, gap: 8 }]}>
+            {tab === 'dashboard' ? (<>
+              <View style={styles.brandMark} accessible={false}>
+                <Text maxFontSizeMultiplier={1.1} style={styles.brandMonogram}>U</Text>
+              </View>
+              <View style={styles.brandCopy}>
+                <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.brand}>Ummah<Text style={{ fontWeight: '400' }}>OS</Text></Text>
+              </View>
+            </>) : <MiniPrayerStrip app={app} />}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={`Standort ${app.settings.city}. Stadt ändern`}
             accessibilityHint="Öffnet direkt die Stadtauswahl."
@@ -123,11 +127,13 @@ function AppContent() {
             onFocus={() => setFocusedControl('location')}
             onBlur={() => setFocusedControl(null)}
             style={({ pressed }) => [styles.compactButton, styles.secondaryButton,
-              { minHeight: 44, paddingVertical: 7, paddingHorizontal: 17, maxWidth: '55%',
-                flexShrink: 1, justifyContent: 'center' },
+              { minHeight: 44, paddingVertical: 7, paddingHorizontal: layout.compact ? 10 : 14,
+                maxWidth: '55%', flexShrink: 0, justifyContent: 'center', flexDirection: 'row',
+                alignItems: 'center', gap: layout.compact ? 4 : 6 },
               pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
             <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.text}>{app.settings.city}</Text>
+            <Ionicons name="chevron-down" size={16} color={colors.muted} />
           </Pressable>
         </View>
         {cityPickerOpen && <CityPicker selectedCity={app.settings.city} onSelect={(city) => {
@@ -146,7 +152,7 @@ function AppContent() {
         {app.notice && <Text accessibilityRole="alert" style={styles.notice}>{app.notice}</Text>}
         <LevelUpNotice xp={learning.progress.xp} ready={learning.ready} defer={tab === 'modules'}
           onOpenCharacter={() => openModule('gamification')} />
-        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: layout.compact ? 16 : 20 }}>
+        <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: layout.compact ? 12 : 14 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
           : tab === 'dashboard' ? <DashboardScreen app={app}
             onOpenLearning={() => openModule('learning')}
@@ -245,6 +251,46 @@ function OnboardingScreen({ app, personal, onComplete }: {
     </ScrollView>
   </SafeAreaView>;
 }
+
+function MiniPrayerStrip({ app }: { app: ReturnType<typeof useUmmahApp> }) {
+  const mini = useMiniStyles();
+  return <View
+    accessibilityRole="header"
+    accessibilityLabel={`Gebetszeiten für ${app.settings.city}`}
+    style={mini.strip}>
+    {app.times.map((prayer) => {
+      const active = prayer.at === app.nextPrayer.at;
+      return <View key={prayer.id} accessible={false}
+        style={[mini.cell, active && mini.cellActive]}>
+        <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+          numberOfLines={1} style={[mini.label, active && mini.activeText]}>
+          {PRAYER_NAMES[prayer.id]}
+        </Text>
+        <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+          numberOfLines={1} style={[mini.time, active && mini.activeText]}>
+          {clockTime(prayer.at)}
+        </Text>
+        <View style={[mini.marker, active && mini.markerVisible]} />
+      </View>;
+    })}
+  </View>;
+}
+
+const useMiniStyles = createThemedStyles((colors) => StyleSheet.create({
+  strip: {
+    flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'stretch', gap: 1,
+    backgroundColor: colors.surface, borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderSoft,
+    paddingVertical: 3, paddingHorizontal: 3,
+  },
+  cell: { flex: 1, minWidth: 0, alignItems: 'center', gap: 1, borderRadius: 8, paddingVertical: 2 },
+  cellActive: { backgroundColor: colors.surfaceSoft },
+  label: { fontSize: 7.5, lineHeight: 10, color: colors.muted, fontWeight: '600' },
+  time: { fontSize: 10.5, lineHeight: 13, color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  activeText: { color: colors.accent },
+  marker: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: 'transparent' },
+  markerVisible: { backgroundColor: colors.accent },
+}));
 
 function CityPicker({ selectedCity, onSelect }: {
   selectedCity: string;

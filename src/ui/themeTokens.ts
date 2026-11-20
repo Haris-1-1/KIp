@@ -76,10 +76,10 @@ export const tokens = {
 } as const;
 
 export const lightColors = {
-  background: '#FBF8F1',
-  backgroundElevated: '#F2E8D8',
-  surface: '#FFFDF8',
-  surfaceSoft: '#E8F0E5',
+  background: '#F7F0E6',
+  backgroundElevated: '#EFE3CF',
+  surface: '#FCF8F1',
+  surfaceSoft: '#EBF0E0',
   raised: '#DDE9DB',
   text: '#082F28',
   muted: '#62635F',
@@ -91,8 +91,8 @@ export const lightColors = {
   borderSoft: '#DDE4DA',
   warning: '#76500B',
   pressed: '#0B3A28',
-  hero: '#E9F1E6',
-  heroBorder: '#BDD0BC',
+  hero: '#EAF0DF',
+  heroBorder: '#C3CDB4',
   successSurface: '#E0ECE3',
   warningSurface: '#F7EACF',
   danger: '#9B3036',

@@ -93,8 +93,9 @@ export function ModuleOverview({ learning, companion, onOpen }: {
   const { compact, fontScale } = useResponsiveLayout();
   const [planningOpen, setPlanningOpen] = useState(false);
   const [selectedPlannedId, setSelectedPlannedId] = useState<ModuleId>('student');
-  const avatarSize = fontScale >= 1.5 ? 54 : compact ? 52 : 74;
   const stackedLearning = fontScale >= 1.5;
+  const flatLearning = compact && !stackedLearning;
+  const avatarSize = flatLearning ? 90 : fontScale >= 1.5 ? 68 : compact ? 88 : 112;
   const everyday = ['mosques', 'ramadan', 'knowledge'].map((id) =>
     MODULES.find((item) => item.id === id)!).filter(Boolean);
   const planned = MODULES.filter((item) => item.status === 'Modul vorbereitet');
@@ -106,36 +107,54 @@ export function ModuleOverview({ learning, companion, onOpen }: {
       : learning.progress.totalAnswers > 0
         ? `${learning.progress.correctAnswers} von ${learning.progress.totalAnswers} richtig · ${learning.progress.xp} XP`
         : 'Noch keine Antworten gespeichert. Beginne mit der Frage des Tages.';
+  const progressFlat = learning.loadState === 'loading'
+    ? 'Lade Fortschritt …'
+    : learning.loadState === 'error'
+      ? 'Fortschritt nicht verfügbar.'
+      : learning.progress.totalAnswers > 0
+        ? `${learning.progress.correctAnswers} von ${learning.progress.totalAnswers} richtig · ${learning.progress.xp} XP`
+        : 'Noch keine Antworten.';
 
   return <>
     <View style={overview.intro}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.title}>Entdecken</Text>
     </View>
 
-    <View style={[overview.learningSurface, compact && overview.learningSurfaceCompact]}>
+    <View style={[overview.learningSurface, compact && overview.learningSurfaceCompact,
+      flatLearning && overview.learningSurfaceFlat]}>
       <View style={[overview.learningTop, stackedLearning && overview.learningTopStacked]}>
-        <View style={overview.learningCopy}>
+        <View style={[overview.learningCopy, flatLearning && overview.learningCopyFlat]}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.1}
-            style={[overview.learningTitle, compact && overview.learningTitleCompact]}>Dein Lernweg</Text>
-          <Text style={overview.progress}>{progress}</Text>
-          <View style={overview.learningActions}>
-            <Button compact label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
-              onPress={() => onOpen('learning')} />
+            style={[overview.learningTitle, compact && overview.learningTitleCompact,
+              flatLearning && overview.learningTitleFlat]}>Dein Lernweg</Text>
+          <Text style={[overview.progress, flatLearning && overview.progressFlat]}
+            maxFontSizeMultiplier={flatLearning ? 1.1 : undefined}
+            numberOfLines={flatLearning ? 1 : undefined}>{flatLearning ? progressFlat : progress}</Text>
+          <View style={[overview.learningActions, flatLearning && overview.learningActionsFlat]}>
+            <Button label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
+              onPress={() => onOpen('learning')}
+              style={flatLearning ? overview.learningButtonFlat : undefined}
+              textStyle={flatLearning ? overview.learningButtonFlatText : undefined} />
             <Pressable accessibilityRole="button" accessibilityLabel={companion.ready
               ? `${companion.appearance.name} ansehen` : 'Lumi ansehen'}
               onPress={() => onOpen('gamification')} style={({ pressed }) => [
-                overview.companionLink, pressed && overview.pressed,
+                overview.companionLink, flatLearning && overview.companionLinkFlat, pressed && overview.pressed,
               ]}>
-              <Text style={overview.companionLinkText}>{companion.ready
+              <Text style={[overview.companionLinkText, flatLearning && overview.companionLinkTextFlat]}>{companion.ready
                 ? `${companion.appearance.name} ansehen` : 'Lumi ansehen'}</Text>
             </Pressable>
           </View>
-          <Text style={overview.learningNote}>XP zeigt deinen Lernfortschritt.</Text>
+          {!flatLearning && <Text style={[overview.learningNote, compact && overview.learningNoteCompact]}>XP zeigt deinen Lernfortschritt.</Text>}
         </View>
         {companion.ready && <View style={[overview.avatarStage, compact && overview.avatarStageCompact,
-          stackedLearning && overview.avatarStageStacked]}>
-          <Text accessible={false} style={overview.avatarOrnament}>✦</Text>
-          <CompanionAvatar appearance={companion.appearance} size={avatarSize} />
+          stackedLearning && overview.avatarStageStacked, flatLearning && overview.avatarStageFlat]}>
+          <View accessible={false} style={[overview.avatarOrnament, flatLearning && overview.avatarOrnamentFlat]}>
+            <View style={[overview.avatarOrnamentBlade, flatLearning && overview.avatarOrnamentBladeFlat]} />
+            <View style={[overview.avatarOrnamentBladeRotated, flatLearning && overview.avatarOrnamentBladeRotatedFlat]} />
+          </View>
+          <View style={flatLearning ? overview.avatarStretchFlat : undefined}>
+            <CompanionAvatar appearance={companion.appearance} size={avatarSize} bare />
+          </View>
         </View>}
       </View>
     </View>
@@ -187,6 +206,17 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   learningSurfaceCompact: {
     minHeight: 172, marginHorizontal: -12, paddingHorizontal: 16, paddingVertical: 16, gap: 10,
   },
+  learningSurfaceFlat: {
+    minHeight: 0, height: 135, paddingHorizontal: 12, paddingVertical: 10, gap: 8,
+  },
+  learningCopyFlat: { gap: 3 },
+  learningTitleFlat: { fontSize: 22, lineHeight: 26, letterSpacing: -0.5 },
+  progressFlat: { fontSize: 12, lineHeight: 15 },
+  learningActionsFlat: { paddingTop: 0, gap: 3 },
+  learningButtonFlat: { minHeight: 32, paddingVertical: 5, paddingHorizontal: 14, borderRadius: 10 },
+  learningButtonFlatText: { fontSize: 13, lineHeight: 18 },
+  companionLinkFlat: { minHeight: 32 },
+  companionLinkTextFlat: { fontSize: 13, lineHeight: 18 },
   learningTop: { flexDirection: 'row', alignItems: 'stretch', gap: 12 },
   learningCopy: { flex: 1, minWidth: 145, gap: 5, justifyContent: 'center' },
   learningTitle: { color: colors.text, fontSize: 34, lineHeight: 40, letterSpacing: -0.9, fontWeight: '700' },
@@ -196,14 +226,25 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   companionLink: { minHeight: 44, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 3 },
   companionLinkText: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '700' },
   learningNote: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
-  avatarStage: { width: 132, minHeight: 178, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end',
-    overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 66, borderTopRightRadius: 66 },
-  avatarStageCompact: { width: 84, minHeight: 126, borderTopLeftRadius: 42, borderTopRightRadius: 42 },
+  learningNoteCompact: { fontSize: 12, lineHeight: 16 },
+  avatarStage: { width: 156, height: 233, alignSelf: 'flex-end', alignItems: 'center', justifyContent: 'flex-end',
+    overflow: 'hidden', backgroundColor: colors.illustrationBack, borderTopLeftRadius: 78, borderTopRightRadius: 78,
+    marginBottom: -24 },
+  avatarStageCompact: { width: 112, height: 260, borderTopLeftRadius: 56, borderTopRightRadius: 56, marginBottom: -16 },
+  avatarStageFlat: { width: 132, height: 124, borderTopLeftRadius: 66, borderTopRightRadius: 66, marginBottom: -10 },
+  avatarStretchFlat: { transform: [{ scaleX: 1.15 }] },
   learningTopStacked: { flexDirection: 'column', alignItems: 'stretch' },
-  avatarStageStacked: { alignSelf: 'flex-end', width: 92, minHeight: 132,
-    borderTopLeftRadius: 46, borderTopRightRadius: 46 },
-  avatarOrnament: { position: 'absolute', zIndex: 2, top: 8, right: 8, color: colors.decoration,
-    fontSize: 24, lineHeight: 28 },
+  avatarStageStacked: { alignSelf: 'flex-end', width: 92, height: 132,
+    borderTopLeftRadius: 46, borderTopRightRadius: 46, marginBottom: -16 },
+  avatarOrnament: { position: 'absolute', zIndex: 2, top: 8, right: 0, width: 46, height: 46,
+    alignItems: 'center', justifyContent: 'center' },
+  avatarOrnamentBlade: { position: 'absolute', width: 32, height: 32, borderWidth: 2,
+    borderColor: colors.decoration },
+  avatarOrnamentBladeRotated: { position: 'absolute', width: 32, height: 32, borderWidth: 2,
+    borderColor: colors.decoration, transform: [{ rotate: '45deg' }] },
+  avatarOrnamentFlat: { top: 4, right: 2, width: 38, height: 38 },
+  avatarOrnamentBladeFlat: { width: 26, height: 26 },
+  avatarOrnamentBladeRotatedFlat: { width: 26, height: 26 },
   section: { gap: 8, paddingTop: 8 },
   sectionTitle: { color: colors.text, fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.6 },
   sectionTitleCompact: { fontSize: 20, lineHeight: 25, letterSpacing: -0.3 },

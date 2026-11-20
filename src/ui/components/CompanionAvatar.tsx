@@ -7,6 +7,7 @@ interface Props {
   appearance: CompanionAppearance;
   size?: number;
   preview?: boolean;
+  bare?: boolean;
 }
 
 const DEFAULT_PALETTE = { body: '#B9D99E', shade: '#739C76', highlight: '#E7F3D7', ink: '#173126' };
@@ -18,7 +19,7 @@ const PALETTES: Record<string, { body: string; shade: string; highlight: string;
   gold: { body: '#E6C66E', shade: '#AA7A35', highlight: '#FFF1B8', ink: '#3C2C13' },
 };
 
-export function CompanionAvatar({ appearance, size = 184, preview = false }: Props) {
+export function CompanionAvatar({ appearance, size = 184, preview = false, bare = false }: Props) {
   const { colors, styles } = useTheme();
   const avatarStyles = useAvatarStyles();
   const palette = PALETTES[appearance.color] ?? DEFAULT_PALETTE;
@@ -31,9 +32,9 @@ export function CompanionAvatar({ appearance, size = 184, preview = false }: Pro
 
   return <View accessible accessibilityRole="image" accessibilityLabel={label} style={[avatarStyles.frame, { width: size, height: size }]}>
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={[avatarStyles.canvas, { width: 184, height: 184, transform: [{ scale: unit }] }]}> 
-      <Scene id={appearance.scene} />
-      <View style={avatarStyles.shadow} />
+      style={[avatarStyles.canvas, bare && avatarStyles.canvasBare, { width: 184, height: 184, transform: [{ scale: unit }] }]}>
+      {!bare && <Scene id={appearance.scene} />}
+      <View style={[avatarStyles.shadow, bare && avatarStyles.shadowBare]} />
       <View style={[avatarStyles.arm, avatarStyles.armLeft, { backgroundColor: palette.shade }]} />
       <View style={[avatarStyles.arm, avatarStyles.armRight, { backgroundColor: palette.shade }]} />
       <View style={[avatarStyles.foot, avatarStyles.footLeft, { backgroundColor: palette.shade }]} />
@@ -110,8 +111,10 @@ function Accessory({ id, palette }: { id: string; palette: { shade: string; high
 const useAvatarStyles = createThemedStyles((colors) => StyleSheet.create({
   frame: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   canvas: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 22 },
+  canvasBare: { paddingBottom: 12 },
   scene: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 40, overflow: 'hidden', borderWidth: 1, borderColor: colors.heroBorder },
   shadow: { position: 'absolute', bottom: 20, width: 91, height: 17, borderRadius: 999, backgroundColor: colors.shadow },
+  shadowBare: { bottom: 10, opacity: 0.25 },
   body: { zIndex: 4, borderWidth: 2, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 5 },
   face: { flexDirection: 'row', gap: 21, marginTop: -9 },
   eye: { width: 13, height: 19, borderRadius: 9, alignItems: 'flex-start', padding: 3 },

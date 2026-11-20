@@ -62,14 +62,14 @@ function createSharedStyles(themeColors: ThemeColors, layout: ResponsiveLayout) 
     content: {
       width: '100%', maxWidth: tokens.layout.maxWidth, alignSelf: 'center',
       paddingHorizontal: layout.gutter, paddingTop: layout.compact ? 8 : 20,
-      paddingBottom: layout.compact ? 28 : 40, gap: layout.compact ? 12 : 20,
+      paddingBottom: layout.compact ? 28 : 40, gap: layout.compact ? 10 : 14,
     },
     header: {
       flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
       flexWrap: 'nowrap', gap: layout.compact ? 8 : 12, paddingTop: 0,
       paddingBottom: layout.compact ? 4 : 18,
     },
-    brandGroup: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 1 },
+    brandGroup: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 0 },
     brandMark: {
       width: 44, height: 44, flexShrink: 0, borderRadius: 14, alignItems: 'center',
       justifyContent: 'center', backgroundColor: themeColors.accent,
