@@ -19,8 +19,8 @@ export function PrayerLandscape({ compact = false }: { compact?: boolean }) {
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  scene: { width: 116, height: 174, alignSelf: 'flex-end', overflow: 'hidden' },
-  sceneCompact: { position: 'absolute', right: 0, top: -18, width: 92, height: 138 },
+  scene: { position: 'absolute', right: 12, bottom: 0, width: 116, height: 174, overflow: 'hidden' },
+  sceneCompact: { position: 'absolute', right: 12, bottom: 0, width: 92, height: 138 },
   canvas: { width: 116, height: 174 },
   canvasCompact: { transform: [{ translateX: -12 }, { translateY: -18 }, { scale: 0.79 }] },
   arch: { position: 'absolute', top: 8, bottom: 0, left: 0, right: 0, backgroundColor: colors.illustrationBack, opacity: 0.3, borderTopLeftRadius: 65, borderTopRightRadius: 65 },

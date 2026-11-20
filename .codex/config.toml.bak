@@ -8,3 +8,5 @@ name = "Planet Express"
 base_url = "https://www.cs.technik.fhnw.ch/planet-express/v1"
 env_key = "PLANET_EXPRESS_API_KEY"
 wire_api = "responses"
+
+# codex -p planet-express

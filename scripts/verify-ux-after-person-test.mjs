@@ -204,10 +204,10 @@ try {
   await screenshot('05-city-save-states-390-light-reduced');
 
   await click('Fokus');
-  await until(hasText('Lokaler Fokus-Timer'));
+  await until(hasText('Fokus-Timer'));
   assert.equal(await evaluate(hasText('Fokus-Demo')), false);
   assert.equal(await evaluate(hasText('Fokusautomatik')), false);
-  assert.equal(await evaluate(hasText('sperrt keine anderen Apps')), true);
+  assert.equal(await evaluate(hasText('sperrt keine Apps')), true);
   await screenshot('06-focus-terms-390-light-reduced');
 
   await click('Entdecken');

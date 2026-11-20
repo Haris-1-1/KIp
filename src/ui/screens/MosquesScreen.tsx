@@ -43,7 +43,7 @@ export function MosquesScreen({ favorites }: { favorites: ReturnType<typeof useM
       <Text style={local.heroTitle}>Deine Moschee vor Ort</Text>
       <Text style={styles.muted}>{MOSQUES.length} Einträge · {cities.length} Orte · Adressen online abgeglichen</Text>
       <View style={local.noticeBox}>
-        <Text style={local.noticeText}>Jumuah · {friday}. Zeiten vor dem Besuch direkt bei der Moschee prüfen; die Bestätigung der Einrichtungen steht aus.</Text>
+        <Text style={local.noticeText}>Jumuah · {friday}. Zeiten vor dem Besuch direkt bei der Moschee prüfen.</Text>
       </View>
     </Card>
     <Card>

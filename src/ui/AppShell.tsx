@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useUmmahApp } from '../application/useUmmahApp';
 import { useLearning } from '../application/useLearning';
 import { useCompanion } from '../application/useCompanion';
@@ -10,7 +11,7 @@ import { useMosqueFavorites } from '../application/useMosqueFavorites';
 import { useRamadanGoals } from '../application/useRamadanGoals';
 import { useKnowledgeBookmarks } from '../application/useKnowledgeBookmarks';
 import { usePersonalPreferences, type PersonalPreferencesApp } from '../application/usePersonalPreferences';
-import { SWISS_CITIES } from '../config/swissCities';
+import { SWISS_CANTONS, SWISS_CITIES } from '../config/swissCities';
 import type { PreferredArea } from '../data/personalPreferencesRepository';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { FocusScreen } from './screens/FocusScreen';
@@ -33,39 +34,16 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 function TabIcon({ id, active }: { id: TabId; active: boolean }) {
-  const { styles } = useTheme();
+  const { styles, colors } = useTheme();
   const decorative = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-  if (id === 'dashboard') {
-    return <View style={styles.tabIcon} {...decorative}>
-      <View style={styles.iconGrid}>{[0, 1, 2, 3].map((cell) =>
-        <View key={cell} style={[styles.iconGridCell, active && styles.iconGridCellActive]} />)}</View>
-    </View>;
-  }
-  if (id === 'focus') {
-    return <View style={styles.tabIcon} {...decorative}>
-      <View style={[styles.iconRing, active && styles.iconRingActive]}>
-        <View style={[styles.iconDot, active && styles.iconDotActive]} />
-      </View>
-    </View>;
-  }
-  if (id === 'modules') {
-    return <View style={styles.tabIcon} {...decorative}>
-      <View style={styles.iconStack}>
-        <View style={[styles.iconLine, active && styles.iconLineActive]} />
-        <View style={[styles.iconLine, styles.iconLineShort, active && styles.iconLineActive]} />
-        <View style={[styles.iconLine, active && styles.iconLineActive]} />
-      </View>
-    </View>;
-  }
+  const icon = ({
+    dashboard: active ? 'home' : 'home-outline',
+    focus: active ? 'time' : 'time-outline',
+    modules: active ? 'book' : 'book-outline',
+    settings: active ? 'settings' : 'settings-outline',
+  } as const)[id];
   return <View style={styles.tabIcon} {...decorative}>
-    <View style={styles.iconSliders}>
-      <View style={[styles.iconSliderLine, active && styles.iconSliderLineActive]}>
-        <View style={[styles.iconSliderKnobLeft, active && styles.iconSliderKnobActive]} />
-      </View>
-      <View style={[styles.iconSliderLine, active && styles.iconSliderLineActive]}>
-        <View style={[styles.iconSliderKnobRight, active && styles.iconSliderKnobActive]} />
-      </View>
-    </View>
+    <Ionicons name={icon} size={23} color={active ? colors.accent : colors.muted} />
   </View>;
 }
 
@@ -76,6 +54,7 @@ export function AppShell() {
 function AppContent() {
   const { styles } = useTheme();
   const layout = useResponsiveLayout();
+  const insets = useSafeAreaInsets();
   const app = useUmmahApp();
   const learning = useLearning();
   const companion = useCompanion(learning.progress.xp, learning.ready);
@@ -124,7 +103,7 @@ function AppContent() {
       else { setTab('focus'); scrollToTop(); }
     }} />;
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
       <ScrollView style={styles.shell} ref={scroll} contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
@@ -148,10 +127,14 @@ function AppContent() {
                 flexShrink: 1, justifyContent: 'center' },
               pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.text}>{app.settings.city} <Text accessible={false}>⌄</Text></Text>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.text}>{app.settings.city}</Text>
           </Pressable>
         </View>
-        {cityPickerOpen && <Card>
+        {cityPickerOpen && <CityPicker selectedCity={app.settings.city} onSelect={(city) => {
+          app.updateSettings({ ...app.settings, city });
+          setCityPickerOpen(false);
+        }} />}
+        {cityPickerOpen && false && <Card>
           <Text accessibilityRole="header" style={styles.text}>Stadt auswählen</Text>
           <Text style={styles.muted}>Die Gebetszeiten werden offline für diese Schweizer Stadt berechnet.</Text>
           <View style={styles.wrap}>{SWISS_CITIES.map((city) => <Button key={city.name} compact secondary
@@ -165,15 +148,10 @@ function AppContent() {
           onOpenCharacter={() => openModule('gamification')} />
         <MotionView resetKey={`${tab}:${app.ready}`} style={{ gap: layout.compact ? 16 : 20 }}>
         {!app.ready ? <Text style={styles.muted}>Einstellungen werden geladen …</Text>
-          : tab === 'dashboard' ? <DashboardScreen app={app} learning={learning} personal={personal}
+          : tab === 'dashboard' ? <DashboardScreen app={app}
             onOpenLearning={() => openModule('learning')}
             onOpenFocus={() => { setTab('focus'); scrollToTop(); }}
             onOpenCity={() => setCityPickerOpen(true)}
-            onOpenQuickAction={(id) => {
-              if (id === 'focus') { setTab('focus'); scrollToTop(); }
-              else openModule(id);
-            }}
-            onOpenSettings={() => openSettings()}
             onOpenPrayerMethod={() => openSettings('calculation')} />
           : tab === 'focus' ? <FocusScreen app={app} />
           : tab === 'modules' ? <ModulesScreen key={moduleEntry.sequence} initialModule={moduleEntry.id}
@@ -184,7 +162,7 @@ function AppContent() {
             : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section} />}
         </MotionView>
       </ScrollView>
-      <View style={styles.tabsFrame}>
+      <View style={[styles.tabsFrame, { paddingBottom: Math.max(insets.bottom, 6) }]}>
         <View accessibilityRole="tablist" style={styles.tabs}>{TABS.map((item) => {
           const active = item.id === tab;
           return <Pressable key={item.id} accessibilityRole="tab" accessibilityLabel={item.label}
@@ -266,4 +244,21 @@ function OnboardingScreen({ app, personal, onComplete }: {
       <Text style={styles.footerNote}>Keine Standortfreigabe nötig.</Text>
     </ScrollView>
   </SafeAreaView>;
+}
+
+function CityPicker({ selectedCity, onSelect }: {
+  selectedCity: string;
+  onSelect: (city: string) => void;
+}) {
+  const { styles } = useTheme();
+  return <Card>
+    <Text accessibilityRole='header' style={styles.text}>Stadt auswählen</Text>
+    <Text style={styles.muted}>Wähle deinen Kanton.</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ flexDirection: 'row', gap: 6, paddingVertical: 2 }}>
+      {SWISS_CANTONS.map((page) => <Button key={page.canton} compact secondary
+        selected={selectedCity === page.cities[0]?.name} label={page.canton}
+        onPress={() => page.cities[0] && onSelect(page.cities[0].name)} />)}
+    </ScrollView>
+  </Card>;
 }
