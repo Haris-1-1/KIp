@@ -109,7 +109,7 @@ function AppContent() {
       <ScrollView style={styles.shell} ref={scroll} contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <View style={[styles.brandGroup, tab !== 'dashboard' && { flexGrow: 1, gap: 8 }]}>
+          <View style={[styles.brandGroup, tab !== 'dashboard' && { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 8 }]}>
             {tab === 'dashboard' ? (<>
               <View style={styles.brandMark} accessible={false}>
                 <Text maxFontSizeMultiplier={1.1} style={styles.brandMonogram}>U</Text>

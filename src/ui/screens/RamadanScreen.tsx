@@ -56,7 +56,6 @@ export function RamadanScreen({ app, goals, openSource }: {
   return <>
     <Card hero>
       <Text style={local.day}>{day.split('-').reverse().join('.')}</Text>
-      <Text style={styles.muted}>{app.settings.city} · Ramadan-Zugehörigkeit bitte lokal bestätigen.</Text>
     </Card>
     <Card>
       <Text style={styles.text}>Anderen Tag ansehen</Text>
@@ -85,7 +84,6 @@ export function RamadanScreen({ app, goals, openSource }: {
         </View>
       </View>
       <Text style={styles.muted}>{Math.floor(plan.durationMinutes / 60)} Std. {plan.durationMinutes % 60} Min. · Europe/Zurich</Text>
-      <Text style={styles.notice}>Berechnet, lokal abgleichen · religiöse Prüfung ausstehend.</Text>
       <DetailsDisclosure title="Berechnung und Quellen">
         <View style={local.details}>
         <Text style={styles.muted}>Suhoor endet vor Fajr; ein zusätzlicher Imsak-Abstand ist nicht hinterlegt.</Text>

@@ -34,7 +34,7 @@ export function CompanionStudio({ companion, xp, onLearn, activity }: Props) {
   const { safeWidth, fontScale } = useResponsiveLayout();
   const compact = safeWidth <= 600;
   const roomyText = fontScale >= 1.25;
-  const avatarSize = compact ? (roomyText ? 116 : 132) : 196;
+  const avatarSize = compact ? (roomyText ? 104 : 116) : 196;
   const level = companionForXp(xp);
   const [slot, setSlot] = useState<CompanionSlot>('body');
   const [previewItem, setPreviewItem] = useState<CompanionItem | null>(null);
@@ -107,14 +107,14 @@ export function CompanionStudio({ companion, xp, onLearn, activity }: Props) {
   }
 
   return <View style={studioStyles.stack}>
-    <Card hero>
+    <Card hero style={compact ? studioStyles.heroCardCompact : undefined}>
       <View style={[studioStyles.heroLayout, compact && studioStyles.heroLayoutCompact]}>
         <MotionView style={studioStyles.avatarStage} resetKey={`${previewAppearance.body}-${previewAppearance.color}-${previewAppearance.accessory}-${previewAppearance.scene}`}>
           <CompanionAvatar appearance={previewAppearance} size={avatarSize} preview={!companion.ready || Boolean(previewItem && !previewEquipped)} />
         </MotionView>
-        <View style={studioStyles.heroCopy}>
+        <View style={[studioStyles.heroCopy, compact && studioStyles.heroCopyCompact]}>
           <View style={studioStyles.nameRow}>
-            <Text style={studioStyles.name}>{previewAppearance.name}</Text>
+            <Text style={[studioStyles.name, compact && studioStyles.nameCompact]}>{previewAppearance.name}</Text>
             {!editingName && <Pressable accessibilityRole="button" accessibilityLabel="Companion umbenennen"
               disabled={!companion.ready || companion.saving} accessibilityState={{ disabled: !companion.ready || companion.saving }}
               onPress={() => { setEditingName(true); setNameMessage(null); }}
@@ -123,15 +123,15 @@ export function CompanionStudio({ companion, xp, onLearn, activity }: Props) {
               <Text style={studioStyles.editText}>Umbenennen</Text>
             </Pressable>}
           </View>
-          <Text style={studioStyles.levelTitle}>Level {level.current.level} · {level.current.name}</Text>
+          <Text style={[studioStyles.levelTitle, compact && studioStyles.centerText]}>Level {level.current.level} · {level.current.name}</Text>
           <View accessibilityRole="progressbar" accessibilityLabel="Fortschritt zum nächsten Companion-Level"
             accessibilityValue={{ min: 0, max: 100, now: level.progressPercent }} style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: progressWidth }]} />
           </View>
-          <Text style={styles.progressLabel}>{level.next
+          <Text style={[styles.progressLabel, compact && studioStyles.centerText]}>{level.next
             ? `${level.xpIntoLevel} / ${level.xpForNextLevel} XP · nächstes Level: ${level.next.name}`
             : `${xp} XP · alle Level erreicht`}</Text>
-          <Text style={styles.muted}>{nextItem
+          <Text style={[styles.muted, compact && studioStyles.centerText]}>{nextItem
             ? `Nächster Look: ${nextItem.name} ab Level ${nextItem.level}`
             : 'Alle Looks sind freigeschaltet.'}</Text>
           <Button label="Weiterlernen" onPress={onLearn} />
@@ -229,9 +229,13 @@ function ItemSwatch({ item }: { item: CompanionItem }) {
 const useStudioStyles = createThemedStyles((colors) => StyleSheet.create({
   stack: { gap: 18 },
   heroLayout: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 20 },
-  heroLayoutCompact: { flexDirection: 'column', alignItems: 'stretch', gap: 8 },
+  heroLayoutCompact: { flexDirection: 'column', alignItems: 'center', gap: 6 },
   avatarStage: { alignSelf: 'center' },
   heroCopy: { flex: 1, minWidth: 190, gap: 8 },
+  heroCardCompact: { padding: 12, gap: 8 },
+  heroCopyCompact: { alignItems: 'center', gap: 6 },
+  nameCompact: { fontSize: 28, lineHeight: 34 },
+  centerText: { textAlign: 'center' },
   nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 9 },
   name: { ...tokens.typography.display, maxWidth: '100%', flexShrink: 1, color: colors.text, fontSize: 34, lineHeight: 40, letterSpacing: -1 },
   editButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },

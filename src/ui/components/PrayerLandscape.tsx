@@ -19,10 +19,11 @@ export function PrayerLandscape({ compact = false }: { compact?: boolean }) {
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
-  scene: { position: 'absolute', right: 12, bottom: 0, width: 116, height: 174, overflow: 'hidden' },
-  sceneCompact: { position: 'absolute', right: 12, bottom: 0, width: 92, height: 138 },
-  canvas: { width: 116, height: 174 },
-  canvasCompact: { transform: [{ translateX: -12 }, { translateY: -18 }, { scale: 0.79 }] },
+  scene: { position: 'absolute', right: 34, bottom: 0, width: 136, height: 174, overflow: 'hidden' },
+  sceneCompact: { position: 'absolute', right: 34, bottom: 0, width: 112, height: 148 },
+  // Massstab > 1, leicht nach unten verankert, damit Bogen und Mond unter der Oberkante bleiben.
+  canvas: { width: 116, height: 174, transform: [{ translateY: 8 }, { scale: 1.25 }] },
+  canvasCompact: { transform: [{ translateY: -8 }, { scale: 0.9 }] },
   arch: { position: 'absolute', top: 8, bottom: 0, left: 0, right: 0, backgroundColor: colors.illustrationBack, opacity: 0.3, borderTopLeftRadius: 65, borderTopRightRadius: 65 },
   moon: { position: 'absolute', top: 25, left: 16, width: 28, height: 28, borderRadius: 20, backgroundColor: colors.decoration, overflow: 'hidden' },
   moonCutout: { position: 'absolute', top: -5, left: 9, width: 25, height: 25, borderRadius: 18, backgroundColor: colors.hero },
