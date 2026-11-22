@@ -67,6 +67,16 @@ export class PersonalPreferencesStore {
     return result;
   }
 
+  async drainWrites(): Promise<void> { await this.queue; }
+
+  resetMemory(): void {
+    const preferences = createDefaultPersonalPreferences();
+    this.committed = preferences;
+    this.latestRequest += 1;
+    this.loadPromise = null;
+    this.update({ preferences, ready: true, saving: false, error: null });
+  }
+
   private update(snapshot: PersonalPreferencesSnapshot) {
     this.snapshot = snapshot;
     for (const listener of this.listeners) listener();

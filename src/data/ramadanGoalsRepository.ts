@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { emptyRamadanGoals, isRamadanGoalsState } from '../engines/ramadan/goals.ts';
 import type { RamadanGoalsState } from '../features/ramadan/goalsTypes.ts';
 
-const RAMADAN_GOALS_KEY = 'ummah-os.ramadan-goals.v1';
+export const RAMADAN_GOALS_KEY = 'ummah-os.ramadan-goals.v1';
 const MAX_RAW_LENGTH = 16_384;
 
 export function decodeRamadanGoals(raw: string | null): RamadanGoalsState | null {

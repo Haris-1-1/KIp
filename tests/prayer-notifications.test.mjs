@@ -159,6 +159,38 @@ test('Expo-Adapter erzeugt nach fehlgeschlagener Alttermin-Bereinigung beim Retr
   assert.deepEqual(calls.cancelled, ['old-prayer', 'old-prayer']);
 });
 
+test('Expo-Adapter storniert beim Reset nur eigene Gebetsmeldungen und verifiziert das Ergebnis', async () => {
+  const calls = { scheduled: [], cancelled: [], prepared: 0 };
+  const scheduledRequests = [
+    { identifier: 'owned', content: { data: { ummahOsNotification: 'prayer' } } },
+    { identifier: 'foreign', content: { data: { anotherApp: true } } },
+  ];
+  const api = createMockExpoApi(calls, scheduledRequests);
+  api.cancelScheduledNotificationAsync = async (identifier) => {
+    calls.cancelled.push(identifier);
+    const index = scheduledRequests.findIndex((request) => request.identifier === identifier);
+    if (index >= 0) scheduledRequests.splice(index, 1);
+  };
+
+  await createExpoPrayerNotificationScheduler(api).cancelAll();
+
+  assert.deepEqual(calls.cancelled, ['owned']);
+  assert.deepEqual(scheduledRequests.map((request) => request.identifier), ['foreign']);
+});
+
+test('Expo-Adapter meldet verbliebene eigene Gebetsmeldungen nicht als gelöscht', async () => {
+  const calls = { scheduled: [], cancelled: [], prepared: 0 };
+  const scheduledRequests = [
+    { identifier: 'owned', content: { data: { ummahOsNotification: 'prayer' } } },
+  ];
+  const api = createMockExpoApi(calls, scheduledRequests);
+
+  await assert.rejects(
+    createExpoPrayerNotificationScheduler(api).cancelAll(),
+    /noch geplant/,
+  );
+});
+
 function createMockExpoApi(calls, scheduledRequests, permission = {
   granted: true, canAskAgain: true, status: 'granted',
 }) {

@@ -37,6 +37,7 @@ import type { RamadanGoalsApp } from '../../application/useRamadanGoals';
 import { RamadanScreen } from './RamadanScreen';
 import { ModuleOverview } from './ModuleOverview';
 import type { KnowledgeBookmarksApp } from '../../application/useKnowledgeBookmarks';
+import { openExternalLink } from '../../platform/externalLinks';
 
 type LearningView = 'home' | 'path' | 'goals' | 'daily';
 
@@ -106,8 +107,12 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
   }, [pathStates]);
 
   async function openSource(url: string) {
-    try { await Linking.openURL(url); setLinkError(null); }
-    catch { setLinkError('Die Quelle konnte nicht geöffnet werden.'); }
+    const result = await openExternalLink(url, Linking.openURL);
+    setLinkError(result.ok
+      ? null
+      : result.reason === 'not-allowed'
+        ? 'Dieser externe Link ist nicht als erwartete öffentliche HTTPS-Quelle freigegeben.'
+        : 'Die externe Quelle konnte nicht geöffnet werden. Bitte versuche es erneut.');
   }
 
   function startQuickRound() {

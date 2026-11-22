@@ -151,6 +151,37 @@ test('Release-only-Adapter verlangt eine enge native Bestaetigung', async () => 
   await assert.rejects(adapter.schedule({}), /nicht verifiziert/);
 });
 
+test('Lokale native Loeschung verlangt die enge bestaetigte UmmahOS-Grenze', async () => {
+  const bridge = {
+    async getCapability() { throw new Error('unused'); },
+    async requestAuthorization() { throw new Error('unused'); },
+    async presentAppPicker() { throw new Error('unused'); },
+    async scheduleRestriction() { throw new Error('must not be called'); },
+    async cancelRestriction() { throw new Error('unused'); },
+    async clearLocalData() {
+      return {
+        cleared: true,
+        scope: 'ummah-os-salah-lock-local-data-only',
+        restrictions: 'unverified',
+      };
+    },
+  };
+  await createIosSelectionAppBlocker(bridge).clearLocalData();
+
+  const invalid = createIosSelectionAppBlocker({
+    ...bridge,
+    async clearLocalData() {
+      return {
+        cleared: true,
+        scope: 'ummah-os-salah-lock-local-data-only',
+        restrictions: 'unverified',
+        unrelatedStore: 'cleared',
+      };
+    },
+  });
+  await assert.rejects(invalid.clearLocalData(), /native Loesch|native Lösch/);
+});
+
 test('Auswahladapter validiert native Daten und kann verified nicht selbst behaupten', async () => {
   const adapter = createIosSelectionAppBlocker({
     async getCapability() {

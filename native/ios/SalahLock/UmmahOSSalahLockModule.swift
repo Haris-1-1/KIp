@@ -1,9 +1,12 @@
 import ExpoModulesCore
+import DeviceActivity
 import FamilyControls
 import Foundation
 
 @available(iOS 16.0, *)
 public final class UmmahOSSalahLockModule: Module {
+    @MainActor private var pickerInProgress = false
+
     public func definition() -> ModuleDefinition {
         Name("UmmahOSSalahLock")
 
@@ -17,27 +20,7 @@ public final class UmmahOSSalahLockModule: Module {
         }
 
         AsyncFunction("presentAppPicker") { () async throws -> [String: Any] in
-            guard AuthorizationCenter.shared.authorizationStatus == .approved else {
-                if let store = try? SelectionStore() { try? store.remove() }
-                throw SalahLockNativeError.authorizationRequired
-            }
-            let store = try SelectionStore()
-            let initial = (try? store.load()?.selection) ?? FamilyActivitySelection()
-            guard let selected = try await SelectionPickerPresenter.shared.present(initial: initial) else {
-                return ["outcome": "cancelled"]
-            }
-            guard AuthorizationCenter.shared.authorizationStatus == .approved else {
-                try? store.remove()
-                throw SalahLockNativeError.authorizationRequired
-            }
-            let counts = self.counts(selected)
-            let isEmpty = counts.values.allSatisfy { $0 == 0 }
-            if isEmpty {
-                try store.remove()
-                return ["outcome": "confirmed", "reference": NSNull(), "counts": counts]
-            }
-            let stored = try store.save(selected)
-            return ["outcome": "confirmed", "reference": stored.reference.uuidString, "counts": counts]
+            try await self.presentAppPicker()
         }
 
         // Preparatory module only: no ManagedSettings or DeviceActivity activation exists here.
@@ -53,6 +36,70 @@ public final class UmmahOSSalahLockModule: Module {
                 "restrictions": "unverified"
             ]
         }
+
+        AsyncFunction("clearLocalData") { () async throws -> [String: Any] in
+            try await self.clearLocalData()
+        }
+    }
+
+    @MainActor
+    private func presentAppPicker() async throws -> [String: Any] {
+        guard !pickerInProgress else { throw SalahLockNativeError.pickerAlreadyPresented }
+        pickerInProgress = true
+        defer { pickerInProgress = false }
+        guard AuthorizationCenter.shared.authorizationStatus == .approved else {
+            if let store = try? SelectionStore() { try? store.remove() }
+            throw SalahLockNativeError.authorizationRequired
+        }
+        let store = try SelectionStore()
+        let initial = (try? store.load()?.selection) ?? FamilyActivitySelection()
+        guard let selected = try await SelectionPickerPresenter.shared.present(initial: initial) else {
+            return ["outcome": "cancelled"]
+        }
+        guard AuthorizationCenter.shared.authorizationStatus == .approved else {
+            try? store.remove()
+            throw SalahLockNativeError.authorizationRequired
+        }
+        let counts = self.counts(selected)
+        let isEmpty = counts.values.allSatisfy { $0 == 0 }
+        if isEmpty {
+            try store.remove()
+            return ["outcome": "confirmed", "reference": NSNull(), "counts": counts]
+        }
+        let stored = try store.save(selected)
+        return ["outcome": "confirmed", "reference": stored.reference.uuidString, "counts": counts]
+    }
+
+    @MainActor
+    private func clearLocalData() throws -> [String: Any] {
+        guard !pickerInProgress else { throw LocalDataResetError.pickerInProgress }
+        let release = RestrictionReleaseService().releaseOwnRestriction()
+        guard release.releasedOwnStore else { throw LocalDataResetError.releaseFailed }
+
+        let activityCenter = DeviceActivityCenter()
+        let ownedActivities = activityCenter.activities.filter {
+            RestrictionStateStore.isOwnedActivityName($0.rawValue)
+        }
+        if !ownedActivities.isEmpty {
+            activityCenter.stopMonitoring(ownedActivities)
+        }
+        guard !activityCenter.activities.contains(where: {
+            RestrictionStateStore.isOwnedActivityName($0.rawValue)
+        }) else { throw LocalDataResetError.ownedActivityStillRunning }
+
+        let selectionStore = try SelectionStore()
+        let restrictionStore = try RestrictionStateStore()
+        try selectionStore.remove()
+        try restrictionStore.remove()
+        guard try selectionStore.load() == nil,
+              try restrictionStore.load() == nil else {
+            throw LocalDataResetError.verificationFailed
+        }
+        return [
+            "cleared": true,
+            "scope": "ummah-os-salah-lock-local-data-only",
+            "restrictions": "unverified"
+        ]
     }
 
     @MainActor
@@ -87,4 +134,11 @@ public final class UmmahOSSalahLockModule: Module {
             "webDomains": selection.webDomainTokens.count
         ]
     }
+}
+
+private enum LocalDataResetError: Error {
+    case pickerInProgress
+    case releaseFailed
+    case ownedActivityStillRunning
+    case verificationFailed
 }

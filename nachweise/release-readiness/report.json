@@ -1,0 +1,160 @@
+{
+  "captures": [
+    {
+      "file": "privacy-320.png",
+      "width": 320,
+      "height": 720,
+      "mobile": true,
+      "textFactor": 1,
+      "innerWidth": 320,
+      "pageWidth": 320,
+      "dialogWithinViewport": true,
+      "closeTouchTarget": {
+        "width": 44,
+        "height": 44
+      },
+      "scrollable": true,
+      "scrollMetrics": {
+        "top": 88,
+        "clientHeight": 480,
+        "scrollHeight": 568,
+        "rectTop": 214.40625,
+        "rectBottom": 694
+      },
+      "targetRect": {
+        "top": 479.40625,
+        "bottom": 689.40625,
+        "height": 210
+      },
+      "lastPrivacyTextReachable": true,
+      "focusedLabel": "",
+      "controlsOutsideViewport": []
+    },
+    {
+      "file": "privacy-390.png",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "textFactor": 1,
+      "innerWidth": 390,
+      "pageWidth": 390,
+      "dialogWithinViewport": true,
+      "closeTouchTarget": {
+        "width": 44,
+        "height": 44
+      },
+      "scrollable": true,
+      "scrollMetrics": {
+        "top": 0,
+        "clientHeight": 578,
+        "scrollHeight": 578,
+        "rectTop": 240.375,
+        "rectBottom": 818
+      },
+      "targetRect": {
+        "top": 605.375,
+        "bottom": 812.375,
+        "height": 207
+      },
+      "lastPrivacyTextReachable": true,
+      "focusedLabel": "",
+      "controlsOutsideViewport": []
+    },
+    {
+      "file": "privacy-desktop.png",
+      "width": 1280,
+      "height": 900,
+      "mobile": false,
+      "textFactor": 1,
+      "innerWidth": 1280,
+      "pageWidth": 1280,
+      "dialogWithinViewport": true,
+      "closeTouchTarget": {
+        "width": 44,
+        "height": 44
+      },
+      "scrollable": true,
+      "scrollMetrics": {
+        "top": 0,
+        "clientHeight": 416,
+        "scrollHeight": 416,
+        "rectTop": 457.640625,
+        "rectBottom": 874
+      },
+      "targetRect": {
+        "top": 753.640625,
+        "bottom": 868.640625,
+        "height": 115
+      },
+      "lastPrivacyTextReachable": true,
+      "focusedLabel": "",
+      "controlsOutsideViewport": []
+    },
+    {
+      "file": "privacy-desktop-200-percent-zoom.png",
+      "width": 640,
+      "height": 450,
+      "mobile": false,
+      "textFactor": 1,
+      "innerWidth": 640,
+      "pageWidth": 640,
+      "dialogWithinViewport": true,
+      "closeTouchTarget": {
+        "width": 44,
+        "height": 44
+      },
+      "scrollable": true,
+      "scrollMetrics": {
+        "top": 146,
+        "clientHeight": 271,
+        "scrollHeight": 417,
+        "rectTop": 153,
+        "rectBottom": 424
+      },
+      "targetRect": {
+        "top": 303,
+        "bottom": 418,
+        "height": 115
+      },
+      "lastPrivacyTextReachable": true,
+      "focusedLabel": "",
+      "controlsOutsideViewport": []
+    },
+    {
+      "file": "privacy-iphone-large-text-200-percent.png",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "textFactor": 2,
+      "innerWidth": 390,
+      "pageWidth": 390,
+      "dialogWithinViewport": true,
+      "closeTouchTarget": {
+        "width": 44,
+        "height": 44
+      },
+      "scrollable": true,
+      "scrollMetrics": {
+        "top": 1319,
+        "clientHeight": 394,
+        "scrollHeight": 1713,
+        "rectTop": 424.28125,
+        "rectBottom": 818
+      },
+      "targetRect": {
+        "top": -107.71875,
+        "bottom": 812.28125,
+        "height": 920
+      },
+      "lastPrivacyTextReachable": true,
+      "focusedLabel": "",
+      "controlsOutsideViewport": []
+    }
+  ],
+  "keyboard": {
+    "initialFocus": "Dialog schliessen",
+    "escapeClosed": true,
+    "returnedFocus": "Details zu deinen Daten öffnen"
+  },
+  "runtimeErrors": []
+}

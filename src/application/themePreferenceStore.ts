@@ -80,6 +80,20 @@ export class ThemePreferenceStore {
     return promise;
   }
 
+  async drainWrites(): Promise<void> {
+    if (this.loadPromise) await this.loadPromise;
+    while (this.latestPending) await this.latestPending.promise;
+    await this.writeQueue;
+  }
+
+  resetMemory(): void {
+    this.committedPreference = 'system';
+    this.initialized = true;
+    this.loadSucceeded = true;
+    this.latestPending = null;
+    this.update({ preference: 'system', error: null });
+  }
+
   private enqueueSave(request: number, next: ThemePreference): Promise<void> {
     const write = this.writeQueue.then(() => this.repository.save(next));
     const result = write.then(() => {

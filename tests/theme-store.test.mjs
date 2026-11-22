@@ -262,3 +262,21 @@ test('runtime-invalid theme values are normalized consistently before display an
   controlled.writes[0].resolve();
   await saving;
 });
+
+test('drain waits for loading and a preference queued before its repository write', async () => {
+  const controlled = controlledRepository('system');
+  const store = new ThemePreferenceStore(controlled.repository);
+  const saving = store.setPreference('dark');
+  let drained = false;
+  const draining = store.drainWrites().then(() => { drained = true; });
+
+  await nextTurn();
+  assert.equal(drained, false);
+  assert.equal(controlled.writes.length, 0);
+  controlled.resolveLoad();
+  await untilWriteCount(controlled.writes, 1);
+  assert.equal(drained, false);
+  controlled.writes[0].resolve();
+  await Promise.all([saving, draining]);
+  assert.equal(drained, true);
+});

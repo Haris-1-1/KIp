@@ -4,7 +4,7 @@ import { isFocusSession } from '../engines/focus/focusEngine.ts';
 import { FOCUS_STATISTICS_RETENTION_DAYS, isFocusDayActivity } from '../engines/focus/focusStatistics.ts';
 import type { FocusStatistics } from '../features/focus/statisticsTypes.ts';
 
-const FOCUS_STATISTICS_KEY = 'ummah-os.focus-statistics.v1';
+export const FOCUS_STATISTICS_KEY = 'ummah-os.focus-statistics.v1';
 
 export interface FocusPersistence {
   statistics: FocusStatistics;

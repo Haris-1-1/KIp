@@ -34,6 +34,13 @@ export interface NativeRestrictionReleaseResult {
   readonly restrictions: 'unverified';
 }
 
+export interface NativeLocalDataResetResult {
+  readonly cleared: true;
+  /** Confirmation covers only UmmahOS's fixed native Salah-lock data. */
+  readonly scope: 'ummah-os-salah-lock-local-data-only';
+  readonly restrictions: 'unverified';
+}
+
 /** FamilyActivitySelection and every token stay in Swift. */
 export interface IosScreenTimeBridge {
   getCapability(): Promise<ScreenTimeCapability>;
@@ -44,4 +51,5 @@ export interface IosScreenTimeBridge {
     sessionId: string,
     reason: SalahLockReleaseReason,
   ): Promise<NativeRestrictionReleaseResult>;
+  clearLocalData(): Promise<NativeLocalDataResetResult>;
 }

@@ -9,6 +9,7 @@ import { Collapsible } from '../components/Collapsible';
 import { DetailsDisclosure } from '../components/DetailsDisclosure';
 import { DisclosureChevron } from '../components/DisclosureChevron';
 import { createThemedStyles, useTheme } from '../theme';
+import { openExternalLink } from '../../platform/externalLinks';
 
 const cantons = [...new Set(MOSQUES.map((mosque) => mosque.canton))].sort();
 const cities = [...new Set(MOSQUES.map((mosque) => mosque.city))].sort((left, right) =>
@@ -91,8 +92,12 @@ export function MosquesScreen({ favorites }: { favorites: ReturnType<typeof useM
   const results = filterMosques(MOSQUES, query, canton, favoritesOnly, favorites.ids);
   const friday = dateLabel(nextFridayDay(now));
   async function open(url: string) {
-    try { await Linking.openURL(url); setLinkError(null); }
-    catch { setLinkError('Der Link konnte nicht geöffnet werden. Bitte versuche es erneut.'); }
+    const result = await openExternalLink(url, Linking.openURL);
+    setLinkError(result.ok
+      ? null
+      : result.reason === 'not-allowed'
+        ? 'Dieser externe Link ist nicht als erwartetes öffentliches HTTPS-Ziel freigegeben.'
+        : 'Der externe Link konnte nicht geöffnet werden. Bitte versuche es erneut.');
   }
   return <>
     <Card hero>

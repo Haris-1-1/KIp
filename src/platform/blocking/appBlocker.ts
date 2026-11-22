@@ -10,6 +10,7 @@ export interface AppBlocker {
   selectApps(): Promise<NativeAppSelection>;
   schedule(plan: SalahLockPlan): Promise<void>;
   release(sessionId: string, reason: SalahLockReleaseReason): Promise<void>;
+  clearLocalData(): Promise<void>;
 }
 
 const unavailable: BlockingCapability = {
@@ -70,6 +71,18 @@ function validateReleaseResult(value: unknown): void {
   }
 }
 
+function validateLocalDataResetResult(value: unknown): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Ungültige native Löschbestätigung.');
+  }
+  const result = value as Record<string, unknown>;
+  if (Object.keys(result).length !== 3 || result.cleared !== true
+    || result.scope !== 'ummah-os-salah-lock-local-data-only'
+    || result.restrictions !== 'unverified') {
+    throw new Error('Ungültige native Löschbestätigung.');
+  }
+}
+
 export function createIosSelectionAppBlocker(bridge: IosScreenTimeBridge): AppBlocker {
   return {
     async getCapability() { return validateCapability(await bridge.getCapability()); },
@@ -81,6 +94,9 @@ export function createIosSelectionAppBlocker(bridge: IosScreenTimeBridge): AppBl
     async release(sessionId, reason) {
       validateReleaseResult(await bridge.cancelRestriction(sessionId, reason));
     },
+    async clearLocalData() {
+      validateLocalDataResetResult(await bridge.clearLocalData());
+    },
   };
 }
 
@@ -90,4 +106,5 @@ export const unavailableAppBlocker: AppBlocker = {
   async selectApps() { throw new Error(unavailable.explanation); },
   async schedule() { throw new Error(unavailable.explanation); },
   async release() { throw new Error(unavailable.explanation); },
+  async clearLocalData() { /* Dieser Build besitzt keine nativen UmmahOS-Sperrdaten. */ },
 };

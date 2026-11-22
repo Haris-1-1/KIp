@@ -282,7 +282,7 @@ an Fachlogik, Speicherformaten, Handlern oder nativen Integrationen.
 
 ## Referenzgestütztes Betterdesign · 15.11.2026
 
-Die Bildreferenzen aus `betterdesign promt/` bestimmen die visuelle Richtung:
+Die Bildreferenzen aus `docs/references/design/betterdesign-prompt/` bestimmen die visuelle Richtung:
 warme Cremeflächen, Salbei- und Smaragdgrün, grosse Serifentitel, ruhige
 Vollflächen und eine fest verankerte untere Navigation. Die Datei
 `UmmahOS-Codex-Prompt (2).md` enthält trotz ihrer Endung ein PNG und wurde daher
@@ -340,7 +340,7 @@ Dynamic Type, VoiceOver und echten Safe Areas.
 
 ## Vollstaendiger Abgleich der aktualisierten Referenzen · 15.11.2026
 
-Nach dem Austausch der Bilder unter `betterdesign promt/` wurde die Zuordnung
+Nach dem Austausch der Bilder unter `docs/references/design/betterdesign-prompt/` wurde die Zuordnung
 erneut anhand des sichtbaren Inhalts statt der teils vertauschten Dateinamen
 vorgenommen. Shell, Heute, Fokus, Entdecken und Einstellungen verwenden nun
 durchgaengig die aktualisierte Creme-, Salbei- und Smaragdgestaltung. Die

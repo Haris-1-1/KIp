@@ -82,10 +82,14 @@ ummah-os/
   archiv/ai/                 Pausierter Chatbot-/AI-Bereich
   tests/                    Tests fuer Fachlogik und Datengrenzen
   docs/
+    README.md               Wegweiser fuer Produkt-, Design-, Security- und KIP-Unterlagen
     concepts/               Produktkonzepte aller Bereiche
     architecture/           Struktur und Abhaengigkeitsregeln
     security/               Risiken, Schutzmassnahmen, Package-Audit
-    references/             Technische Quellen- und Lizenzhinweise
+    references/             Quellen, Lizenzen und historische Designreferenzen
+    kip/                    Produktnahe KIP-Nachweise; Hauptdokumentation bleibt extern
+  nachweise/                Screenshots und Berichte, nach Prueflauf gruppiert
+  scripts/                  Wiederholbare Build- und UI-Pruefungen
   assets/                   Bilder, Icons, Fonts und Audio
   .vscode/                  Projekteinstellungen fuer VS Code
 ```

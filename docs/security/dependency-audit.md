@@ -1,31 +1,90 @@
-# Abhaengigkeitspruefung · 22.10.2026
+# Abhaengigkeits- und Release-Pruefung · 23.11.2026
 
-Basis: Expo SDK 58.0.17, React Native 0.88.0 und dazu passende Versionen ueber
-`expo install --fix`. `package-lock.json` ist Teil des Projekts; eine frische
-Installation verwendet `npm ci`.
+## Reproduzierbare Installation
 
-Das Projekt wurde am 22.10.2026 schrittweise von Expo SDK 57 auf SDK 58
-aktualisiert. `npx expo install --fix` richtete Expo-, React- und
-React-Native-Pakete aufeinander aus; `npx expo-doctor` bestand danach 20 von 20
-Pruefungen. `npm audit fix --force` wurde nicht ausgefuehrt, weil npm als
-Abhilfe weiterhin inkompatible Wechsel zu Expo 44 beziehungsweise React Native
-0.72 vorschlug.
+- Node-Anforderung: `>=24.13.0`
+- Paketmanager-Grundlage: das versionierte `package-lock.json`
+- Expo wurde innerhalb von SDK 58 von `58.0.25` auf den von Expo Doctor
+  erwarteten Patchstand `58.0.26` aktualisiert.
+- `npm ls --depth=0`: erfolgreich, keine `extraneous` oder fehlenden direkten
+  Abhaengigkeiten. Insbesondere wird `@expo/vector-icons` nicht mehr benoetigt.
+- `npx expo-doctor`: 20/20 Pruefungen bestanden.
 
-## Dokumentierter Befund
+Ein erfolgreicher Build ersetzt weder den Dependency-Audit noch echte
+iPhone-Tests.
 
-15 Package-Meldungen: **15 high, 0 moderate, 0 critical**. Mehrere transitive
-Meldungen betreffen dieselben Grundprobleme und sind nicht 15 unabhaengige
-App-Code-Fehler.
+## Ausgefuehrte Release-Verifikation
 
-- `braces`: GHSA-vfj7-8cjw-p6xm, ueber micromatch und Metro.
-- `node-forge`: GHSA-86w9-cpqp-85rv, ueber Expo CLI/Code Signing.
+- `npm run check`: TypeScript und **236/236 Tests** bestanden.
+- `npm run build:web`: erfolgreich, 435 Module gebuendelt; das exportierte
+  Web-JavaScript umfasst rund 927 KB.
+- Isolierte temporaere Kopie ohne vorhandenes `node_modules`: `npm ci`
+  installierte 487 Pakete aus dem Lockfile. Anschliessend bestanden dort
+  erneut `npm run check` mit 236/236 Tests, `npm run build:web` und
+  `npm ls --depth=0`.
+- Lokaler Headless-Edge-Lauf: Datenschutzhinweise bei 320 px, 390 px und
+  Desktopbreite, ein 1280-px-Desktop als 640-CSS-px-Aequivalent fuer 200 %
+  Browserzoom sowie eine 200-%-Grossschrift-Simulation geprueft. Der Dialog
+  blieb horizontal ohne Ueberlauf, scrollbar und bis zum letzten Hinweis
+  erreichbar. Schliessen mit Escape und Fokusrueckgabe zum Ausloeser wurden
+  bestaetigt; keine Browser-Runtime-Fehler. Der maschinenlesbare Bericht und
+  die fuenf Screenshots liegen unter `nachweise/release-readiness/`.
 
-Die Pfade betreffen insbesondere Build- und Entwicklungswerkzeuge. Das ist
-keine Bewertung, dass alle Meldungen im konkreten Setup harmlos sind.
-Erreichbarkeit und geeignete gepatchte Versionen muessen vor einem Release
-erneut geprueft werden. Keine pauschalen Overrides oder inkompatiblen
-Downgrades fuer unbekannte Major-Versionen hinzufuegen.
+Grenze: Die Grossschriftpruefung ist ein Web-Reflow-Stresstest, kein echter
+iPhone-Dynamic-Type-, VoiceOver- oder signierter Custom-Build-Test. Swift wurde
+in dieser Windows-Umgebung nicht kompiliert.
 
-Wiederholbare Pruefung: `npm audit`. Ein erfolgreicher Typecheck, Test oder
-Build bedeutet nicht, dass der Audit bestanden wurde. Datum und Zahlen nach
-jeder erneuten Pruefung aktualisieren.
+## npm-Audit
+
+Ausgefuehrt: `npm audit --omit=dev` mit erreichbarer npm-Registry.
+
+Ergebnis: **3 moderate, 0 high, 0 critical**. Alle drei Meldungen gehen auf
+`minimatch` (GHSA-g3hv-75wg-m249) im transitiven Pfad
+`expo` -> `@expo/fingerprint` -> `minimatch` zurueck. npm bietet nur
+`npm audit fix --force` an und wuerde dabei Expo 52 installieren. Dieser
+inkompatible Major-Downgrade wurde bewusst nicht ausgefuehrt. Es wurden weder
+pauschale Overrides noch ein erzwungener Fix gesetzt.
+
+Der Befund betrifft die aktuelle Expo-Werkzeugkette und bleibt bis zu einem
+kompatiblen Upstream-Update offen. Das ist keine Behauptung, die Meldung sei
+harmlos.
+
+## Secrets-Pruefung
+
+Git-erfasste Dateien wurden auf typische Secret-Dateinamen sowie Signaturen fuer
+private Schluessel, AWS-, Google-, GitHub- und OpenAI-Schluessel und gaengige
+API-Key-/Client-Secret-Zuweisungen geprueft. Ergebnis: keine geheimen Werte und
+keine verdaechtigen Dateinamen. Ein Inhaltstreffer in `tests/settings.test.mjs`
+wurde als absichtliches Dummy-Feld eines Negativtests bestaetigt; der Parser
+prueft dort gerade, dass ein unbekanntes `apiKey`-Feld nicht gespeichert wird.
+Werte werden bei dieser Pruefung absichtlich nicht ausgegeben. Das ersetzt
+keine Historienpruefung eines spaeter veroeffentlichten Repositories und keinen
+Provider-seitigen Secret-Scanner.
+
+## Runtime-Pakete und Lizenzmetadaten
+
+Die direkten Runtime-Abhaengigkeiten sind: `@expo/metro-runtime`,
+`@react-native-async-storage/async-storage`, `expo`, `expo-font`,
+`expo-navigation-bar`, `expo-notifications`, `expo-splash-screen`,
+`expo-status-bar`, `expo-system-ui`, `react`, `react-dom`, `react-native`,
+`react-native-safe-area-context` und `react-native-web`. Alle 14 deklarieren in
+der installierten Version MIT als Lizenz.
+
+Das Produktionsinventar aus `package-lock.json` umfasst 507 direkte und
+transitive Eintraege ohne `dev`-Markierung. Die Lockfile-Metadaten enthalten
+fuer alle einen Lizenzwert: 438 MIT, 28 ISC, 12 MPL-2.0, 8 Apache-2.0,
+7 BSD-3-Clause, 3 BSD-2-Clause, 2 Unlicense, 2 BlueOak-1.0.0,
+2 `(MIT OR CC0-1.0)` sowie je 1 Python-2.0, `(MIT OR Apache-2.0)`, 0BSD,
+CC-BY-4.0 und `(BSD-3-Clause OR GPL-2.0)`. Das Lockfile bleibt die exakte,
+versionierte Paketliste mit Integritaetswerten. Paketmetadaten sind ein
+technisches Inventar, keine abschliessende rechtliche Lizenzbewertung.
+
+Wiederholbare Befehle:
+
+```text
+npm ls --depth=0
+npm audit --omit=dev
+npx expo-doctor
+npm run check
+npm run build:web
+```

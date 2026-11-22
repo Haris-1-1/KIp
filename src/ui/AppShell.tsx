@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import { useUmmahApp } from '../application/useUmmahApp';
 import { PRAYER_NAMES } from '../core/types';
 import { useLearning } from '../application/useLearning';
@@ -25,6 +24,7 @@ import { ActiveHighlight, MotionProvider, MotionView } from './components/Motion
 import { LevelUpNotice } from './components/LevelUpNotice';
 import { Button } from './components/Button';
 import { Card } from './components/Card';
+import { DisclosureChevron } from './components/DisclosureChevron';
 
 const TABS = [
   { id: 'dashboard', label: 'Heute', visibleLabel: 'Heute' },
@@ -73,14 +73,23 @@ function TabIcon({ id, active }: { id: TabId; active: boolean }) {
 }
 
 export function AppShell() {
-  return <MotionProvider><AppContent /></MotionProvider>;
+  const [resetGeneration, setResetGeneration] = useState(0);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  return <MotionProvider><AppContent key={resetGeneration} resetNotice={resetNotice}
+    onLocalResetComplete={(message) => {
+      setResetNotice(message);
+      setResetGeneration((current) => current + 1);
+    }} /></MotionProvider>;
 }
 
-function AppContent() {
-  const { styles, colors } = useTheme();
+function AppContent({ resetNotice, onLocalResetComplete }: {
+  resetNotice: string | null;
+  onLocalResetComplete: (message: string) => void;
+}) {
+  const { styles } = useTheme();
   const layout = useResponsiveLayout();
   const insets = useSafeAreaInsets();
-  const app = useUmmahApp();
+  const app = useUmmahApp(onLocalResetComplete);
   const learning = useLearning();
   const companion = useCompanion(learning.progress.xp, learning.ready);
   const mosqueFavorites = useMosqueFavorites();
@@ -123,6 +132,7 @@ function AppContent() {
     <View style={styles.content}><Text style={styles.muted}>Deine App wird vorbereitet …</Text></View>
   </SafeAreaView>;
   if (!personal.preferences.onboardingCompleted && !app.hadStoredSettings) return <OnboardingScreen app={app} personal={personal}
+    resetNotice={resetNotice}
     onComplete={(preferredArea) => {
       if (preferredArea === 'learning') openModule('learning');
       else { setTab('focus'); scrollToTop(); }
@@ -155,8 +165,8 @@ function AppContent() {
                 alignItems: 'center', gap: layout.compact ? 4 : 6 },
               pressed && styles.secondaryButtonPressed,
               focusedControl === 'location' && styles.focusRing]}>
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.text}>{app.settings.city}</Text>
-            <Ionicons name="chevron-down" size={16} color={colors.muted} />
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.6} style={styles.text}>{app.settings.city}</Text>
+            <DisclosureChevron expanded={cityPickerOpen} />
           </Pressable>
         </View>
         {cityPickerOpen && <CityPicker selectedCity={app.settings.city} onSelect={(city) => {
@@ -188,7 +198,9 @@ function AppContent() {
             ramadanGoals={ramadanGoals} knowledgeBookmarks={knowledgeBookmarks}
             app={app} onNavigate={scrollToTop}
             lumiFeedbackEnabled={personal.preferences.lumiFeedbackEnabled} />
-            : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section} />}
+            : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section}
+              localDataBusy={learning.saving || companion.saving || mosqueFavorites.saving
+                || ramadanGoals.saving || knowledgeBookmarks.saving || personal.saving} />}
         </MotionView>
       </ScrollView>
       <View style={[styles.tabsFrame, {
@@ -216,7 +228,7 @@ function AppContent() {
               focusedControl === item.id && styles.focusRing]}>
             <ActiveHighlight active={active} style={styles.tabActive} />
             <TabIcon id={item.id} active={active} />
-            <Text adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.1} numberOfLines={1}
+            <Text maxFontSizeMultiplier={1.6} numberOfLines={2}
               style={[styles.tabText, active && styles.tabActiveText]}>{item.visibleLabel}</Text>
           </Pressable>;
         })}</View>
@@ -225,10 +237,11 @@ function AppContent() {
   );
 }
 
-function OnboardingScreen({ app, personal, onComplete }: {
+function OnboardingScreen({ app, personal, onComplete, resetNotice }: {
   app: ReturnType<typeof useUmmahApp>;
   personal: PersonalPreferencesApp;
   onComplete: (area: PreferredArea) => void;
+  resetNotice: string | null;
 }) {
   const { styles } = useTheme();
   const [city, setCity] = useState(app.settings.city);
@@ -246,6 +259,7 @@ function OnboardingScreen({ app, personal, onComplete }: {
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.1} style={styles.title}>Was passt heute zu dir?</Text>
         <Text style={styles.muted}>Wähle deine Stadt und einen ersten Bereich. Erinnerungen kannst du später einrichten.</Text>
       </Card>
+      {resetNotice ? <Text accessibilityRole="alert" style={styles.notice}>{resetNotice}</Text> : null}
       <Card>
         <Text accessibilityRole="header" style={styles.text}>1. Deine Stadt</Text>
         <View style={styles.wrap}>{SWISS_CITIES.map((item) => <Button key={item.name} compact secondary
@@ -287,11 +301,11 @@ function MiniPrayerStrip({ app }: { app: ReturnType<typeof useUmmahApp> }) {
       const active = prayer.at === app.nextPrayer.at;
       return <View key={prayer.id} accessible={false}
         style={[mini.cell, active && mini.cellActive]}>
-        <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+        <Text maxFontSizeMultiplier={1.6} adjustsFontSizeToFit minimumFontScale={0.8}
           numberOfLines={1} style={[mini.label, active && mini.activeText]}>
           {PRAYER_NAMES[prayer.id]}
         </Text>
-        <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+        <Text maxFontSizeMultiplier={1.6} adjustsFontSizeToFit minimumFontScale={0.8}
           numberOfLines={1} style={[mini.time, active && mini.activeText]}>
           {clockTime(prayer.at)}
         </Text>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createDefaultSettings } from '../core/defaults';
 import { swissDay } from '../core/swissCalendar';
 import type { FocusSession, Settings } from '../core/types';
@@ -24,8 +25,11 @@ import type { NotificationPermission } from '../platform/notifications/notificat
 import { parseSettings } from '../security/validateSettings';
 import { useFocusStatistics } from './useFocusStatistics';
 import { applyNativeAppSelection } from './applyNativeAppSelection';
+import { createLocalDataResetCoordinator, type LocalDataResetResult } from './localDataReset';
+import { personalPreferencesStore } from './personalPreferencesStore';
+import { themePreferenceStore } from './themePreferenceStore';
 
-export function useUmmahApp() {
+export function useUmmahApp(onLocalResetComplete?: (message: string) => void) {
   const [settings, setSettings] = useState(createDefaultSettings);
   const [hadStoredSettings, setHadStoredSettings] = useState(false);
   const [ready, setReady] = useState(false);
@@ -54,11 +58,80 @@ export function useUmmahApp() {
   const salahLockStateRef = useRef<SalahLockRuntimeState>(salahLockState);
   const sessionRef = useRef<FocusSession | null>(null);
   const settingsRef = useRef(settings);
+  const resetModeRef = useRef(false);
+  const resetCallRef = useRef<Promise<LocalDataResetResult> | null>(null);
+  const resetContextRef = useRef({
+    externalBusy: false,
+    focusBusy: false,
+    focusPending: 0,
+    focusReady: false,
+    interactiveBusy: 0,
+  });
   const focusActivity = useFocusStatistics();
+  resetContextRef.current = {
+    ...resetContextRef.current,
+    focusBusy: focusActivity.busy,
+    focusPending: focusActivity.pendingCount,
+    focusReady: focusActivity.ready && focusActivity.available,
+  };
+
+  const resetCoordinatorRef = useRef<ReturnType<typeof createLocalDataResetCoordinator> | null>(null);
+  if (!resetCoordinatorRef.current) resetCoordinatorRef.current = createLocalDataResetCoordinator({
+    storage: AsyncStorage,
+    canReset: () => {
+      const context = resetContextRef.current;
+      if (!context.focusReady || context.focusBusy || context.focusPending > 0
+        || context.externalBusy || context.interactiveBusy > 0) {
+        return { allowed: false, message: 'Bitte warte, bis alle lokalen Speichervorgänge abgeschlossen sind.' };
+      }
+      if (sessionRef.current) {
+        return { allowed: false, message: 'Beende zuerst die laufende oder pausierte Fokus-Sitzung.' };
+      }
+      const nativeState = salahLockStateRef.current;
+      if (nativeState.status === 'scheduled' || nativeState.status === 'active') {
+        return { allowed: false, message: 'Die Daten können während einer nativen Sperrsitzung nicht sicher gelöscht werden.' };
+      }
+      return { allowed: true };
+    },
+    drainWrites: async () => {
+      await Promise.all([
+        saveQueue.current,
+        notificationQueue.current,
+        blockerQueue.current,
+        themePreferenceStore.drainWrites(),
+        personalPreferencesStore.drainWrites(),
+      ]);
+    },
+    cancelOwnedPrayerNotifications: async () => {
+      if (notificationScheduler.supported) await notificationScheduler.cancelAll();
+    },
+    clearNativeLocalData: () => appBlocker.clearLocalData(),
+    onResetLock: () => {
+      resetModeRef.current = true;
+      notificationSyncVersion.current += 1;
+      blockerSyncVersion.current += 1;
+    },
+    onAbortBeforeDestructive: () => { resetModeRef.current = false; },
+    onDestructivePhase: () => undefined,
+    resetMemory: () => {
+      personalPreferencesStore.resetMemory();
+      themePreferenceStore.resetMemory();
+    },
+  });
 
   useEffect(() => { salahLockStateRef.current = salahLockState; }, [salahLockState]);
   useEffect(() => { settingsRef.current = settings; }, [settings]);
   useEffect(() => { sessionRef.current = focusActivity.session; }, [focusActivity.session]);
+
+  function beginInteractiveMutation(): boolean {
+    if (resetModeRef.current) return false;
+    resetContextRef.current.interactiveBusy += 1;
+    return true;
+  }
+
+  function endInteractiveMutation(): void {
+    resetContextRef.current.interactiveBusy = Math.max(0, resetContextRef.current.interactiveBusy - 1);
+  }
 
   useEffect(() => {
     const restored = focusActivity.session;
@@ -128,7 +201,7 @@ export function useUmmahApp() {
 
   function updateSettings(next: Settings): Promise<boolean> {
     const validated = parseSettings(next);
-    if (!ready || !validated) return Promise.resolve(false);
+    if (!ready || resetModeRef.current || !validated) return Promise.resolve(false);
     setSettings(validated);
     settingsRef.current = validated;
     // Schreibvorgaenge der Reihe nach: schnelle Klicks duerfen alte Werte nicht nachschreiben.
@@ -156,7 +229,8 @@ export function useUmmahApp() {
 
   async function startDemo() {
     const time = Date.now();
-    if (!ready || !focusActivity.canStart() || isPaused(pauseUntil, time) || sessionRef.current) return;
+    if (!ready || !focusActivity.canStart() || isPaused(pauseUntil, time) || sessionRef.current
+      || !beginInteractiveMutation()) return;
     setNow(time);
     try {
       const next = startFocus(settings, time, createFocusSessionId(time, Math.random()));
@@ -168,6 +242,7 @@ export function useUmmahApp() {
       }
     }
     catch (error) { setNotice(error instanceof Error ? error.message : 'Start fehlgeschlagen.'); }
+    finally { endInteractiveMutation(); }
   }
 
   async function finishDemo(
@@ -175,14 +250,17 @@ export function useUmmahApp() {
     interruption: 'ended-early' | 'paused',
     endedAt: number,
   ) {
-    if (sessionRef.current?.id !== current.id) return;
-    const result = await focusActivity.finish(current.id, interruption, endedAt);
-    if (!result) return;
-    sessionRef.current = null;
-    setLastFocusResult(result);
+    if (sessionRef.current?.id !== current.id || !beginInteractiveMutation()) return;
+    try {
+      const result = await focusActivity.finish(current.id, interruption, endedAt);
+      if (!result) return;
+      sessionRef.current = null;
+      setLastFocusResult(result);
+    } finally { endInteractiveMutation(); }
   }
 
   function endDemo() {
+    if (resetModeRef.current) return;
     const current = sessionRef.current;
     if (!current) return;
     const time = Date.now();
@@ -192,20 +270,24 @@ export function useUmmahApp() {
 
   async function pauseDemo() {
     const current = sessionRef.current;
-    if (!current || current.pausedAt !== null) return;
+    if (!current || current.pausedAt !== null || !beginInteractiveMutation()) return;
     const time = Date.now();
     setNow(time);
-    const confirmed = await focusActivity.pause(current.id, time);
-    if (confirmed) sessionRef.current = confirmed;
+    try {
+      const confirmed = await focusActivity.pause(current.id, time);
+      if (confirmed) sessionRef.current = confirmed;
+    } finally { endInteractiveMutation(); }
   }
 
   async function resumeDemo() {
     const current = sessionRef.current;
-    if (!current || current.pausedAt === null) return;
+    if (!current || current.pausedAt === null || !beginInteractiveMutation()) return;
     const time = Date.now();
     setNow(time);
-    const confirmed = await focusActivity.resume(current.id, time);
-    if (confirmed) sessionRef.current = confirmed;
+    try {
+      const confirmed = await focusActivity.resume(current.id, time);
+      if (confirmed) sessionRef.current = confirmed;
+    } finally { endInteractiveMutation(); }
   }
 
   // Prayer times are minute-granular. Keep the live countdown at one-second
@@ -240,6 +322,7 @@ export function useUmmahApp() {
   const notificationPlanKey = notificationPlan.map((item) => item.id).join('|');
 
   useEffect(() => {
+    if (resetModeRef.current) return;
     const version = ++notificationSyncVersion.current;
     if (!ready || notificationPermission !== 'granted') {
       setNotificationSchedule({ status: 'idle', count: 0, through: null });
@@ -276,6 +359,7 @@ export function useUmmahApp() {
   }, [now, blockingCapability.restrictions]);
 
   useEffect(() => {
+    if (resetModeRef.current) return;
     const version = ++blockerSyncVersion.current;
     if (!ready) return;
     const current = salahLockStateRef.current;
@@ -342,7 +426,7 @@ export function useUmmahApp() {
   }, [salahLockState]);
 
   async function requestNotificationPermission() {
-    if (!notificationScheduler.supported) return;
+    if (!notificationScheduler.supported || !beginInteractiveMutation()) return;
     try {
       const permission = await notificationScheduler.requestPermission();
       setNotificationPermission(permission);
@@ -353,18 +437,20 @@ export function useUmmahApp() {
       }
     } catch {
       setNotice('Benachrichtigungsberechtigung konnte nicht angefragt werden.');
-    }
+    } finally { endInteractiveMutation(); }
   }
 
   async function requestBlockingPermission() {
+    if (!beginInteractiveMutation()) return;
     try {
       setBlockingCapability(await appBlocker.requestPermission());
     } catch {
       setBlockingCapability((current) => ({ ...current, restrictions: 'unavailable', explanation: 'Screen-Time-Berechtigung konnte nicht angefragt werden.' }));
-    }
+    } finally { endInteractiveMutation(); }
   }
 
   async function selectNativeApps() {
+    if (!beginInteractiveMutation()) return;
     try {
       const selection = await appBlocker.selectApps();
       if (selection.outcome === 'cancelled') return;
@@ -373,45 +459,82 @@ export function useUmmahApp() {
       setBlockingCapability(await appBlocker.getCapability());
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Native App-Auswahl ist nicht verfügbar.');
-    }
+    } finally { endInteractiveMutation(); }
   }
 
   function releaseNativeLock() {
+    if (resetModeRef.current) return;
     const current = salahLockStateRef.current;
     const sessionId = current.status === 'scheduled' || current.status === 'active' ? current.plan.sessionId : null;
     setSalahLockState(releaseSalahLock(Date.now(), 'manual', sessionId));
   }
 
   async function pauseForHour() {
+    if (!beginInteractiveMutation()) return;
     const time = Date.now();
-    const current = salahLockStateRef.current;
-    if (current.status === 'scheduled' || current.status === 'active') {
-      const plan = current.plan;
-      blockerQueue.current = blockerQueue.current
-        .then(() => appBlocker.release(plan.sessionId, 'paused'))
-        .catch((error) => {
-          setSalahLockState(failSalahLock(Date.now(), error instanceof Error ? error.message : 'Native Freigabe fehlgeschlagen.'));
-        });
+    try {
+      const current = salahLockStateRef.current;
+      if (current.status === 'scheduled' || current.status === 'active') {
+        const plan = current.plan;
+        blockerQueue.current = blockerQueue.current
+          .then(() => appBlocker.release(plan.sessionId, 'paused'))
+          .catch((error) => {
+            setSalahLockState(failSalahLock(Date.now(), error instanceof Error ? error.message : 'Native Freigabe fehlgeschlagen.'));
+          });
+      }
+      const demoSession = sessionRef.current;
+      if (demoSession) {
+        const result = await focusActivity.finish(demoSession.id, 'paused', time);
+        if (result) {
+          sessionRef.current = null;
+          setLastFocusResult(result);
+        }
+      }
+      setPauseUntil(time + 60 * 60_000);
+      setSalahLockState(pauseSalahLock(time, time + 60 * 60_000));
+    } finally {
+      endInteractiveMutation();
     }
-    const demoSession = sessionRef.current;
-    if (demoSession) {
-      await finishDemo(demoSession, 'paused', time);
-    }
-    setPauseUntil(time + 60 * 60_000);
-    setSalahLockState(pauseSalahLock(time, time + 60 * 60_000));
   }
 
   function resume() {
+    if (resetModeRef.current) return;
     setPauseUntil(null);
     setSalahLockState({ status: 'inactive' });
   }
 
   async function retryFocusStatistics() {
-    const result = await focusActivity.retry();
-    if (result) {
-      sessionRef.current = null;
-      setLastFocusResult(result);
-    }
+    if (!beginInteractiveMutation()) return;
+    try {
+      const result = await focusActivity.retry();
+      if (result) {
+        sessionRef.current = null;
+        setLastFocusResult(result);
+      }
+    } finally { endInteractiveMutation(); }
+  }
+
+  async function clearFocusStatistics(): Promise<boolean> {
+    if (sessionRef.current || !beginInteractiveMutation()) return false;
+    try { return await focusActivity.clear(); }
+    finally { endInteractiveMutation(); }
+  }
+
+  function resetAllLocalData(externalBusy = false): Promise<LocalDataResetResult> {
+    if (resetCallRef.current) return resetCallRef.current;
+    resetContextRef.current.externalBusy = externalBusy;
+    const reset = resetCoordinatorRef.current!.reset().then((result) => {
+      if (result.status === 'success') {
+        resetModeRef.current = false;
+        onLocalResetComplete?.(result.message);
+      }
+      return result;
+    }).finally(() => {
+      resetContextRef.current.externalBusy = false;
+      resetCallRef.current = null;
+    });
+    resetCallRef.current = reset;
+    return reset;
   }
 
   return {
@@ -438,7 +561,8 @@ export function useUmmahApp() {
     updateSettings, requestNotificationPermission, requestBlockingPermission, selectNativeApps,
     startDemo, pauseDemo, resumeDemo, pauseForHour, releaseNativeLock,
     endDemo,
-    clearFocusStatistics: () => sessionRef.current ? Promise.resolve(false) : focusActivity.clear(),
+    clearFocusStatistics,
+    resetAllLocalData,
     resume,
   };
 }

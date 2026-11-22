@@ -6,5 +6,11 @@ Konzepten. Religioese Lerninhalte enthalten ihre konkreten Quellen in
 Lizenzen der verwendeten Pakete werden ueber die Paketmetadaten und
 `package-lock.json` nachvollzogen.
 
+Historische visuelle Referenzen sind nach ihrem Zweck gruppiert:
+
+- `design/betterdesign-prompt/`: Referenzbilder und Arbeitsauftrag des Redesigns
+- `design/learning-optimization/`: Referenzbilder fuer den Lernmodus
+- `design/early-concepts/`: fruehe Dashboard- und UI-Entwuerfe
+
 Kurs-, Abgabe- und Reflexionsunterlagen werden ausserhalb dieses
 Produktrepositorys verwaltet.

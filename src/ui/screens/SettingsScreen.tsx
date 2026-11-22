@@ -42,9 +42,10 @@ const CAPABILITY_LABELS = {
   restrictions: { verified: 'Verifiziert', unverified: 'Nicht verifiziert', unavailable: 'Nicht verfügbar' },
 } as const;
 
-export function SettingsScreen({ app, initialSection = null }: {
+export function SettingsScreen({ app, initialSection = null, localDataBusy = false }: {
   app: UmmahApp;
   initialSection?: 'calculation' | null;
+  localDataBusy?: boolean;
 }) {
   const { colors, styles, preference, setPreference, error: themeError } = useTheme();
   const settingsStyles = useSettingsStyles();
@@ -61,6 +62,9 @@ export function SettingsScreen({ app, initialSection = null }: {
   const [focusExpanded, setFocusExpanded] = useState(false);
   const [automationExpanded, setAutomationExpanded] = useState(false);
   const [dataDetailsOpen, setDataDetailsOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<0 | 1 | 2>(0);
+  const [resetting, setResetting] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
   useEffect(() => setCity(app.settings.city), [app.settings.city]);
   const validCity = Boolean(parseSettings({ ...app.settings, city }));
   const cityChanged = city !== app.settings.city;
@@ -311,31 +315,68 @@ export function SettingsScreen({ app, initialSection = null }: {
         <DataFact icon="person" title="Ohne Konto" detail="Keine Cloud und keine Analyse-Tracker" last />
       </View>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: dataDetailsOpen }}
+        accessibilityLabel="Details zu deinen Daten öffnen"
         onPress={() => setDataDetailsOpen(true)} style={({ pressed }) => [
           settingsStyles.dataDetailsButton, pressed && settingsStyles.appearancePressed,
         ]}>
         <Text style={settingsStyles.dataDetailsText}>Details zu deinen Daten</Text>
         <Text accessible={false} style={settingsStyles.dataChevron}>›</Text>
       </Pressable>
+      <View style={settingsStyles.resetArea}>
+        <Button secondary label="Alle lokalen UmmahOS-Daten löschen"
+          disabled={resetting} onPress={() => { setResetMessage(null); setResetStep(1); }} />
+        {resetMessage ? <Text accessibilityRole="alert" style={styles.notice}>{resetMessage}</Text> : null}
+      </View>
     </View>
     <BottomSheetModal visible={dataDetailsOpen} title="Details zu deinen Daten"
       subtitle="Speicherung auf deinem Gerät" onClose={() => setDataDetailsOpen(false)}>
       <View style={settingsStyles.dataDisclosures}>
         <DetailsDisclosure title="Was gespeichert wird" initiallyExpanded>
           <View style={settingsStyles.bulletList}>
-            <Text style={styles.muted}>• Stadt und App-Einstellungen</Text>
-            <Text style={styles.muted}>• Lernfortschritt, Fokuszeit und Charakterauswahl</Text>
+            <Text style={styles.muted}>• Stadt, Theme, Einstellungen und persönliche Präferenzen</Text>
+            <Text style={styles.muted}>• Onboarding, Lernfortschritt, Fokuszeit und Charakter</Text>
             <Text style={styles.muted}>• Moschee-Favoriten, Lesezeichen und Ramadan-Ziele</Text>
           </View>
         </DetailsDisclosure>
         <View style={styles.divider} />
         <DetailsDisclosure title="Was du löschen kannst">
-          <Text style={styles.muted}>Fokus-Statistik und Ramadan-Ziele lassen sich in ihren Bereichen löschen. Favoriten und Lesezeichen kannst du dort einzeln entfernen. Für Lernfortschritt, Einstellungen und Charakterauswahl gibt es derzeit keine gemeinsame Löschaktion.</Text>
+          <Text style={styles.muted}>Einzelne Listen lassen sich in ihren Bereichen verwalten. Die Aktion „Alle lokalen UmmahOS-Daten löschen“ entfernt sämtliche oben genannten lokalen App-Daten und nur von UmmahOS geplante Gebetsbenachrichtigungen.</Text>
         </DetailsDisclosure>
         <View style={styles.divider} />
         <DetailsDisclosure title="Konto, Cloud und Export">
-          <Text style={styles.muted}>Kein Konto, keine Cloud-Synchronisierung, kein Gesamtexport und keine Analyse-Tracker. Der lokale Speicher ist nicht für Passwörter oder geheime Schlüssel gedacht.</Text>
+          <Text style={styles.muted}>Kein Konto, keine Cloud-Synchronisierung, keine Analytics und keine Werbung. Die App verlangt keine GPS-Berechtigung. Externe Quran-, Wissens-, Moschee- und Apple-Maps-Ziele werden erst nach deiner Aktion geöffnet.</Text>
         </DetailsDisclosure>
+        <View style={styles.divider} />
+        <DetailsDisclosure title="Benachrichtigungen und Webbetrieb">
+          <Text style={styles.muted}>Lokale Gebetsbenachrichtigungen werden nur nach Systemfreigabe geplant und können den Gebetsnamen auf dem Sperrbildschirm anzeigen. Bei einer später öffentlich gehosteten Webversion kann der Webhoster technisch notwendige Abrufdaten wie IP-Adresse, Abrufzeit, aufgerufene URL sowie Browser- und Verbindungsdaten verarbeiten. Ein konkreter Hoster ist noch nicht festgelegt.</Text>
+        </DetailsDisclosure>
+      </View>
+    </BottomSheetModal>
+    <BottomSheetModal visible={resetStep !== 0}
+      title={resetStep === 1 ? 'Lokale Daten löschen?' : 'Löschung endgültig bestätigen'}
+      subtitle={resetStep === 1 ? 'Erste Bestätigung' : 'Zweite und letzte Bestätigung'}
+      onClose={() => { if (!resetting) setResetStep(0); }}>
+      <View style={settingsStyles.resetDialog}>
+        {resetStep === 1 ? <>
+          <Text style={styles.text}>Dabei werden Einstellungen, Theme, persönliche Präferenzen, Onboarding, Lernfortschritt, Charakter, Fokusstatistik, Favoriten, Lesezeichen und Ramadan-Ziele von diesem Gerät entfernt.</Text>
+          <Text style={styles.muted}>Nur UmmahOS-Daten und von UmmahOS geplante Gebetsbenachrichtigungen sind betroffen. Eine aktive Fokus- oder Sperrsitzung blockiert die Löschung.</Text>
+          <Button label="Weiter zur endgültigen Bestätigung" onPress={() => setResetStep(2)} />
+          <Button secondary label="Abbrechen" onPress={() => setResetStep(0)} />
+        </> : <>
+          <Text style={styles.notice}>Diese Aktion kann nicht rückgängig gemacht werden. Danach startet UmmahOS mit dem frischen Einstieg.</Text>
+          <Button label={resetting ? 'Löschung wird geprüft …' : 'Jetzt alle lokalen UmmahOS-Daten unwiderruflich löschen'}
+            disabled={resetting} onPress={() => {
+              if (resetting) return;
+              setResetting(true);
+              void app.resetAllLocalData(localDataBusy || personal.saving || citySaving).then((result) => {
+                setResetting(false);
+                if (result.status === 'success') return;
+                setResetMessage(result.message);
+                setResetStep(0);
+              });
+            }} />
+          <Button secondary label="Abbrechen" disabled={resetting} onPress={() => setResetStep(0)} />
+        </>}
       </View>
     </BottomSheetModal>
   </>;
@@ -459,4 +500,6 @@ const useSettingsStyles = createThemedStyles((colors) => StyleSheet.create({
   dataChevron: { color: colors.text, fontSize: 25, lineHeight: 27 },
   dataDisclosures: { gap: 2 },
   bulletList: { gap: 6, paddingLeft: 4 },
+  resetArea: { gap: 8, paddingHorizontal: 16, paddingVertical: 14 },
+  resetDialog: { gap: 14, paddingBottom: 4 },
 }));

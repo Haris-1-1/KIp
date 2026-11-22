@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const MOSQUE_FAVORITES_KEY = 'ummah-os.mosque-favorites.v1';
+export const MOSQUE_FAVORITES_KEY = 'ummah-os.mosque-favorites.v1';
 const MAX_FAVORITES = 250;
 const MAX_RAW_LENGTH = 16_384;
 const MAX_ID_LENGTH = 80;

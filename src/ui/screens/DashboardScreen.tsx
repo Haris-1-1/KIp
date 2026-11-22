@@ -78,11 +78,11 @@ export function DashboardScreen({ app, onOpenFocus, onOpenLearning,
           return <View key={prayer.id} accessible
             accessibilityLabel={`${PRAYER_NAMES[prayer.id]}, ${clockTime(prayer.at)}${active ? ', als Nächstes' : prayer.at <= app.now ? ', Zeitpunkt vergangen' : ''}`}
             style={[local.prayerCell, active && local.prayerCellActive]}>
-            <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+            <Text maxFontSizeMultiplier={1.6} adjustsFontSizeToFit minimumFontScale={0.8}
               numberOfLines={1} style={[local.prayerLabel, active && local.activeText]}>
               {PRAYER_NAMES[prayer.id]}
             </Text>
-            <Text maxFontSizeMultiplier={1.05} adjustsFontSizeToFit minimumFontScale={0.72}
+            <Text maxFontSizeMultiplier={1.6} adjustsFontSizeToFit minimumFontScale={0.8}
               numberOfLines={1} style={[local.listTime, active && local.activeText]}>
               {clockTime(prayer.at)}
             </Text>

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { KNOWLEDGE_SOURCES } from '../features/knowledge/library.ts';
 
-const KNOWLEDGE_BOOKMARKS_KEY = 'ummah-os.knowledge-bookmarks.v1';
+export const KNOWLEDGE_BOOKMARKS_KEY = 'ummah-os.knowledge-bookmarks.v1';
 const MAX_BOOKMARKS = 250;
 const MAX_RAW_LENGTH = 16_384;
 const MAX_ID_LENGTH = 80;

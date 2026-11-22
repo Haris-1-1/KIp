@@ -43,7 +43,13 @@ export function createExpoPrayerNotificationScheduler(api: ExpoNotificationApi):
   }
 
   async function cancelIdentifiers(identifiers: readonly string[]): Promise<void> {
-    await Promise.all(identifiers.map((identifier) => api.cancelScheduledNotificationAsync(identifier)));
+    const results = await Promise.allSettled(
+      identifiers.map((identifier) => api.cancelScheduledNotificationAsync(identifier)),
+    );
+    const failure = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+    if (failure) throw failure.reason instanceof Error
+      ? failure.reason
+      : new Error('Nicht alle UmmahOS-Gebetsbenachrichtigungen konnten storniert werden.');
   }
 
   function planIdOf(request: ExpoScheduledRequest): string | null {
@@ -111,6 +117,9 @@ export function createExpoPrayerNotificationScheduler(api: ExpoNotificationApi):
     },
     async cancelAll() {
       await cancelIdentifiers((await ownedRequests()).map((request) => request.identifier));
+      if ((await ownedRequests()).length !== 0) {
+        throw new Error('UmmahOS-Gebetsbenachrichtigungen sind noch geplant.');
+      }
     },
   };
 }

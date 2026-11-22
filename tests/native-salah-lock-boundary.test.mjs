@@ -70,6 +70,21 @@ test('Freigabe loescht idempotent nur den festen eigenen Store und stoppt nur ei
   assert.match(adapter, /validateReleaseResult\(await bridge\.cancelRestriction/);
 });
 
+test('vollstaendiger lokaler Reset verlangt eine enge native Loeschbestaetigung', async () => {
+  const module = await readFile(new URL('../native/ios/SalahLock/UmmahOSSalahLockModule.swift', import.meta.url), 'utf8');
+  const adapter = await readFile(new URL('../src/platform/blocking/appBlocker.ts', import.meta.url), 'utf8');
+  assert.match(module, /AsyncFunction\("clearLocalData"/);
+  assert.match(module, /RestrictionReleaseService\(\)\.releaseOwnRestriction\(\)/);
+  assert.match(module, /selectionStore\.remove\(\)/);
+  assert.match(module, /restrictionStore\.remove\(\)/);
+  assert.match(module, /selectionStore\.load\(\) == nil/);
+  assert.match(module, /restrictionStore\.load\(\) == nil/);
+  assert.match(module, /if !ownedActivities\.isEmpty[\s\S]*stopMonitoring\(ownedActivities\)/);
+  assert.match(module, /pickerInProgress/);
+  assert.match(module, /"scope": "ummah-os-salah-lock-local-data-only"/);
+  assert.match(adapter, /validateLocalDataResetResult\(await bridge\.clearLocalData\(\)\)/);
+});
+
 test('Monitorvorlage setzt beim Start nichts und gibt nur aktuelle eigene Aktivitaet frei', async () => {
   const monitor = await readFile(new URL('../native/ios/SalahLockMonitor/SalahLockMonitor.swift', import.meta.url), 'utf8');
   const podspec = await readFile(new URL('../native/ios/SalahLock/UmmahOSSalahLock.podspec', import.meta.url), 'utf8');

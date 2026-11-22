@@ -87,7 +87,7 @@ Verbleibende Einschränkungen:
 
 Vorher lagen Lernpfade, Missionen, Tagesfrage und Auswertung gleichzeitig beziehungsweise hinter einer Modusumschaltung. Nachher zeigt die Startseite nur den Lumi-/XP-Kontext und vier nächste Aktionen. Lernpfade besitzen eine Übersicht und eine getrennte Detailseite; Tagesziele und Tagesfrage besitzen fokussierte Ansichten; Quiz-Inhalte erscheinen erst nach einer bewussten Auswahl.
 
-Die drei Bilder in `lernmodus optimization/` dienten als visuelle Referenzen. Es wurden keine neuen Ergebnis-Screenshots erzeugt, weil die visuelle Browsersteuerung nicht verfügbar war.
+Die drei Bilder in `docs/references/design/learning-optimization/` dienten als visuelle Referenzen. Es wurden keine neuen Ergebnis-Screenshots erzeugt, weil die visuelle Browsersteuerung nicht verfügbar war.
 
 ## G) Reflexion und Bezug zu den Leistungsnachweisen
 
