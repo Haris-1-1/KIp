@@ -36,16 +36,39 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 function TabIcon({ id, active }: { id: TabId; active: boolean }) {
-  const { styles, colors } = useTheme();
+  const { styles } = useTheme();
   const decorative = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-  const icon = ({
-    dashboard: active ? 'grid' : 'grid-outline',
-    focus: active ? 'radio-button-on' : 'radio-button-on-outline',
-    modules: active ? 'reorder-three' : 'reorder-three-outline',
-    settings: active ? 'options' : 'options-outline',
-  } as const)[id];
+  if (id === 'dashboard') {
+    return <View style={styles.tabIcon} {...decorative}>
+      <View style={styles.iconGrid}>{[0, 1, 2, 3].map((cell) =>
+        <View key={cell} style={[styles.iconGridCell, active && styles.iconGridCellActive]} />)}</View>
+    </View>;
+  }
+  if (id === 'focus') {
+    return <View style={styles.tabIcon} {...decorative}>
+      <View style={[styles.iconRing, active && styles.iconRingActive]}>
+        <View style={[styles.iconDot, active && styles.iconDotActive]} />
+      </View>
+    </View>;
+  }
+  if (id === 'modules') {
+    return <View style={styles.tabIcon} {...decorative}>
+      <View style={styles.iconStack}>
+        <View style={[styles.iconLine, active && styles.iconLineActive]} />
+        <View style={[styles.iconLine, styles.iconLineShort, active && styles.iconLineActive]} />
+        <View style={[styles.iconLine, active && styles.iconLineActive]} />
+      </View>
+    </View>;
+  }
   return <View style={styles.tabIcon} {...decorative}>
-    <Ionicons name={icon} size={23} color={active ? colors.accent : colors.muted} />
+    <View style={styles.iconSliders}>
+      <View style={[styles.iconSliderLine, active && styles.iconSliderLineActive]}>
+        <View style={[styles.iconSliderKnobLeft, active && styles.iconSliderKnobActive]} />
+      </View>
+      <View style={[styles.iconSliderLine, active && styles.iconSliderLineActive]}>
+        <View style={[styles.iconSliderKnobRight, active && styles.iconSliderKnobActive]} />
+      </View>
+    </View>
   </View>;
 }
 
@@ -168,7 +191,9 @@ function AppContent() {
             : <SettingsScreen key={settingsEntry.sequence} app={app} initialSection={settingsEntry.section} />}
         </MotionView>
       </ScrollView>
-      <View style={[styles.tabsFrame, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+      <View style={[styles.tabsFrame, {
+        paddingBottom: Math.max(insets.bottom, layout.compact ? 7 : 9),
+      }]}>
         <View accessibilityRole="tablist" style={styles.tabs}>{TABS.map((item) => {
           const active = item.id === tab;
           return <Pressable key={item.id} accessibilityRole="tab" accessibilityLabel={item.label}

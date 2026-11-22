@@ -52,6 +52,7 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
   const recommendation = question
     ? reviewReason(question.id, learning.progress.reviewStates, now)
     : null;
+  const quick = step.id === 'schnell-lernen';
 
   function restart() {
     answering.current = false;
@@ -170,20 +171,34 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
   }
 
   const answered = questionIndex + (feedback ? 1 : 0);
-  return <Card hero>
-    <Text style={localStyles.stepTitle}>{step.title}</Text>
-    <Text style={styles.muted}>{step.description}</Text>
+  return <>
+    {quick && <View style={localStyles.quickFacts}>
+      <QuickFact symbol="1" label="1 Frage" />
+      <View style={localStyles.quickFactDivider} />
+      <QuickFact symbol="~" label="ca. 2 Min" />
+      <View style={localStyles.quickFactDivider} />
+      <QuickFact symbol="XP" label="max. +10 XP" />
+    </View>}
+    <Card hero style={localStyles.quizCard}>
+    {quick ? <View style={localStyles.quickHeading}>
+      <View style={localStyles.quickHeadingSymbol}><Text style={localStyles.quickHeadingSymbolText}>?</Text></View>
+      <Text style={localStyles.quickHeadingText}>Deine Frage</Text>
+    </View> : <>
+      <Text style={localStyles.stepTitle}>{step.title}</Text>
+      <Text style={styles.muted}>{step.description}</Text>
+    </>}
     <View style={styles.quizHeader}>
       <Text style={styles.badge}>FRAGE {questionIndex + 1} VON {questions.length}</Text>
       <Text style={styles.quizCount}>{correctCount} RICHTIG</Text>
     </View>
     <ProgressMeter current={answered} total={questions.length} />
-    <Text style={styles.muted}>Für eine perfekte Runde müssen alle Fragen dieses Schritts am selben Schweizer Tag beim ersten Versuch richtig sein.</Text>
+    {!quick && <Text style={styles.muted}>Für eine perfekte Runde müssen alle Fragen dieses Schritts am selben Schweizer Tag beim ersten Versuch richtig sein.</Text>}
     {recommendation && <Text style={styles.notice}>{recommendation}</Text>}
-    {learning.round?.failed && <Text style={styles.notice}>Heute ist in diesem Schritt keine perfekte Runde mehr möglich. Die Fragen bleiben normal lernbar.</Text>}
-    <Text style={styles.text}>{question.prompt}</Text>
+    {!quick && learning.round?.failed && <Text style={styles.notice}>Heute ist in diesem Schritt keine perfekte Runde mehr möglich. Die Fragen bleiben normal lernbar.</Text>}
+    <Text style={localStyles.questionText}>{question.prompt}</Text>
     {learning.saving && <Text accessibilityRole="alert" style={styles.notice}>Antwort wird gespeichert …</Text>}
     {!feedback && question.options.map((option, index) => <Button key={`${index}:${option}`} secondary
+      style={localStyles.optionButton} textStyle={localStyles.optionText}
       disabled={!learning.ready || learning.saving} label={option} onPress={() => {
         if (answering.current) return;
         answering.current = true;
@@ -220,7 +235,17 @@ export function PathQuizCard({ step, questions, learning, now, openSource, lumiF
       }} />
     </>}
     {feedback && <SourceFooter question={question} openSource={openSource} />}
-  </Card>;
+    {quick && <Text style={localStyles.questionCount}>{answered} von {questions.length}</Text>}
+  </Card>
+  </>;
+}
+
+function QuickFact({ symbol, label }: { readonly symbol: string; readonly label: string }) {
+  const localStyles = useLocalStyles();
+  return <View style={localStyles.quickFact}>
+    <Text style={localStyles.quickFactSymbol}>{symbol}</Text>
+    <Text style={localStyles.quickFactLabel}>{label}</Text>
+  </View>;
 }
 
 function ResultStat({ value, label }: { readonly value: string; readonly label: string }) {
@@ -232,7 +257,26 @@ function ResultStat({ value, label }: { readonly value: string; readonly label: 
 }
 
 const useLocalStyles = createThemedStyles((colors) => StyleSheet.create({
+  quizCard: { borderWidth: 1, borderColor: colors.border, borderRadius: tokens.radii.xl,
+    backgroundColor: colors.surface, padding: 18 },
   stepTitle: { color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '700' },
+  questionText: { color: colors.text, fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.25 },
+  optionButton: { minHeight: 58, borderRadius: 18, alignItems: 'flex-start', paddingHorizontal: 18 },
+  optionText: { fontSize: 16, lineHeight: 22, textAlign: 'left' },
+  questionCount: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  quickFacts: { minHeight: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
+    borderRadius: tokens.radii.lg, backgroundColor: colors.hero, paddingHorizontal: 10, paddingVertical: 10 },
+  quickFact: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  quickFactSymbol: { color: colors.accentStrong, fontSize: 15, lineHeight: 20, fontWeight: '800' },
+  quickFactLabel: { color: colors.text, fontSize: 14, lineHeight: 20, fontWeight: '600', flexShrink: 1 },
+  quickFactDivider: { width: StyleSheet.hairlineWidth, height: 38, backgroundColor: colors.border },
+  quickHeading: { minHeight: 64, marginHorizontal: -18, marginTop: -18, marginBottom: 4,
+    paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12,
+    borderTopLeftRadius: tokens.radii.xl, borderTopRightRadius: tokens.radii.xl, backgroundColor: colors.hero },
+  quickHeadingSymbol: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.raised },
+  quickHeadingSymbolText: { color: colors.accentStrong, fontSize: 22, fontWeight: '800' },
+  quickHeadingText: { color: colors.text, fontSize: 21, lineHeight: 27, fontWeight: '700' },
   summaryTitle: { ...tokens.typography.display, color: colors.text, fontSize: 30, lineHeight: 36, letterSpacing: -0.7 },
   practiceSummaryTitle: { fontSize: 24, lineHeight: 30, letterSpacing: -0.35 },
   resultRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

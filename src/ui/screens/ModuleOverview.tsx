@@ -9,7 +9,7 @@ import { BottomSheetModal } from '../components/BottomSheetModal';
 import { CompanionAvatar } from '../components/CompanionAvatar';
 import { usePressFeedback } from '../components/Motion';
 import { useResponsiveLayout } from '../layout';
-import { createThemedStyles, tokens, useTheme } from '../theme';
+import { createThemedStyles, useTheme } from '../theme';
 
 type Module = (typeof MODULES)[number];
 
@@ -100,20 +100,6 @@ export function ModuleOverview({ learning, companion, onOpen }: {
     MODULES.find((item) => item.id === id)!).filter(Boolean);
   const planned = MODULES.filter((item) => item.status === 'Modul vorbereitet');
   const selectedPlanned = planned.find((item) => item.id === selectedPlannedId) ?? planned[0];
-  const progress = learning.loadState === 'loading'
-    ? 'Dein Lernfortschritt wird geladen …'
-    : learning.loadState === 'error'
-      ? 'Dein Lernfortschritt ist momentan nicht verfügbar.'
-      : learning.progress.totalAnswers > 0
-        ? `${learning.progress.correctAnswers} von ${learning.progress.totalAnswers} richtig · ${learning.progress.xp} XP`
-        : 'Noch keine Antworten gespeichert. Beginne mit der Frage des Tages.';
-  const progressFlat = learning.loadState === 'loading'
-    ? 'Lade Fortschritt …'
-    : learning.loadState === 'error'
-      ? 'Fortschritt nicht verfügbar.'
-      : learning.progress.totalAnswers > 0
-        ? `${learning.progress.correctAnswers} von ${learning.progress.totalAnswers} richtig · ${learning.progress.xp} XP`
-        : 'Noch keine Antworten.';
 
   return <>
     <View style={overview.intro}>
@@ -127,9 +113,6 @@ export function ModuleOverview({ learning, companion, onOpen }: {
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.1}
             style={[overview.learningTitle, compact && overview.learningTitleCompact,
               flatLearning && overview.learningTitleFlat]}>Dein Lernweg</Text>
-          <Text style={[overview.progress, flatLearning && overview.progressFlat]}
-            maxFontSizeMultiplier={flatLearning ? 1.1 : undefined}
-            numberOfLines={flatLearning ? 1 : undefined}>{flatLearning ? progressFlat : progress}</Text>
           <View style={[overview.learningActions, flatLearning && overview.learningActionsFlat]}>
             <Button label={learning.progress.totalAnswers > 0 ? 'Weiterlernen' : 'Lernen starten'}
               onPress={() => onOpen('learning')}
@@ -211,7 +194,6 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   },
   learningCopyFlat: { gap: 3 },
   learningTitleFlat: { fontSize: 22, lineHeight: 26, letterSpacing: -0.5 },
-  progressFlat: { fontSize: 12, lineHeight: 15 },
   learningActionsFlat: { paddingTop: 0, gap: 3 },
   learningButtonFlat: { minHeight: 32, paddingVertical: 5, paddingHorizontal: 14, borderRadius: 10 },
   learningButtonFlatText: { fontSize: 13, lineHeight: 18 },
@@ -221,7 +203,6 @@ const useOverviewStyles = createThemedStyles((colors) => StyleSheet.create({
   learningCopy: { flex: 1, minWidth: 145, gap: 5, justifyContent: 'center' },
   learningTitle: { color: colors.text, fontSize: 34, lineHeight: 40, letterSpacing: -0.9, fontWeight: '700' },
   learningTitleCompact: { fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
-  progress: { color: colors.muted, fontSize: 16, lineHeight: 21 },
   learningActions: { alignItems: 'flex-start', gap: 5, paddingTop: 8 },
   companionLink: { minHeight: 44, justifyContent: 'center', borderRadius: 6, paddingHorizontal: 3 },
   companionLinkText: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '700' },
