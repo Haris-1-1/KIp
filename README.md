@@ -32,6 +32,19 @@ npm run check     # TypeScript und Kernlogik-Tests
 npm run build:web # Browser-Bundle als Integrationspruefung
 ```
 
+## KIP-Abgabe pruefen
+
+- [Testanleitung fuer den Dozenten](TESTANLEITUNG.md)
+- [Bereinigte KIP-Abgabenachweise](docs/kip-abgabe/README.md)
+- [Direkte Zuordnung zu den Assessment-Schwerpunkten](docs/kip-abgabe/assessment-nachweis.md)
+- [Aktueller Produktstatus](docs/product-status.md)
+- [Architektur](docs/architecture/README.md)
+- [Security](docs/security/README.md)
+
+Die vollstaendige Entwicklungsbericht-PDF wird als eigenes Lieferobjekt
+eingereicht. Die Unterlagen im Repository ergaenzen den Bericht mit
+reproduzierbaren Prozess-, Test- und Abgrenzungsnachweisen.
+
 ## Codex im Projekt
 
 Codex liest beim Start in diesem Ordner die Projektregeln aus `AGENTS.md`. Die projektbezogene Konfiguration unter `.codex/` verwendet GPT-5.6 Sol mit mittlerem Reasoning als Standard. Spezialisierte Unteragenten verwenden GPT-5.6 Luna High fuer leichte Arbeit, GPT-5.6 Sol Medium fuer normale Umsetzung, GPT-5.6 Sol High fuer schwierigere Arbeit und GPT-6 Astra High fuer besonders wichtige Architektur- und Security-Entscheidungen. Parallele Agenten sind auf drei begrenzt.
@@ -123,7 +136,12 @@ Die aktuelle UI ist Deutsch. Franzoesisch und Italienisch sind als Sprachpakete 
 
 Keine Zugangsdaten, Cloud-Synchronisierung oder Analytics im eigenen App-Code. Externe Quellen werden nur durch bewusstes Oeffnen eines Links aufgerufen. AsyncStorage ist fuer Einstellungen/Lernfortschritt gedacht, nicht fuer Secrets. Der Entwicklungsserver ist getrennt von der fertigen App zu betrachten.
 
-Der aktuelle npm-Audit ist **nicht sauber**: 15 Meldungen mit hoher Einstufung, ueberwiegend entlang der Expo-/Metro-Werkzeugkette. Das Upgrade auf Expo SDK 58 entfernte die bisherigen moderaten Meldungen; fuer die verbleibenden Findings bietet npm weiterhin nur inkompatible Downgrades an. Vor Distribution erneut pruefen. Details: [Abhaengigkeitspruefung](docs/security/dependency-audit.md).
+Der aktuelle npm-Audit ist **nicht vollstaendig sauber**: 3 transitive Meldungen
+mit mittlerer Einstufung betreffen `minimatch` in der Expo-Werkzeugkette; hohe
+oder kritische Meldungen liegen nicht vor. Der von npm angebotene Force-Fix
+wuerde inkompatibel auf Expo 52 zurueckstufen und wurde deshalb nicht
+ausgefuehrt. Vor einer Distribution erneut pruefen. Details:
+[Abhaengigkeitspruefung](docs/security/dependency-audit.md).
 
 ## Stand der Gebets-Benachrichtigungen
 

@@ -1,6 +1,6 @@
 # Produktstatus und Weg zur nutzerfertigen App
 
-Stand: 09.11.2026
+Stand: 23.11.2026
 
 ## Legende
 
@@ -32,7 +32,7 @@ eigene Architekturphase.
 | Status | Bereich | Aktueller Stand | Was noch zu tun ist |
 | --- | --- | --- | --- |
 | ✅ | Architektur | UI, Application-State, Engines, Speicher, Plattform und Security sind getrennt. | Struktur bei neuen Funktionen beibehalten. |
-| ✅ | Tests und Web-Build | TypeScript, 215 automatisierte Tests und Webexport sind dokumentiert erfolgreich. | Vor wichtigen Commits erneut ausfuehren und echte Geraetetests ergaenzen. |
+| ✅ | Tests und Web-Build | TypeScript, 236 automatisierte Tests und Webexport sind dokumentiert erfolgreich. | Vor wichtigen Commits erneut ausfuehren und echte Geraetetests ergaenzen. |
 | ✅ | Navigation und App-Shell | Zentrale mobile Navigation und gemeinsame Screens sind vorhanden. | Nur noch beobachtete UX-Probleme korrigieren. |
 | ✅ | Erststart und Personalisierung | Stadt, bevorzugter Bereich, Schnellzugriffe und Lumi-Einstellung werden lokal gespeichert. | Mit realen Personen pruefen, ob der Einstieg selbsterklaerend ist. |
 | ✅ | Dashboard | Gebetsuebersicht, naechstes Gebet, Countdown und Schnellwege sind vorhanden. | Darstellung anhand von Nutzertests weiter vereinfachen. |
@@ -53,10 +53,10 @@ eigene Architekturphase.
 | 🟠 | Knowledge | Lokale Quellen, Suche und Lesezeichen sind vorbereitet beziehungsweise vorhanden. | Guides redaktionell ausbauen, pruefen und mit Lernen verbinden. |
 | 🟠 | Speicherung und Fehlerfaelle | Versionierung, Validierung, Migrationen und sichtbare Fehlerzustaende sind vorhanden. | Auf echten Geraeten sowie bei App-Abbruch und Speicherknappheit pruefen. |
 | 🟠 | Barrierefreiheit | Touchziele, Kontraste, reduzierte Bewegung und Web-Textvergroesserung wurden geprueft. | VoiceOver, Dynamic Type, Reduce Motion und Touchgefuehl auf iPhone testen. |
-| 🟠 | Bedienungstests | Eine Vorlage fuer drei Personen und konkrete Aufgaben existieren. | Test mit drei realen Personen durchfuehren, Probleme priorisieren und nachbessern. |
+| ✅ | Bedienungstests | Drei reale, anonymisierte Personen testeten die lokale Webversion am 09.11.2026; sieben priorisierte UX-Befunde wurden am 10.11. korrigiert und technisch nachgeprueft. | Einen erneuten realen Nachtest durchfuehren; bis dahin keine gemessene Verbesserung behaupten. |
 | 🟠 | Sicherheit | Eingabevalidierung, Datenlimits, Bedrohungsmodell und Secret-Pruefung existieren. | Offene Risiken erneut bewerten, Abhaengigkeiten aktualisieren und produktive Datenfluesse pruefen. |
-| 🟠 | Abhaengigkeiten | Das Projekt baut, aber der dokumentierte npm-Audit enthaelt weiterhin hohe Meldungen in der Werkzeugkette. | Vor Distribution mit kompatiblen Updates erneut pruefen; keine unsicheren Zwangs-Downgrades. |
-| 🟠 | Dokumentation und KIP-Abgabe | Entwicklungsnachweise, Berichtgrundgeruest und Checkliste sind vorhanden. | Personentest, finale Pruefergebnisse, Screenshots und PDF abschliessen. |
+| 🟠 | Abhaengigkeiten | Das Projekt baut; der aktuelle npm-Audit enthaelt 3 moderate, 0 hohe und 0 kritische transitive `minimatch`-Meldungen in der Expo-Werkzeugkette. | Vor Distribution mit kompatiblen Updates erneut pruefen; keinen inkompatiblen Expo-52-Zwangsdowngrade ausfuehren. |
+| ✅ | Dokumentation und KIP-Abgabe | Entwicklungsbericht, Expose-Abgleich, Prozessnachweise, Bedienungstest, Pruefergebnisse sowie Security-/Legal-Abgrenzung sind erstellt. | Finale PDF extern einreichen, Repository-Zugriff pruefen und Abgabe rechtzeitig abschliessen. |
 
 ## 3. Als echte Produktfunktion noch fehlend
 
@@ -77,8 +77,8 @@ eigene Architekturphase.
 
 ### Phase A – Vorhandenen Prototyp fertigschleifen
 
-- [ ] Drei-Personen-Bedienungstest durchfuehren.
-- [ ] Beobachtete Probleme nach Auswirkung priorisieren und korrigieren.
+- [x] Drei-Personen-Bedienungstest durchfuehren.
+- [x] Beobachtete Probleme nach Auswirkung priorisieren und korrigieren.
 - [ ] Dashboard, Fokus, Lernen, Charakter und Einstellungen visuell vereinheitlichen.
 - [ ] iPhone-Pruefung fuer Hintergrundtimer, Benachrichtigungen,
       VoiceOver, Dynamic Type und Reduce Motion durchfuehren.
