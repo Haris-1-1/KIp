@@ -16,8 +16,8 @@ sowie Verstaendnis und Ownership.
   gleichzusetzen.
 - [Expose-Soll-Ist-Matrix](04-abgrenzung/expose-soll-ist-mehrleistung.md): MVP,
   Mehrleistungen und bewusste Grenzen.
-- [Testanleitung](../../TESTANLEITUNG.md): Installation, Start und manueller
-  Pruefablauf.
+- [Testanleitung in der Projekt-README](../../README.md#projekt-ausfuehren-und-pruefen):
+  Installation, Start, automatische Pruefung, manueller Ablauf und Grenzen.
 
 ## Arbeitsprozess
 

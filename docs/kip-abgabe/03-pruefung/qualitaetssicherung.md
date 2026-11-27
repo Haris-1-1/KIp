@@ -1,6 +1,6 @@
 # Aktuelle Qualitaetssicherung
 
-Stand: 23.11.2026.
+Stand: 27.11.2026.
 
 ## Automatisiert und reproduzierbar
 
@@ -11,7 +11,7 @@ Stand: 23.11.2026.
 | Webexport | erfolgreich, 435 Module |
 | Expo Doctor | 20/20 bestanden |
 | `npm ls --depth=0` | keine fehlenden oder zusaetzlichen Direktabhaengigkeiten |
-| isolierte Neuinstallation | `npm ci`, Tests, Web-Build und Abhaengigkeitsbaum erfolgreich |
+| saubere Lockfile-Installation | `npm ci` (484 Pakete), Tests, Web-Build, Expo Doctor und Abhaengigkeitsbaum erfolgreich |
 | `npm audit --omit=dev` | 3 moderate, 0 hohe, 0 kritische transitive Befunde |
 | Secret-Mustersuche | keine echten Zugangsdaten gefunden |
 
@@ -28,6 +28,10 @@ Breiten, Desktop, 200-Prozent-Zoom-Aequivalent und simulierter
 200-Prozent-Grossschrift. In den geprueften Ablaeufen gab es keine
 unbehandelten Browserfehler oder horizontalen Ueberlaeufe; Escape-Schliessung
 und Fokusrueckgabe bestanden.
+
+Die vollstaendigen Bildmatrizen sind durch die Pruefscripte reproduzierbar. Im
+Repository bleiben 26 kuratierte Screenshots und die maschinenlesbaren Berichte
+statt 203 weitgehend redundanter Varianten.
 
 ## Reale Personen
 

@@ -92,7 +92,7 @@ export function MosquesScreen({ favorites }: { favorites: ReturnType<typeof useM
   const results = filterMosques(MOSQUES, query, canton, favoritesOnly, favorites.ids);
   const friday = dateLabel(nextFridayDay(now));
   async function open(url: string) {
-    const result = await openExternalLink(url, Linking.openURL);
+    const result = await openExternalLink(url, Linking);
     setLinkError(result.ok
       ? null
       : result.reason === 'not-allowed'

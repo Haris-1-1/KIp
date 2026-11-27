@@ -30,23 +30,32 @@ test('lehnt unsichere, lokale und unerwartete externe Ziele ab', () => {
 });
 
 test('oeffnet erlaubte Links ueber den uebergebenen Plattform-Port', async () => {
-  const opened = [];
-  assert.deepEqual(await openExternalLink('https://maps.apple.com/?q=Bern', async (url) => {
-    opened.push(url);
-  }), { ok: true });
-  assert.deepEqual(opened, ['https://maps.apple.com/?q=Bern']);
+  const opener = {
+    opened: [],
+    async openURL(url) {
+      assert.equal(this, opener);
+      this.opened.push(url);
+    },
+  };
+  assert.deepEqual(await openExternalLink('https://maps.apple.com/?q=Bern', opener), { ok: true });
+  assert.deepEqual(opener.opened, ['https://maps.apple.com/?q=Bern']);
 });
 
 test('ruft den Plattform-Port fuer abgelehnte Links nicht auf und meldet Oeffnungsfehler', async () => {
-  let calls = 0;
-  assert.deepEqual(await openExternalLink('https://localhost/', async () => { calls += 1; }), {
+  const opener = {
+    calls: 0,
+    async openURL() {
+      this.calls += 1;
+      throw new Error('platform failure');
+    },
+  };
+  assert.deepEqual(await openExternalLink('https://localhost/', opener), {
     ok: false, reason: 'not-allowed',
   });
-  assert.equal(calls, 0);
+  assert.equal(opener.calls, 0);
 
-  assert.deepEqual(await openExternalLink('https://quran.com/1', async () => {
-    calls += 1;
-    throw new Error('platform failure');
-  }), { ok: false, reason: 'open-failed' });
-  assert.equal(calls, 1);
+  assert.deepEqual(await openExternalLink('https://quran.com/1', opener), {
+    ok: false, reason: 'open-failed',
+  });
+  assert.equal(opener.calls, 1);
 });

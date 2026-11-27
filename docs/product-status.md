@@ -1,6 +1,6 @@
 # Produktstatus und Weg zur nutzerfertigen App
 
-Stand: 23.11.2026
+Stand: 27.11.2026
 
 ## Legende
 
@@ -32,7 +32,7 @@ eigene Architekturphase.
 | Status | Bereich | Aktueller Stand | Was noch zu tun ist |
 | --- | --- | --- | --- |
 | ✅ | Architektur | UI, Application-State, Engines, Speicher, Plattform und Security sind getrennt. | Struktur bei neuen Funktionen beibehalten. |
-| ✅ | Tests und Web-Build | TypeScript, 236 automatisierte Tests und Webexport sind dokumentiert erfolgreich. | Vor wichtigen Commits erneut ausfuehren und echte Geraetetests ergaenzen. |
+| ✅ | Tests und Web-Build | TypeScript, 236 automatisierte Tests, Webexport mit 435 Modulen und Expo Doctor 20/20 sind am 27.11.2026 dokumentiert erfolgreich. | Vor wichtigen Commits erneut ausfuehren und echte Geraetetests ergaenzen. |
 | ✅ | Navigation und App-Shell | Zentrale mobile Navigation und gemeinsame Screens sind vorhanden. | Nur noch beobachtete UX-Probleme korrigieren. |
 | ✅ | Erststart und Personalisierung | Stadt, bevorzugter Bereich, Schnellzugriffe und Lumi-Einstellung werden lokal gespeichert. | Mit realen Personen pruefen, ob der Einstieg selbsterklaerend ist. |
 | ✅ | Dashboard | Gebetsuebersicht, naechstes Gebet, Countdown und Schnellwege sind vorhanden. | Darstellung anhand von Nutzertests weiter vereinfachen. |

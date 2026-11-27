@@ -22,7 +22,9 @@ export type ExternalLinkResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly reason: 'not-allowed' | 'open-failed' };
 
-export type ExternalUrlOpener = (url: string) => Promise<unknown>;
+export interface ExternalUrlOpener {
+  openURL(url: string): Promise<unknown>;
+}
 
 export function isAllowedExternalUrl(value: string): boolean {
   if (!value || value !== value.trim() || /[\u0000-\u001f\u007f]/u.test(value)) return false;
@@ -39,11 +41,11 @@ export function isAllowedExternalUrl(value: string): boolean {
   }
 }
 
-export async function openExternalLink(url: string, openUrl: ExternalUrlOpener): Promise<ExternalLinkResult> {
+export async function openExternalLink(url: string, opener: ExternalUrlOpener): Promise<ExternalLinkResult> {
   if (!isAllowedExternalUrl(url)) return { ok: false, reason: 'not-allowed' };
 
   try {
-    await openUrl(url);
+    await opener.openURL(url);
     return { ok: true };
   } catch {
     return { ok: false, reason: 'open-failed' };

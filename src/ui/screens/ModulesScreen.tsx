@@ -107,7 +107,7 @@ export function ModulesScreen({ learning, companion, mosqueFavorites, ramadanGoa
   }, [pathStates]);
 
   async function openSource(url: string) {
-    const result = await openExternalLink(url, Linking.openURL);
+    const result = await openExternalLink(url, Linking);
     setLinkError(result.ok
       ? null
       : result.reason === 'not-allowed'

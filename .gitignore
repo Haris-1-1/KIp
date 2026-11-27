@@ -28,3 +28,8 @@ desktop.ini
 .history/
 *.log
 /nachweise/expo-go-qr.svg
+
+# UI-Prueflaeufe duerfen lokal viele Bilder erzeugen. Nur bewusst kuratierte,
+# bereits versionierte Screenshots bleiben als Abgabenachweis im Repository.
+/nachweise/*.png
+/nachweise/**/*.png

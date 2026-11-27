@@ -6,7 +6,7 @@ Mobile Muslim-Digital-Wellbeing- und Lifestyle-App. Erster Zielmarkt: **Schweiz*
 
 Unter **Module → Dein Charakter** lässt sich der eigene Lernbegleiter benennen und gestalten. Zwölf Level aus bestehenden Lern-XP schalten Formen, Farben, Accessoires und Welten frei; Vorschau, angelegter Look und lokale Speicherung sind getrennt. Der erste neue Look wartet bei 20 XP. Details: [Charakter und Belohnungen](docs/concepts/09-companion.md).
 
-## Start in VS Code
+## Projekt ausfuehren und pruefen
 
 Oeffne **diesen Ordner `ummah-os`** als Projekt. Das Git-Repository ist [Haris-1-1/KIp](https://github.com/Haris-1-1/KIp), Hauptbranch `main`. Die Originalunterlagen liegen zusaetzlich unveraendert im uebergeordneten Arbeitsordner.
 
@@ -17,24 +17,76 @@ git clone https://github.com/Haris-1-1/KIp.git ummah-os
 cd ummah-os
 ```
 
-Voraussetzung: Node.js **24.13 oder neuer innerhalb der 24er LTS-Reihe** und npm. Die App verwendet Expo SDK 58 mit React Native 0.88.
+Voraussetzung: Git, ein aktueller Browser, Node.js **24.13 oder neuer innerhalb
+der 24er-LTS-Reihe** und npm. Die App verwendet Expo SDK 58 mit React Native
+0.88. Python, Docker, Datenbank, `.env`-Datei und API-Schluessel werden nicht
+benoetigt.
+
+### 1. Installation
 
 ```powershell
 npm ci
+```
+
+`npm ci` installiert exakt die im versionierten Lockfile festgelegten
+Abhaengigkeiten.
+
+### 2. App starten
+
+```powershell
 npm run web
 ```
 
-Browser-Vorschau: die im Terminal ausgegebene lokale Adresse oeffnen.
+Die im Terminal ausgegebene lokale Adresse im Browser oeffnen. Dieser eine
+Befehl startet die vollstaendige Webversion; weitere Dienste sind nicht
+noetig. Alternativ startet `npm start` den Expo-Entwicklungsserver. `npm run
+ios` benoetigt macOS mit Xcode; Expo Go kann das eigene native SalahLock-Modul
+nicht laden.
+
+### 3. Automatische Pruefung
 
 ```powershell
-npm start          # Expo-Entwicklungsserver
-npm run check     # TypeScript und Kernlogik-Tests
-npm run build:web # Browser-Bundle als Integrationspruefung
+npm run check
+npm run build:web
+npx expo-doctor
 ```
+
+- `npm run check` prueft TypeScript und alle automatisierten Fachlogik-,
+  Speicher-, Migrations- und Grenztests.
+- `npm run build:web` erzeugt den produktionsnahen Webexport unter `dist/`.
+- `npx expo-doctor` prueft die Expo-Konfiguration und kompatible
+  Paketversionen.
+
+Verifizierter Stand vom **27.11.2026**: TypeScript erfolgreich, 236/236 Tests
+bestanden, Webexport erfolgreich mit 435 Modulen und Expo Doctor 20/20.
+
+### 4. Empfohlener manueller Test
+
+1. Erststart durchfuehren und Zuerich auswaehlen.
+2. Dashboard, Gebetszeiten und Countdown pruefen.
+3. Fokus-Timer starten, pausieren, fortsetzen und beenden.
+4. Eine Lernrunde abschliessen; Quellen, XP und Fortschritt ansehen.
+5. Charakter und kosmetische Freischaltungen oeffnen.
+6. Moscheesuche, Kantonsfilter und Favoriten pruefen.
+7. Ramadan-Tagesplanung oeffnen.
+8. In den Einstellungen Hell/Dunkel und Berechnungsmethode wechseln.
+9. Datenhinweise und den zweistufigen lokalen Datenreset ansehen.
+
+### 5. Bekannte Testgrenzen
+
+- Web und Expo Go sperren keine anderen Apps; SalahLock ist dort nicht
+  verfuegbar.
+- Benachrichtigungszustellung und native Sperre sind nicht auf einem signierten
+  iPhone nachgewiesen.
+- VoiceOver, echtes Dynamic Type und Reduce Motion sind nicht auf einem iPhone
+  getestet.
+- Religioese Inhalte und Berechnungsmethoden besitzen noch keine fachliche
+  Veroeffentlichungsfreigabe.
+- Es gibt keine Konten, Cloud-Synchronisierung oder produktives Backend.
 
 ## KIP-Abgabe pruefen
 
-- [Testanleitung fuer den Dozenten](TESTANLEITUNG.md)
+- [Ausfuehrliche Testanleitung in dieser README](#projekt-ausfuehren-und-pruefen)
 - [Bereinigte KIP-Abgabenachweise](docs/kip-abgabe/README.md)
 - [Direkte Zuordnung zu den Assessment-Schwerpunkten](docs/kip-abgabe/assessment-nachweis.md)
 - [Aktueller Produktstatus](docs/product-status.md)
